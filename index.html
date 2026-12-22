@@ -278,6 +278,11 @@
 
       <!-- Actions en bas -->
       <div class="mt-6 flex flex-col items-center gap-3">
+        <!-- Rappel synthétique Ctrl+V au-dessus du bouton Gemini -->
+        <p id="gemini-hint" class="hidden max-w-md text-center text-xs text-amber-200/85">
+          Le tirage est copié automatiquement : clique sur <strong>Analyser avec Gemini</strong> puis fais simplement <strong>Ctrl+V</strong> (ou <em>Coller</em>) dans la nouvelle fenêtre Gemini qui va s'ouvrir.
+        </p>
+
         <div class="flex flex-wrap items-center justify-center gap-3">
           <button
             id="gemini-btn"
@@ -301,11 +306,6 @@
             Réinitialiser le tirage
           </button>
         </div>
-
-        <!-- Rappel synthétique Ctrl+V sous le bouton Gemini -->
-        <p id="gemini-hint" class="hidden max-w-md text-center text-xs text-amber-200/85">
-          Le tirage est copié automatiquement : fais simplement <strong>Ctrl+V</strong> (ou <em>Coller</em>) dans la nouvelle fenêtre Gemini qui s'ouvre.
-        </p>
       </div>
     </section>
 
