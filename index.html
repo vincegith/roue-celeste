@@ -188,7 +188,7 @@
             <strong class="text-amber-300">2 Arcanes Majeurs</strong> (0 à 21, grands enjeux / thème de fond)
             et <strong class="text-sky-300">3 Arcanes Mineurs</strong> (22 à 77, concret / quotidien).
             Vous pouvez <strong class="text-amber-200">cliquer directement sur la roue</strong> ou utiliser
-            <strong>« Lancer la roue » / « STOP »</strong>.
+            le bouton central <strong>PLAY / STOP</strong>.
           </p>
           <div class="mt-3 flex flex-wrap justify-center gap-2.5">
             <button
@@ -270,7 +270,7 @@
 
       <!-- État vide -->
       <div id="empty-draw-state" class="rounded-xl border border-dashed border-slate-700 bg-[#090e1a]/40 px-4 py-8 text-center text-xs text-slate-400 sm:text-sm">
-        Aucune carte tirée pour l'instant. Cliquez sur <strong class="text-amber-200">Lancer la roue</strong> ou directement sur un segment de la roue.
+        Aucune carte tirée pour l'instant. Cliquez sur le bouton central <strong class="text-amber-200">PLAY / STOP</strong> ou directement sur un segment de la roue.
       </div>
 
       <!-- Conteneur dynamique des cartes -->
@@ -433,6 +433,7 @@
 
     const ctx = els.canvas.getContext("2d");
     let toastTimer = null;
+    let deckSwitchTimer = null;
 
     // ==================== 4. UTILITAIRES ====================
     function showToast(msg, duration = 2600) {
@@ -743,6 +744,12 @@
           showToast("Vos 5 cartes sont déjà tirées ! Vous pouvez analyser avec Gemini.");
           return;
         }
+        // Si on relance la roue pendant le délai de 1,2s, basculer tout de suite sur les mineurs
+        if (deckSwitchTimer) {
+          clearTimeout(deckSwitchTimer);
+          deckSwitchTimer = null;
+          updateWheelDeck();
+        }
       }
       if (state.isSpinning) return;
       state.isSpinning = true;
@@ -792,17 +799,36 @@
 
       state.drawn.push(card);
       els.lastDrawnLabel.innerHTML = `Carte tirée : <strong class="text-amber-200">${card.id} — ${card.name}</strong> (${card.suitLabel})`;
-      updateWheelDeck();
       renderDrawnCards();
+
+      if (state.mode === "guide") {
+        const { majors, minors } = getCounts();
+        // Si on vient de tirer la 2e carte majeure, on laisse 1,2s pour voir la flèche
+        // sur le bon numéro avant de basculer la roue sur les Arcanes Mineurs
+        if (card.type === "major" && majors.length === 2 && minors.length === 0) {
+          drawWheel();
+          clearTimeout(deckSwitchTimer);
+          deckSwitchTimer = setTimeout(() => {
+            deckSwitchTimer = null;
+            updateWheelDeck();
+          }, 1200);
+          return;
+        }
+      }
+      updateWheelDeck();
     }
 
     function removeCard(id) {
+      clearTimeout(deckSwitchTimer);
+      deckSwitchTimer = null;
       state.drawn = state.drawn.filter(c => c.id !== id);
       updateWheelDeck();
       renderDrawnCards();
     }
 
     function resetDraw() {
+      clearTimeout(deckSwitchTimer);
+      deckSwitchTimer = null;
       state.drawn = [];
       els.lastDrawnLabel.textContent = "";
       updateWheelDeck();
