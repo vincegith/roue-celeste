@@ -53,7 +53,6 @@
       height: 100%;
       cursor: pointer;
     }
-    /* Animation douce du bandeau toast */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translate(-50%, 10px); }
       to { opacity: 1; transform: translate(-50%, 0); }
@@ -70,7 +69,6 @@
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-3">
         <div class="flex h-10 w-10 items-center justify-center rounded-full border border-amber-300/40 bg-amber-300/10 text-amber-300">
-          <!-- Étoile céleste SVG -->
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" />
           </svg>
@@ -85,20 +83,11 @@
         </div>
       </div>
 
-      <!-- Menu de bascule permanent -->
       <nav class="flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1" aria-label="Mode de tirage">
-        <button
-          id="tab-libre"
-          type="button"
-          class="rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm"
-        >
+        <button id="tab-libre" type="button" class="rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm">
           Tirage libre
         </button>
-        <button
-          id="tab-guide"
-          type="button"
-          class="rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm"
-        >
+        <button id="tab-guide" type="button" class="rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm">
           Tirage guidé
         </button>
       </nav>
@@ -127,17 +116,12 @@
             placeholder="Ex. : Quelle énergie m'accompagne dans ma période actuelle ?"
             class="w-full flex-1 rounded-xl border border-amber-400/35 bg-[#090e1a]/90 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
           />
-          <button
-            id="validate-intention-btn"
-            type="button"
-            class="btn-gold rounded-xl px-6 py-3 text-sm font-semibold transition"
-          >
+          <button id="validate-intention-btn" type="button" class="btn-gold rounded-xl px-6 py-3 text-sm font-semibold transition">
             Valider mon intention
           </button>
         </div>
       </div>
 
-      <!-- Bandeau affiché une fois l'intention validée -->
       <div id="question-banner-view" class="hidden rounded-xl border border-amber-300/35 bg-amber-300/5 px-4 py-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -146,11 +130,7 @@
             </p>
             <p id="intention-display" class="mt-0.5 text-sm font-medium text-slate-100 sm:text-base"></p>
           </div>
-          <button
-            id="edit-intention-btn"
-            type="button"
-            class="rounded-full border border-slate-500/50 px-4 py-1.5 text-xs font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200"
-          >
+          <button id="edit-intention-btn" type="button" class="rounded-full border border-slate-500/50 px-4 py-1.5 text-xs font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200">
             Modifier
           </button>
         </div>
@@ -159,7 +139,6 @@
 
     <!-- ==================== BLOC ROUE ==================== -->
     <section id="wheel-section" class="panel rounded-2xl p-5 sm:p-6">
-      <!-- En-tête adaptatif -->
       <div class="mb-4 flex flex-col items-center gap-3 text-center">
         <div class="flex items-center gap-2">
           <span id="wheel-step-badge" class="hidden h-6 w-6 items-center justify-center rounded-full bg-amber-300/20 text-xs font-bold text-amber-300">2</span>
@@ -168,7 +147,6 @@
           </h2>
         </div>
 
-        <!-- Sélecteur de jeu (visible uniquement en Tirage libre) -->
         <div id="free-deck-selector" class="flex flex-wrap justify-center gap-2">
           <button type="button" data-deck="major" class="deck-btn rounded-full border px-4 py-2 text-xs font-medium transition">
             Arcanes majeurs (22)
@@ -181,7 +159,6 @@
           </button>
         </div>
 
-        <!-- Explication & compteurs (visibles uniquement en Tirage guidé) -->
         <div id="guided-instructions" class="hidden w-full max-w-2xl rounded-xl border border-amber-400/20 bg-[#090e1a]/70 p-3.5 text-xs text-slate-300 sm:text-sm">
           <p class="leading-relaxed">
             Pour votre tirage guidé, sélectionnez
@@ -191,39 +168,27 @@
             le bouton central <strong>PLAY / STOP</strong>.
           </p>
           <div class="mt-3 flex flex-wrap justify-center gap-2.5">
-            <button
-              id="counter-major"
-              type="button"
-              class="rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20"
-            >
+            <button id="counter-major" type="button" class="rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20">
               ✦ Arcanes Majeurs : 0 / 2
             </button>
-            <button
-              id="counter-minor"
-              type="button"
-              class="rounded-full border border-sky-400/40 bg-sky-400/10 px-4 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20"
-            >
+            <button id="counter-minor" type="button" class="rounded-full border border-sky-400/40 bg-sky-400/10 px-4 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20">
               ◈ Arcanes Mineurs : 0 / 3
             </button>
           </div>
         </div>
 
-        <!-- Message de verrouillage avant validation de la question en mode guidé -->
         <div id="wheel-lock-notice" class="hidden w-full max-w-xl rounded-xl border border-slate-600/50 bg-slate-800/50 px-4 py-2.5 text-xs text-slate-300">
           Validez d'abord votre question ci-dessus pour réveiller la roue et tirer vos cartes en conscience.
         </div>
       </div>
 
-      <!-- Canvas de la roue -->
       <div id="wheel-wrapper" class="relative mx-auto aspect-square w-full max-w-[380px] transition duration-300">
-        <!-- Flèche dorée en haut -->
         <div class="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2">
           <svg class="h-6 w-6 text-amber-300 drop-shadow-[0_2px_8px_rgba(232,199,102,0.7)]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 21L4 6h16L12 21z" />
           </svg>
         </div>
         <canvas id="tarot-wheel" aria-label="Roue de Tarot interactive"></canvas>
-        <!-- Bouton central Play / Stop directement au milieu de la roue -->
         <button
           id="wheel-center-btn"
           type="button"
@@ -235,21 +200,15 @@
         </button>
       </div>
 
-      <!-- Contrôles sous la roue (épurés pour mobile) -->
       <div class="mt-6 flex flex-col items-center gap-3">
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button
-            id="progressive-stop-btn"
-            type="button"
-            class="rounded-full border border-slate-600/80 bg-[#090e1a]/80 px-5 py-2.5 text-xs font-medium text-slate-300 transition hover:border-amber-300/60 hover:text-amber-200 sm:text-sm"
-          >
+          <button id="progressive-stop-btn" type="button" class="rounded-full border border-slate-600/80 bg-[#090e1a]/80 px-5 py-2.5 text-xs font-medium text-slate-300 transition hover:border-amber-300/60 hover:text-amber-200 sm:text-sm">
             Arrêt progressif : OFF
           </button>
           <button id="copy-top-btn" type="button" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-5 py-2.5 text-xs font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-200 sm:text-sm">
             Copier le tirage
           </button>
         </div>
-
         <p id="last-drawn-label" class="min-h-[1.25rem] text-center text-xs text-slate-300 sm:text-sm"></p>
       </div>
     </section>
@@ -268,41 +227,25 @@
         </span>
       </div>
 
-      <!-- État vide -->
       <div id="empty-draw-state" class="rounded-xl border border-dashed border-slate-700 bg-[#090e1a]/40 px-4 py-8 text-center text-xs text-slate-400 sm:text-sm">
         Aucune carte tirée pour l'instant. Cliquez sur le bouton central <strong class="text-amber-200">PLAY / STOP</strong> ou directement sur un segment de la roue.
       </div>
 
-      <!-- Conteneur dynamique des cartes -->
       <div id="drawn-cards-container" class="hidden flex-col gap-5"></div>
 
-      <!-- Actions en bas -->
       <div class="mt-6 flex flex-col items-center gap-3">
-        <!-- Rappel synthétique Ctrl+V au-dessus du bouton Gemini -->
         <p id="gemini-hint" class="hidden max-w-md text-center text-xs text-amber-200/85">
           Le tirage est copié automatiquement : clique sur <strong>Analyser avec Gemini</strong> puis fais simplement <strong>Ctrl+V</strong> (ou <em>Coller</em>) dans la nouvelle fenêtre Gemini qui va s'ouvrir.
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button
-            id="gemini-btn"
-            type="button"
-            class="btn-gold hidden rounded-full px-6 py-3 text-sm font-semibold transition"
-          >
+          <button id="gemini-btn" type="button" class="btn-gold hidden rounded-full px-6 py-3 text-sm font-semibold transition">
             ✦ Analyser avec Gemini
           </button>
-          <button
-            id="copy-bottom-btn"
-            type="button"
-            class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-5 py-3 text-sm font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-200"
-          >
+          <button id="copy-bottom-btn" type="button" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-5 py-3 text-sm font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-200">
             Copier les numéros
           </button>
-          <button
-            id="reset-btn"
-            type="button"
-            class="rounded-full border border-slate-600/70 bg-transparent px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-rose-400/60 hover:text-rose-200"
-          >
+          <button id="reset-btn" type="button" class="rounded-full border border-slate-600/70 bg-transparent px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-rose-400/60 hover:text-rose-200">
             Réinitialiser le tirage
           </button>
         </div>
@@ -311,64 +254,148 @@
 
   </main>
 
+  <!-- Modale de zoom sur une carte -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-sm rounded-2xl border border-amber-300/40 bg-[#0d1528] p-5 text-center shadow-2xl">
+      <button id="close-modal-btn" type="button" aria-label="Fermer" class="absolute right-3 top-3 rounded-full bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-rose-500/30 hover:text-white">✕</button>
+      <img id="modal-img" src="" alt="" class="mx-auto mb-3 max-h-[60vh] rounded-lg border border-amber-300/25 shadow-lg" />
+      <h3 id="modal-title" class="font-serif-title text-base font-semibold text-amber-200"></h3>
+      <p id="modal-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.15em] text-slate-400"></p>
+      <p id="modal-desc" class="mt-3 text-xs leading-relaxed text-slate-200 sm:text-sm"></p>
+    </div>
+  </div>
+
   <!-- Notification Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden max-w-[92vw] -translate-x-1/2 rounded-xl border border-amber-300/50 bg-[#0d1528]/95 px-5 py-3 text-center text-xs font-medium text-amber-100 shadow-2xl sm:text-sm"></div>
 
   <script>
     // ==================== 1. DONNÉES DU TAROT (78 CARTES) ====================
     const MAJOR_ARCANA = [
-      { id: 0, name: "Le Mat", keyword: "Nouveau départ, liberté" },
-      { id: 1, name: "Le Bateleur", keyword: "Initiative, potentiel" },
-      { id: 2, name: "La Papesse", keyword: "Intuition, sagesse cachée" },
-      { id: 3, name: "L'Impératrice", keyword: "Créativité, abondance" },
-      { id: 4, name: "L'Empereur", keyword: "Structure, stabilité" },
-      { id: 5, name: "Le Pape", keyword: "Transmission, sens" },
-      { id: 6, name: "L'Amoureux", keyword: "Choix, alignement" },
-      { id: 7, name: "Le Chariot", keyword: "Élan, maîtrise" },
-      { id: 8, name: "La Force", keyword: "Courage doux, résilience" },
-      { id: 9, name: "L'Ermite", keyword: "Recul, introspection" },
-      { id: 10, name: "La Roue de Fortune", keyword: "Cycle, tournant" },
-      { id: 11, name: "La Justice", keyword: "Équilibre, vérité" },
-      { id: 12, name: "Le Pendu", keyword: "Lâcher-prise, autre regard" },
-      { id: 13, name: "La Mort", keyword: "Transformation, mue" },
-      { id: 14, name: "Tempérance", keyword: "Modération, harmonie" },
-      { id: 15, name: "Le Diable", keyword: "Attachement, désir" },
-      { id: 16, name: "La Maison Dieu", keyword: "Révélation, rupture" },
-      { id: 17, name: "L'Étoile", keyword: "Espoir, guérison" },
-      { id: 18, name: "La Lune", keyword: "Émotions, flou, rêves" },
-      { id: 19, name: "Le Soleil", keyword: "Clarté, joie, réussite" },
-      { id: 20, name: "Le Jugement", keyword: "Appel, renouveau" },
-      { id: 21, name: "Le Monde", keyword: "Accomplissement" }
+      { id: 0, file: "0.avif", name: "Le Fou", keyword: "Liberté, mouvement, départ. Indique un nouveau cycle, une impulsion à suivre." },
+      { id: 1, file: "01.avif", name: "Le Magicien", keyword: "Commencement, initiative, potentiel. Lance une action simple, teste, ose : l'élan naît." },
+      { id: 2, file: "02.avif", name: "La Grande Prêtresse", keyword: "Intériorité, savoir, attente fertile. Invite à observer, lire entre les lignes, mûrir avant d'agir." },
+      { id: 3, file: "03.avif", name: "L'Impératrice", keyword: "Clarté, expression, stratégie. Favorise les idées, la communication, la créativité." },
+      { id: 4, file: "04.avif", name: "L'Empereur", keyword: "Structure, stabilité, cadre. Parle de construction solide, responsabilité, sécurité." },
+      { id: 5, file: "05.avif", name: "Le Hiérophante", keyword: "Valeurs, guidance, transmission. Recherche d'un sens juste : conseil, repères." },
+      { id: 6, file: "06.avif", name: "Les Amoureux", keyword: "Choix, lien, désir. Met en lumière une décision relationnelle, un alignement." },
+      { id: 7, file: "07.avif", name: "Le Chariot", keyword: "Avancée, volonté, succès. Indique mouvement, conquête, direction claire." },
+      { id: 8, file: "08.avif", name: "La Force", keyword: "Courage, maîtrise, constance. Tenir avec douceur : dompter l'excès." },
+      { id: 9, file: "09.avif", name: "L'Ermite", keyword: "Recul, prudence, maturation. Temps long, recherche, tri : avancer seul pour mieux voir." },
+      { id: 10, file: "10.avif", name: "La Roue de Fortune", keyword: "Cycle, tournant, opportunité. Changement de phase, timing : saisir le mouvement." },
+      { id: 11, file: "11.avif", name: "La Justice", keyword: "Vérité, équilibre, décision. Contrat, arbitrage, mise au clair : agir proprement." },
+      { id: 12, file: "12.avif", name: "Le Pendu", keyword: "Suspension, renversement de perspective. Pause utile, attente, sacrifice choisi." },
+      { id: 13, file: "13.avif", name: "La Mort", keyword: "Fin nécessaire, transformation, tri. Couper, nettoyer, repartir : fermeture d'un cycle." },
+      { id: 14, file: "14.avif", name: "Tempérance", keyword: "Harmonie, ajustement, circulation. Réparer, apaiser, relier : progression douce." },
+      { id: 15, file: "15.avif", name: "Le Diable", keyword: "Désir, attachements, puissance. Passion, matérialité, dépendances à observer." },
+      { id: 16, file: "16.avif", name: "La Tour", keyword: "Rupture, révélation, libération. Choc qui fait tomber le faux : crise utile." },
+      { id: 17, file: "17.avif", name: "L'Étoile", keyword: "Espoir, simplicité, protection. Retour à l'essentiel, inspiration, guérison." },
+      { id: 18, file: "18.avif", name: "La Lune", keyword: "Intuition, émotions, flou. Peurs, illusions, secrets : écouter le ressenti, clarifier." },
+      { id: 19, file: "19.avif", name: "Le Soleil", keyword: "Clarté, joie, réussite. Vitalité, vérité partagée : progrès net, coopération, chaleur." },
+      { id: 20, file: "20.avif", name: "Le Jugement", keyword: "Appel, décision, renouveau. Annonce, réveil, étape décisive : répondre à une vocation." },
+      { id: 21, file: "21.avif", name: "Le Monde", keyword: "Accomplissement, intégration, expansion. Fin heureuse, maîtrise, passage réussi." }
     ].map(c => ({ ...c, type: "major", suit: "Majeur", suitLabel: "MAJEUR", symbol: "✦", color: "#e8c766" }));
 
-    const RANKS = ["As", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Valet", "Cavalier", "Reine", "Roi"];
-    const SUITS = [
-      { key: "Bâtons", label: "BÂTONS", symbol: "⚚", color: "#f59e0b" },
-      { key: "Coupes", label: "COUPES", symbol: "∇", color: "#38bdf8" },
-      { key: "Épées", label: "ÉPÉES", symbol: "Δ", color: "#94a3b8" },
-      { key: "Deniers", label: "DENIERS", symbol: "◇", color: "#10b981" }
-    ];
+    const MINOR_DATA = {
+      wands: {
+        suit: "Bâtons", label: "BÂTONS", symbol: "⚚", color: "#f59e0b",
+        cards: [
+          ["As", "L'As de Bâtons allume l'étincelle : une envie neuve, une idée qui prend feu."],
+          ["2", "Le Deux de Bâtons tient le monde dans sa main : tu as posé une base et tu regardes plus loin."],
+          ["3", "Le Trois de Bâtons regarde les navires au loin : tes efforts sont lancés, tes projets avancent."],
+          ["4", "Le Quatre de Bâtons fête une étape : un projet abouti, un foyer stable, une joie partagée."],
+          ["5", "Le Cinq de Bâtons met tout le monde en mouvement : rivalités, débats animés, émulation."],
+          ["6", "Le Six de Bâtons avance en vainqueur : réussite reconnue, bonne nouvelle."],
+          ["7", "Le Sept de Bâtons tient la hauteur : tu défends ta position, tes valeurs ou ton espace."],
+          ["8", "Le Huit de Bâtons lance le mouvement : les choses s'accélèrent, les nouvelles arrivent."],
+          ["9", "Le Neuf de Bâtons tient bon : fatigué mais debout, tu défends ce que tu as construit."],
+          ["10", "Le Dix de Bâtons porte tout : responsabilités accumulées, réussite mais charge lourde."],
+          ["Valet", "Le Valet de Bâtons allume une étincelle : une idée neuve, une envie d'explorer."],
+          ["Cavalier", "Le Cavalier de Bâtons fonce : élan, aventure, départ, une passion qui se met en route."],
+          ["Reine", "La Reine de Bâtons rayonne : confiance, chaleur, présence magnétique."],
+          ["Roi", "Le Roi de Bâtons mène : vision, leadership, courage d'entreprendre, autorité."]
+        ]
+      },
+      cups: {
+        suit: "Coupes", label: "COUPES", symbol: "∇", color: "#38bdf8",
+        cards: [
+          ["As", "L'As de Coupes ouvre le cœur : un sentiment neuf, une émotion qui déborde."],
+          ["2", "Le Deux de Coupes scelle une rencontre : deux personnes se choisissent, lien sincère."],
+          ["3", "Le Trois de Coupes lève les coupes : amitié, fête, joie partagée, réussite collective."],
+          ["4", "Le Quatre de Coupes se replie : lassitude, insatisfaction, regard tourné vers l'intérieur."],
+          ["5", "Le Cinq de Coupes regarde ce qui s'est renversé : une perte, un regret, mais tout n'est pas perdu."],
+          ["6", "Le Six de Coupes offre une fleur venue du passé : souvenirs d'enfance, douceur, nostalgie."],
+          ["7", "Le Sept de Coupes ouvre le champ des rêves : mille possibilités, des désirs à trier."],
+          ["8", "Le Huit de Coupes tourne le dos à ce qui ne nourrit plus : un départ choisi, une quête."],
+          ["9", "Le Neuf de Coupes savoure : un vœu exaucé, un contentement simple, la gratitude."],
+          ["10", "Le Dix de Coupes célèbre le bonheur partagé : un foyer, des liens qui tiennent."],
+          ["Valet", "Le Valet de Coupes apporte un message du cœur : une émotion neuve, une intuition."],
+          ["Cavalier", "Le Cavalier de Coupes avance le cœur en avant : une proposition, une invitation romantique."],
+          ["Reine", "La Reine de Coupes écoute avec le cœur : intuition profonde, compassion, douceur."],
+          ["Roi", "Le Roi de Coupes garde le cap au milieu des flots : calme émotionnel, sagesse."]
+        ]
+      },
+      swords: {
+        suit: "Épées", label: "ÉPÉES", symbol: "Δ", color: "#94a3b8",
+        cards: [
+          ["As", "L'As d'Épées tranche dans le flou : une idée claire, une vérité qui se dit."],
+          ["2", "Le Deux d'Épées tient deux forces en équilibre : une trêve, un choix suspendu."],
+          ["3", "Le Trois d'Épées nomme la peine : une déception, une séparation, une vérité qui pique."],
+          ["4", "Le Quatre d'Épées pose les armes : repos, retrait, récupération après l'effort."],
+          ["5", "Le Cinq d'Épées montre une victoire qui laisse un goût amer : la bataille est gagnée mais à quel prix."],
+          ["6", "Le Six d'Épées fait traverser : on quitte des eaux agitées pour une rive plus calme."],
+          ["7", "Le Sept d'Épées agit en douce : stratégie, ruse, solution à part."],
+          ["8", "Le Huit d'Épées montre l'impression d'être coincé : les liens sont bien là, mais la sortie existe."],
+          ["9", "Le Neuf d'Épées montre la nuit où l'on ne dort pas : l'inquiétude tourne en boucle."],
+          ["10", "Le Dix d'Épées marque la fin d'une épreuve : le point le plus bas est atteint, le jour va revenir."],
+          ["Valet", "Le Valet d'Épées est l'esprit en éveil : curieux, vigilant, prêt à apprendre."],
+          ["Cavalier", "Le Cavalier d'Épées fonce : une idée claire, une parole directe, une décision prise."],
+          ["Reine", "La Reine d'Épées voit clair : elle dit la vérité avec netteté, pose ses limites."],
+          ["Roi", "Le Roi d'Épées gouverne par la raison : il juge avec équité, décide sur des faits."]
+        ]
+      },
+      pentacles: {
+        suit: "Deniers", label: "DENIERS", symbol: "◇", color: "#10b981",
+        cards: [
+          ["As", "L'As de Deniers pose une graine dans la terre : une occasion concrète, un début matériel."],
+          ["2", "Le Deux de Deniers jongle : plusieurs priorités à tenir en même temps, avec souplesse."],
+          ["3", "Le Trois de Deniers bâtit à plusieurs : un savoir-faire reconnu, un travail d'équipe."],
+          ["4", "Le Quatre de Deniers garde ce qu'il a : sécurité, stabilité, contrôle des ressources."],
+          ["5", "Le Cinq de Deniers traverse un hiver : manque, inquiétude, sentiment d'être dehors."],
+          ["6", "Le Six de Deniers fait circuler : donner, recevoir, partager avec justesse."],
+          ["7", "Le Sept de Deniers fait une pause dans le champ : regarder ce qui a poussé, évaluer."],
+          ["8", "Le Huit de Deniers met la main à l'ouvrage : apprendre, pratiquer, améliorer un savoir-faire."],
+          ["9", "Le Neuf de Deniers savoure la récolte : autonomie, aisance tranquille et plaisir."],
+          ["10", "Le Dix de Deniers bâtit pour durer : famille, racines, foyer et transmission."],
+          ["Valet", "Le Valet de Deniers tient une graine entre ses mains : un projet concret, une étude."],
+          ["Cavalier", "Le Cavalier de Deniers avance au pas, mais il avance : constance, fiabilité."],
+          ["Reine", "La Reine de Deniers prend soin : du corps, du foyer, des proches et des ressources."],
+          ["Roi", "Le Roi de Deniers règne sur un domaine cultivé : maîtrise du concret, stabilité solide."]
+        ]
+      }
+    };
 
     const MINOR_ARCANA = [];
     let minorId = 22;
-    SUITS.forEach(s => {
-      RANKS.forEach(r => {
+    Object.keys(MINOR_DATA).forEach(key => {
+      const s = MINOR_DATA[key];
+      s.cards.forEach(([rank, desc], idx) => {
+        const numStr = String(idx + 1).padStart(2, "0");
         MINOR_ARCANA.push({
           id: minorId++,
-          name: `${r} de ${s.key}`,
+          file: `${key}-${numStr}.avif`,
+          name: `${rank} ${["As", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Valet", "Cavalier", "Reine", "Roi"].includes(rank) && s.suit === "Épées" ? "d'" : "de "}${s.suit}`,
           type: "minor",
-          suit: s.key,
+          suit: s.suit,
           suitLabel: s.label,
           symbol: s.symbol,
           color: s.color,
-          keyword: `Énergie des ${s.key}`
+          keyword: desc
         });
       });
     });
 
     const ALL_CARDS = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
-    // Exemples d'intentions neutres affichés aléatoirement
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
       "Ex. : Comment aborder mon prochain projet professionnel ?",
@@ -379,17 +406,17 @@
 
     // ==================== 2. ÉTAT DE L'APPLICATION ====================
     const state = {
-      mode: "guide", // "libre" | "guide"
-      freeDeck: "all", // "major" | "minor" | "all"
+      mode: "guide",
+      freeDeck: "all",
       intention: "",
       intentionValidated: false,
-      drawn: [], // tableau d'objets cartes
+      drawn: [],
       wheelCards: [...ALL_CARDS],
       angle: 0,
       velocity: 0,
       isSpinning: false,
       isSlowingDown: false,
-      stopMode: "instant", // "instant" | "slow"
+      stopMode: "instant",
       rafId: null
     };
 
@@ -428,7 +455,13 @@
       geminiHint: document.getElementById("gemini-hint"),
       copyBottomBtn: document.getElementById("copy-bottom-btn"),
       resetBtn: document.getElementById("reset-btn"),
-      toast: document.getElementById("toast")
+      toast: document.getElementById("toast"),
+      cardModal: document.getElementById("card-modal"),
+      closeModalBtn: document.getElementById("close-modal-btn"),
+      modalImg: document.getElementById("modal-img"),
+      modalTitle: document.getElementById("modal-title"),
+      modalSubtitle: document.getElementById("modal-subtitle"),
+      modalDesc: document.getElementById("modal-desc")
     };
 
     const ctx = els.canvas.getContext("2d");
@@ -473,6 +506,23 @@
       return { majors, minors };
     }
 
+    function openCardModal(id) {
+      const card = ALL_CARDS.find(c => c.id === id);
+      if (!card) return;
+      els.modalImg.src = `./cartes/${card.file}`;
+      els.modalImg.alt = card.name;
+      els.modalTitle.textContent = `${card.id} — ${card.name}`;
+      els.modalSubtitle.textContent = card.suitLabel;
+      els.modalDesc.textContent = card.keyword;
+      els.cardModal.classList.remove("hidden");
+      els.cardModal.classList.add("flex");
+    }
+
+    function closeCardModal() {
+      els.cardModal.classList.add("hidden");
+      els.cardModal.classList.remove("flex");
+    }
+
     // ==================== 5. RENDU DE LA ROUE ====================
     function resizeCanvas() {
       const rect = els.wheelWrapper.getBoundingClientRect();
@@ -503,7 +553,6 @@
         const startA = state.angle + i * slice - Math.PI / 2;
         const endA = startA + slice;
 
-        // Couleur subtile selon la famille
         let fill = "#0f172a";
         if (card.type === "major") {
           fill = i % 2 === 0 ? "#182238" : "#111a2e";
@@ -517,7 +566,6 @@
           fill = i % 2 === 0 ? "#122421" : "#0e1c1a";
         }
 
-        // Griser légèrement les cartes déjà tirées
         const alreadyDrawn = state.drawn.some(d => d.id === card.id);
         if (alreadyDrawn) fill = "#090d16";
 
@@ -531,7 +579,6 @@
         ctx.lineWidth = n > 30 ? 0.6 : 1;
         ctx.stroke();
 
-        // Texte (numéro ou numéro + nom si roue de 22 cartes)
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(startA + slice / 2);
@@ -548,14 +595,12 @@
         ctx.restore();
       }
 
-      // Anneau extérieur doré
       ctx.beginPath();
       ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(232, 199, 102, 0.7)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Cœur central
       const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, innerR);
       grad.addColorStop(0, "#1c2a4a");
       grad.addColorStop(1, "#090e1b");
@@ -567,7 +612,6 @@
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Étoile au centre
       ctx.save();
       ctx.translate(cx, cy);
       ctx.fillStyle = "#e8c766";
@@ -585,7 +629,6 @@
     function getCardAtTop() {
       const n = state.wheelCards.length;
       const slice = (Math.PI * 2) / n;
-      // L'aiguille est en haut (angle = -PI/2). Dans drawWheel, segment i va de state.angle + i*slice - PI/2
       let rel = (-state.angle) % (Math.PI * 2);
       if (rel < 0) rel += Math.PI * 2;
       const idx = Math.floor(rel / slice) % n;
@@ -619,7 +662,6 @@
         }
       }
 
-      // Mise à jour des compteurs cliquables en mode guidé
       const majorsDone = majors.length >= 2;
       const minorsDone = minors.length >= 3;
 
@@ -663,7 +705,6 @@
     function updateModeUI() {
       const isGuide = state.mode === "guide";
 
-      // Onglets
       els.tabLibre.className = !isGuide
         ? "rounded-full border border-amber-300/60 bg-amber-300/15 px-4 py-2 text-xs font-semibold text-amber-200 transition sm:text-sm"
         : "rounded-full border border-transparent px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm";
@@ -671,7 +712,6 @@
         ? "rounded-full border border-amber-300/60 bg-amber-300/15 px-4 py-2 text-xs font-semibold text-amber-200 transition sm:text-sm"
         : "rounded-full border border-transparent px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm";
 
-      // Sections
       els.guidedQuestionSection.classList.toggle("hidden", !isGuide);
       els.guidedInstructions.classList.toggle("hidden", !isGuide);
       els.freeDeckSelector.classList.toggle("hidden", isGuide);
@@ -680,20 +720,17 @@
       els.drawStepBadge.classList.toggle("hidden", !isGuide);
       els.drawStepBadge.classList.toggle("flex", isGuide);
 
-      // Verrouillage roue avant validation de la question en mode guidé
       const locked = isGuide && !state.intentionValidated;
       els.wheelLockNotice.classList.toggle("hidden", !locked);
       els.wheelWrapper.classList.toggle("opacity-45", locked);
       els.wheelWrapper.classList.toggle("pointer-events-none", locked);
 
-      // Question form / banner
       if (isGuide) {
         els.questionFormView.classList.toggle("hidden", state.intentionValidated);
         els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
         els.intentionDisplay.textContent = state.intention;
       }
 
-      // Boutons sélecteur libre
       els.deckBtns.forEach(btn => {
         const active = btn.dataset.deck === state.freeDeck;
         btn.className = active
@@ -701,7 +738,6 @@
           : "deck-btn rounded-full border border-slate-600/70 bg-[#090e1a]/70 px-4 py-2 text-xs font-medium text-slate-300 transition hover:border-amber-300/40";
       });
 
-      // Bouton Arrêt progressif (ON = ralentissement, OFF = arrêt instantané par défaut)
       const isSlow = state.stopMode === "slow";
       els.progressiveStopBtn.textContent = isSlow ? "Arrêt progressif : ON" : "Arrêt progressif : OFF";
       els.progressiveStopBtn.className = isSlow
@@ -744,7 +780,6 @@
           showToast("Vos 5 cartes sont déjà tirées ! Vous pouvez analyser avec Gemini.");
           return;
         }
-        // Si on relance la roue pendant le délai de 1,2s, basculer tout de suite sur les mineurs
         if (deckSwitchTimer) {
           clearTimeout(deckSwitchTimer);
           deckSwitchTimer = null;
@@ -803,8 +838,6 @@
 
       if (state.mode === "guide") {
         const { majors, minors } = getCounts();
-        // Si on vient de tirer la 2e carte majeure, on laisse 1,2s pour voir la flèche
-        // sur le bon numéro avant de basculer la roue sur les Arcanes Mineurs
         if (card.type === "major" && majors.length === 2 && minors.length === 0) {
           drawWheel();
           clearTimeout(deckSwitchTimer);
@@ -839,18 +872,37 @@
     // ==================== 8. AFFICHAGE DES CARTES TIRÉES ====================
     function renderCardHTML(card, index) {
       return `
-        <div class="relative rounded-xl border border-amber-400/25 bg-[#090e1a]/90 p-4 text-center transition hover:border-amber-300/50">
-          <span class="absolute left-2.5 top-2 rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">#${index + 1}</span>
+        <div class="relative flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/90 p-3 text-center transition hover:border-amber-300/50">
+          <span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">#${index + 1}</span>
           <button
             type="button"
             onclick="removeCard(${card.id})"
             title="Retirer cette carte"
-            class="absolute right-2.5 top-2 text-slate-500 transition hover:text-rose-300"
+            class="absolute right-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-1.5 py-0.5 text-xs text-slate-400 transition hover:text-rose-300"
           >✕</button>
-          <div class="mt-3 text-xl font-bold text-amber-200">${card.id}</div>
-          <div class="my-1 text-base" style="color:${card.color}">${card.symbol}</div>
-          <div class="text-xs font-semibold uppercase tracking-wide text-slate-100">${card.name}</div>
+
+          <button
+            type="button"
+            onclick="openCardModal(${card.id})"
+            title="Cliquer pour agrandir la carte"
+            class="group relative mt-2 w-full max-w-[140px] overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"
+          >
+            <img
+              src="./cartes/${card.file}"
+              alt="${card.name}"
+              loading="lazy"
+              class="aspect-[3/5] w-full object-cover transition duration-300 group-hover:scale-105"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden flex aspect-[3/5] flex-col items-center justify-center p-2">
+              <div class="text-xl font-bold text-amber-200">${card.id}</div>
+              <div class="my-1 text-base" style="color:${card.color}">${card.symbol}</div>
+            </div>
+          </button>
+
+          <div class="mt-2.5 text-xs font-semibold uppercase tracking-wide text-amber-100">${card.id} — ${card.name}</div>
           <div class="mt-0.5 text-[10px] tracking-[0.15em] text-slate-400">${card.suitLabel}</div>
+          <p class="mt-1.5 line-clamp-3 text-[11px] leading-snug text-slate-300">${card.keyword}</p>
         </div>
       `;
     }
@@ -937,7 +989,14 @@
         minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`));
         lines.push("");
       }
-      lines.push("Structure ta réponse avec : 1) Un message global synthétique, 2) L'éclairage des cartes majeures, 3) Le concret apporté par les cartes mineures, 4) Un conseil pratique pour avancer.");
+      lines.push(
+        "Structure ta réponse avec :",
+        "1) Un message global synthétique",
+        "2) L'éclairage des cartes majeures",
+        "3) Le concret apporté par les cartes mineures",
+        "4) Un conseil pratique pour avancer",
+        "5) La relation avec l'image de chaque carte (ce que représente concrètement l'illustration du Rider-Waite-Smith : posture du personnage, couleurs dominantes, symboles, décors) et ce que cela vient éclairer par rapport à ma question."
+      );
       return lines.join("\n");
     }
 
@@ -948,27 +1007,20 @@
     });
 
     els.centerBtn.addEventListener("click", () => {
-      if (state.isSpinning) {
-        stopSpin();
-      } else {
-        startSpin();
-      }
+      if (state.isSpinning) stopSpin();
+      else startSpin();
     });
 
     els.counterMajor.addEventListener("click", () => {
       if (state.mode !== "guide" || !state.intentionValidated) return;
       const { majors } = getCounts();
-      if (majors.length < 2 && !state.isSpinning) {
-        startSpin();
-      }
+      if (majors.length < 2 && !state.isSpinning) startSpin();
     });
 
     els.counterMinor.addEventListener("click", () => {
       if (state.mode !== "guide" || !state.intentionValidated) return;
       const { majors, minors } = getCounts();
-      if (majors.length >= 2 && minors.length < 3 && !state.isSpinning) {
-        startSpin();
-      }
+      if (majors.length >= 2 && minors.length < 3 && !state.isSpinning) startSpin();
     });
 
     els.copyTopBtn.addEventListener("click", handleCopyNumbers);
@@ -1015,7 +1067,11 @@
       els.intentionInput.focus();
     });
 
-    // Clic direct sur un segment de la roue
+    els.closeModalBtn.addEventListener("click", closeCardModal);
+    els.cardModal.addEventListener("click", e => {
+      if (e.target === els.cardModal) closeCardModal();
+    });
+
     els.canvas.addEventListener("click", e => {
       if (state.isSpinning) return;
       if (state.mode === "guide" && !state.intentionValidated) return;
@@ -1034,7 +1090,6 @@
       addCardToDraw(state.wheelCards[idx]);
     });
 
-    // Bouton Gemini avec copie auto + rappel Ctrl+V
     els.geminiBtn.addEventListener("click", () => {
       const prompt = buildGeminiPrompt();
       copyTextFallback(prompt);
@@ -1044,7 +1099,6 @@
 
     window.addEventListener("resize", resizeCanvas);
 
-    // Initialisation au chargement
     window.addEventListener("load", () => {
       setRandomIntentionPlaceholder();
       updateModeUI();
