@@ -60,11 +60,20 @@
     .toast-anim {
       animation: fadeSlideUp 0.25s ease-out forwards;
     }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .summary-chevron {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
 
-  <!-- En-tête persistant avec bascule Tirage libre / Tirage guidé -->
+  <!-- En-tête persistant avec bascule Tirage libre / Tirage guidé / Tirage en croix -->
   <header class="sticky top-0 z-30 border-b border-amber-400/15 bg-[#070b14]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-3">
@@ -84,11 +93,14 @@
       </div>
 
       <nav class="flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1" aria-label="Mode de tirage">
-        <button id="tab-libre" type="button" class="rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm">
+        <button id="tab-libre" type="button" class="rounded-full px-3.5 py-2 text-xs font-medium transition sm:px-4 sm:text-sm">
           Tirage libre
         </button>
-        <button id="tab-guide" type="button" class="rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm">
+        <button id="tab-guide" type="button" class="rounded-full px-3.5 py-2 text-xs font-medium transition sm:px-4 sm:text-sm">
           Tirage guidé
+        </button>
+        <button id="tab-croix" type="button" class="rounded-full px-3.5 py-2 text-xs font-medium transition sm:px-4 sm:text-sm">
+          Tirage en croix
         </button>
       </nav>
     </div>
@@ -96,7 +108,7 @@
 
   <main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
 
-    <!-- ==================== BLOC QUESTION (MODE GUIDÉ) ==================== -->
+    <!-- ==================== BLOC QUESTION (MODE GUIDÉ & CROIX) ==================== -->
     <section id="guided-question-section" class="panel hidden rounded-2xl p-5 sm:p-6">
       <div id="question-form-view">
         <div class="mb-2 flex items-center gap-2.5">
@@ -147,6 +159,7 @@
           </h2>
         </div>
 
+        <!-- Sélecteur Libre -->
         <div id="free-deck-selector" class="flex flex-wrap justify-center gap-2">
           <button type="button" data-deck="major" class="deck-btn rounded-full border px-4 py-2 text-xs font-medium transition">
             Arcanes majeurs (22)
@@ -159,6 +172,7 @@
           </button>
         </div>
 
+        <!-- Instructions Mode Guidé -->
         <div id="guided-instructions" class="hidden w-full max-w-2xl rounded-xl border border-amber-400/20 bg-[#090e1a]/70 p-3.5 text-xs text-slate-300 sm:text-sm">
           <p class="leading-relaxed">
             Pour votre tirage guidé, sélectionnez
@@ -175,6 +189,64 @@
               ◈ Arcanes Mineurs : 0 / 3
             </button>
           </div>
+        </div>
+
+        <!-- Instructions Mode Croix + bouton discret Majeurs (22) / Toutes (78) + encart repliable -->
+        <div id="cross-instructions" class="hidden w-full max-w-2xl rounded-xl border border-amber-400/20 bg-[#090e1a]/70 p-3.5 text-xs text-slate-300 sm:text-sm">
+          <p class="leading-relaxed">
+            Le tirage en croix organise <strong class="text-amber-300">4 cartes</strong> :
+            <strong class="text-slate-100">1</strong> Cœur du sujet •
+            <strong class="text-slate-100">2</strong> Ce qui freine •
+            <strong class="text-slate-100">3</strong> Ce qui aide •
+            <strong class="text-slate-100">4</strong> Évolution — puis une
+            <strong class="text-amber-200">synthèse globale</strong> au centre.
+          </p>
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+            <span id="counter-cross" class="rounded-full border border-amber-400/50 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
+              ✦ Tirage en croix : 0 / 4
+            </span>
+            <button
+              id="cross-deck-toggle"
+              type="button"
+              class="rounded-full border border-slate-600/80 bg-[#0d1528]/90 px-3.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-amber-300/60 hover:text-amber-200"
+              title="Basculer entre les 22 Arcanes Majeurs et les 78 cartes"
+            >
+              Jeu : Majeurs (22) ⇄
+            </button>
+          </div>
+
+          <!-- Encart discret et repliable sur le but du tirage en croix -->
+          <details class="mt-3 border-t border-slate-700/60 pt-2.5 text-left">
+            <summary class="flex cursor-pointer items-center justify-center gap-1.5 text-[11px] font-medium text-amber-200/85 transition hover:text-amber-200 sm:text-xs">
+              <span>À quoi sert ce tirage ?</span>
+              <svg class="summary-chevron h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </summary>
+            <div class="mt-2.5 space-y-2 rounded-lg border border-amber-400/15 bg-[#070b14]/70 p-3 text-[11px] leading-relaxed text-slate-300 sm:text-xs">
+              <p>
+                <strong class="text-amber-200">Son but :</strong> analyser une situation précise ou un blocage en séparant clairement les forces en présence, là où le <em>tirage guidé</em> donne plutôt une lecture d'ambiance globale.
+              </p>
+              <div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+                <div class="rounded-md border border-emerald-400/20 bg-emerald-400/5 p-2">
+                  <p class="font-semibold text-emerald-300">Quand l'utiliser</p>
+                  <ul class="mt-1 list-disc space-y-0.5 pl-4 text-slate-300">
+                    <li>Une situation qui demande une vraie analyse.</li>
+                    <li>Comprendre une tension plutôt qu'un oui/non.</li>
+                    <li>Départager des forces contradictoires.</li>
+                  </ul>
+                </div>
+                <div class="rounded-md border border-rose-400/20 bg-rose-400/5 p-2">
+                  <p class="font-semibold text-rose-300">Quand l'éviter</p>
+                  <ul class="mt-1 list-disc space-y-0.5 pl-4 text-slate-300">
+                    <li>Question trop vague ou trop vaste.</li>
+                    <li>Recherche d'une simple validation émotionnelle.</li>
+                    <li>Attente d'une réponse mécanique ou définitive.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <div id="wheel-lock-notice" class="hidden w-full max-w-xl rounded-xl border border-slate-600/50 bg-slate-800/50 px-4 py-2.5 text-xs text-slate-300">
@@ -383,7 +455,7 @@
         MINOR_ARCANA.push({
           id: minorId++,
           file: `${key}-${numStr}.avif`,
-          name: `${rank} ${["As", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Valet", "Cavalier", "Reine", "Roi"].includes(rank) && s.suit === "Épées" ? "d'" : "de "}${s.suit}`,
+          name: `${rank} ${s.suit === "Épées" ? "d'" : "de "}${s.suit}`,
           type: "minor",
           suit: s.suit,
           suitLabel: s.label,
@@ -396,6 +468,13 @@
 
     const ALL_CARDS = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
+    const CROSS_POSITIONS = [
+      { idx: 0, label: "1 • Cœur du sujet", desc: "L'enjeu central, ce qui se joue vraiment" },
+      { idx: 1, label: "2 • Ce qui freine", desc: "Obstacle, tension, peur ou angle mort" },
+      { idx: 2, label: "3 • Ce qui aide", desc: "Ressource, appui, facteur favorable" },
+      { idx: 3, label: "4 • Évolution", desc: "Direction probable, mouvement à venir" }
+    ];
+
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
       "Ex. : Comment aborder mon prochain projet professionnel ?",
@@ -406,8 +485,9 @@
 
     // ==================== 2. ÉTAT DE L'APPLICATION ====================
     const state = {
-      mode: "guide",
+      mode: "guide", // "libre" | "guide" | "croix"
       freeDeck: "all",
+      crossDeck: "major", // "major" (22 par défaut) | "all" (78)
       intention: "",
       intentionValidated: false,
       drawn: [],
@@ -424,6 +504,7 @@
     const els = {
       tabLibre: document.getElementById("tab-libre"),
       tabGuide: document.getElementById("tab-guide"),
+      tabCroix: document.getElementById("tab-croix"),
       guidedQuestionSection: document.getElementById("guided-question-section"),
       questionFormView: document.getElementById("question-form-view"),
       questionBannerView: document.getElementById("question-banner-view"),
@@ -438,6 +519,9 @@
       guidedInstructions: document.getElementById("guided-instructions"),
       counterMajor: document.getElementById("counter-major"),
       counterMinor: document.getElementById("counter-minor"),
+      crossInstructions: document.getElementById("cross-instructions"),
+      counterCross: document.getElementById("counter-cross"),
+      crossDeckToggle: document.getElementById("cross-deck-toggle"),
       wheelLockNotice: document.getElementById("wheel-lock-notice"),
       wheelWrapper: document.getElementById("wheel-wrapper"),
       canvas: document.getElementById("tarot-wheel"),
@@ -504,6 +588,17 @@
       const majors = state.drawn.filter(c => c.type === "major");
       const minors = state.drawn.filter(c => c.type === "minor");
       return { majors, minors };
+    }
+
+    function computeCrossSynthesis() {
+      if (state.drawn.length < 4 || state.crossDeck !== "major") return null;
+      const sum = state.drawn.slice(0, 4).reduce((acc, c) => acc + c.id, 0);
+      let reduced = sum;
+      while (reduced > 21) {
+        reduced = String(reduced).split("").reduce((a, d) => a + Number(d), 0);
+      }
+      const card = MAJOR_ARCANA.find(c => c.id === reduced) || MAJOR_ARCANA[0];
+      return { sum, reduced, card };
     }
 
     function openCardModal(id) {
@@ -649,6 +744,23 @@
           state.wheelCards = [...MINOR_ARCANA];
           els.wheelTitle.textContent = "Tirage guidé complet — Prêt pour l'analyse Gemini !";
         }
+      } else if (state.mode === "croix") {
+        state.wheelCards = state.crossDeck === "major" ? [...MAJOR_ARCANA] : [...ALL_CARDS];
+        const count = state.drawn.length;
+        if (count < 4) {
+          els.wheelTitle.textContent = `Tirage en croix — Carte ${count + 1} / 4 : ${CROSS_POSITIONS[count].label}`;
+        } else {
+          els.wheelTitle.textContent = "Tirage en croix complet — Prêt pour l'analyse Gemini !";
+        }
+        els.counterCross.textContent = count >= 4
+          ? `✓ Tirage en croix : ${count} / 4`
+          : `✦ Tirage en croix : ${count} / 4`;
+        els.counterCross.className = count >= 4
+          ? "rounded-full border border-emerald-400/50 bg-emerald-400/15 px-4 py-1.5 text-xs font-semibold text-emerald-200"
+          : "rounded-full border border-amber-400/50 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200";
+        els.crossDeckToggle.textContent = state.crossDeck === "major"
+          ? "Jeu : Majeurs (22) ⇄"
+          : "Jeu : Toutes (78) ⇄";
       } else {
         if (state.freeDeck === "major") {
           state.wheelCards = [...MAJOR_ARCANA];
@@ -687,7 +799,8 @@
     }
 
     function updateCenterButtonUI() {
-      const locked = state.mode === "guide" && !state.intentionValidated;
+      const needsQuestion = state.mode === "guide" || state.mode === "croix";
+      const locked = needsQuestion && !state.intentionValidated;
       els.centerBtn.disabled = locked;
       if (state.isSpinning) {
         els.centerIcon.textContent = "■";
@@ -703,29 +816,32 @@
     }
 
     function updateModeUI() {
+      const isLibre = state.mode === "libre";
       const isGuide = state.mode === "guide";
+      const isCroix = state.mode === "croix";
+      const needsQuestion = isGuide || isCroix;
 
-      els.tabLibre.className = !isGuide
-        ? "rounded-full border border-amber-300/60 bg-amber-300/15 px-4 py-2 text-xs font-semibold text-amber-200 transition sm:text-sm"
-        : "rounded-full border border-transparent px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm";
-      els.tabGuide.className = isGuide
-        ? "rounded-full border border-amber-300/60 bg-amber-300/15 px-4 py-2 text-xs font-semibold text-amber-200 transition sm:text-sm"
-        : "rounded-full border border-transparent px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm";
+      const activeTab = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-2 text-xs font-semibold text-amber-200 transition sm:px-4 sm:text-sm";
+      const idleTab = "rounded-full border border-transparent px-3.5 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:px-4 sm:text-sm";
+      els.tabLibre.className = isLibre ? activeTab : idleTab;
+      els.tabGuide.className = isGuide ? activeTab : idleTab;
+      els.tabCroix.className = isCroix ? activeTab : idleTab;
 
-      els.guidedQuestionSection.classList.toggle("hidden", !isGuide);
+      els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
       els.guidedInstructions.classList.toggle("hidden", !isGuide);
-      els.freeDeckSelector.classList.toggle("hidden", isGuide);
-      els.wheelStepBadge.classList.toggle("hidden", !isGuide);
-      els.wheelStepBadge.classList.toggle("flex", isGuide);
-      els.drawStepBadge.classList.toggle("hidden", !isGuide);
-      els.drawStepBadge.classList.toggle("flex", isGuide);
+      els.crossInstructions.classList.toggle("hidden", !isCroix);
+      els.freeDeckSelector.classList.toggle("hidden", !isLibre);
+      els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
+      els.wheelStepBadge.classList.toggle("flex", needsQuestion);
+      els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
+      els.drawStepBadge.classList.toggle("flex", needsQuestion);
 
-      const locked = isGuide && !state.intentionValidated;
+      const locked = needsQuestion && !state.intentionValidated;
       els.wheelLockNotice.classList.toggle("hidden", !locked);
       els.wheelWrapper.classList.toggle("opacity-45", locked);
       els.wheelWrapper.classList.toggle("pointer-events-none", locked);
 
-      if (isGuide) {
+      if (needsQuestion) {
         els.questionFormView.classList.toggle("hidden", state.intentionValidated);
         els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
         els.intentionDisplay.textContent = state.intention;
@@ -770,7 +886,7 @@
     }
 
     function startSpin() {
-      if (state.mode === "guide" && !state.intentionValidated) {
+      if ((state.mode === "guide" || state.mode === "croix") && !state.intentionValidated) {
         showToast("Validez d'abord votre question ci-dessus.");
         return;
       }
@@ -785,6 +901,10 @@
           deckSwitchTimer = null;
           updateWheelDeck();
         }
+      }
+      if (state.mode === "croix" && state.drawn.length >= 4) {
+        showToast("Vos 4 cartes sont déjà tirées ! Vous pouvez analyser avec Gemini.");
+        return;
       }
       if (state.isSpinning) return;
       state.isSpinning = true;
@@ -830,6 +950,11 @@
           showToast("Vous avez déjà vos 3 Arcanes Mineurs.");
           return;
         }
+      } else if (state.mode === "croix") {
+        if (state.drawn.length >= 4) {
+          showToast("Votre tirage en croix contient déjà ses 4 cartes.");
+          return;
+        }
       }
 
       state.drawn.push(card);
@@ -870,10 +995,11 @@
     }
 
     // ==================== 8. AFFICHAGE DES CARTES TIRÉES ====================
-    function renderCardHTML(card, index) {
+    function renderCardHTML(card, badgeText, compact = false) {
+      const imgMax = compact ? "max-w-[110px]" : "max-w-[140px]";
       return `
         <div class="relative flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/90 p-3 text-center transition hover:border-amber-300/50">
-          <span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">#${index + 1}</span>
+          <span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">${badgeText}</span>
           <button
             type="button"
             onclick="removeCard(${card.id})"
@@ -885,7 +1011,7 @@
             type="button"
             onclick="openCardModal(${card.id})"
             title="Cliquer pour agrandir la carte"
-            class="group relative mt-2 w-full max-w-[140px] overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"
+            class="group relative mt-3 w-full ${imgMax} overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"
           >
             <img
               src="./cartes/${card.file}"
@@ -900,9 +1026,59 @@
             </div>
           </button>
 
-          <div class="mt-2.5 text-xs font-semibold uppercase tracking-wide text-amber-100">${card.id} — ${card.name}</div>
+          <div class="mt-2 text-xs font-semibold uppercase tracking-wide text-amber-100">${card.id} — ${card.name}</div>
           <div class="mt-0.5 text-[10px] tracking-[0.15em] text-slate-400">${card.suitLabel}</div>
           <p class="mt-1.5 line-clamp-3 text-[11px] leading-snug text-slate-300">${card.keyword}</p>
+        </div>
+      `;
+    }
+
+    function renderCrossSlot(posIdx) {
+      const pos = CROSS_POSITIONS[posIdx];
+      const card = state.drawn[posIdx];
+      if (!card) {
+        return `
+          <div class="flex h-full min-h-[190px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center">
+            <span class="text-lg font-bold text-amber-300/60">${posIdx + 1}</span>
+            <p class="mt-1 text-xs font-semibold text-slate-300">${pos.label}</p>
+            <p class="mt-0.5 text-[10px] text-slate-500">${pos.desc}</p>
+          </div>
+        `;
+      }
+      return renderCardHTML(card, pos.label, true);
+    }
+
+    function renderCrossCenter() {
+      const synth = computeCrossSynthesis();
+      if (state.drawn.length < 4) {
+        return `
+          <div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/35 bg-amber-300/5 p-4 text-center">
+            <span class="text-xs font-semibold tracking-wider text-amber-200">1 + 2 + 3 + 4</span>
+            <p class="mt-1 text-[11px] text-slate-400">Synthèse globale</p>
+            <p class="mt-2 text-[10px] text-slate-500">Apparaîtra à la 4e carte</p>
+          </div>
+        `;
+      }
+      if (!synth) {
+        return `
+          <div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-amber-300/40 bg-amber-300/10 p-4 text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-200">✦ Synthèse</span>
+            <p class="mt-2 text-xs text-slate-200">Tirage en 78 cartes complet</p>
+            <p class="mt-1 text-[10px] text-slate-400">Lancez l'analyse Gemini pour dégager l'archétype global.</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex h-full flex-col items-center justify-center rounded-xl border border-amber-300/50 bg-amber-300/10 p-3 text-center">
+          <span class="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Synthèse (${synth.sum} → ${synth.reduced})</span>
+          <button
+            type="button"
+            onclick="openCardModal(${synth.card.id})"
+            class="mt-2 overflow-hidden rounded-md border border-amber-300/40 transition hover:scale-105"
+          >
+            <img src="./cartes/${synth.card.file}" alt="${synth.card.name}" class="h-24 w-auto object-cover" />
+          </button>
+          <p class="mt-1.5 text-xs font-semibold text-amber-100">${synth.card.id} — ${synth.card.name}</p>
         </div>
       `;
     }
@@ -911,14 +1087,35 @@
       const count = state.drawn.length;
       els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
 
-      const showGemini = state.mode === "guide" && count > 0;
+      const showGemini = (state.mode === "guide" || state.mode === "croix") && count > 0;
       els.geminiBtn.classList.toggle("hidden", !showGemini);
       els.geminiHint.classList.toggle("hidden", !showGemini);
 
-      if (count === 0) {
+      if (count === 0 && state.mode !== "croix") {
         els.emptyDrawState.classList.remove("hidden");
         els.drawnCardsContainer.classList.add("hidden");
         els.drawnCardsContainer.innerHTML = "";
+        return;
+      }
+
+      if (state.mode === "croix") {
+        els.emptyDrawState.classList.add("hidden");
+        els.drawnCardsContainer.classList.remove("hidden");
+        els.drawnCardsContainer.innerHTML = `
+          <div class="mx-auto grid w-full max-w-2xl grid-cols-1 items-center gap-3 sm:grid-cols-3">
+            <div class="hidden sm:block"></div>
+            <div>${renderCrossSlot(2)}</div>
+            <div class="hidden sm:block"></div>
+
+            <div>${renderCrossSlot(0)}</div>
+            <div>${renderCrossCenter()}</div>
+            <div>${renderCrossSlot(1)}</div>
+
+            <div class="hidden sm:block"></div>
+            <div>${renderCrossSlot(3)}</div>
+            <div class="hidden sm:block"></div>
+          </div>
+        `;
         return;
       }
 
@@ -934,7 +1131,7 @@
               ✦ Arcanes Majeurs (${majors.length} / 2) — Thème de fond
             </p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              ${majors.length ? majors.map((c, i) => renderCardHTML(c, i)).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">En attente des arcanes majeurs</div>`}
+              ${majors.length ? majors.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">En attente des arcanes majeurs</div>`}
             </div>
           </div>
         `;
@@ -944,7 +1141,7 @@
               ◈ Arcanes Mineurs (${minors.length} / 3) — Concret / Quotidien
             </p>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              ${minors.length ? minors.map((c, i) => renderCardHTML(c, i)).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-3">En attente des arcanes mineurs</div>`}
+              ${minors.length ? minors.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-3">En attente des arcanes mineurs</div>`}
             </div>
           </div>
         `;
@@ -952,7 +1149,7 @@
       } else {
         els.drawnCardsContainer.innerHTML = `
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            ${state.drawn.map((c, i) => renderCardHTML(c, i)).join("")}
+            ${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}
           </div>
         `;
       }
@@ -964,13 +1161,46 @@
         showToast("Aucune carte à copier pour le moment.");
         return;
       }
-      const lines = state.drawn.map((c, i) => `#${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`);
-      const header = state.mode === "guide" && state.intention ? `Question : ${state.intention}\n\n` : "";
+      const lines = state.drawn.map((c, i) => {
+        const prefix = state.mode === "croix" ? CROSS_POSITIONS[i].label : `#${i + 1}`;
+        return `${prefix} : ${c.id} — ${c.name} (${c.suitLabel})`;
+      });
+      const header = (state.mode === "guide" || state.mode === "croix") && state.intention
+        ? `Question : ${state.intention}\n\n`
+        : "";
       copyTextFallback(header + lines.join("\n"));
       showToast("Tirage copié dans le presse-papiers !");
     }
 
     function buildGeminiPrompt() {
+      if (state.mode === "croix") {
+        const lines = [
+          "Fais-moi une lecture psychologique, structurée, empathique et ancrée dans le réel de ce tirage en croix du Tarot Rider-Waite-Smith.",
+          ""
+        ];
+        if (state.intention) {
+          lines.push(`Question / Contexte : ${state.intention}`, "");
+        }
+        state.drawn.forEach((c, i) => {
+          const pos = CROSS_POSITIONS[i];
+          lines.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} (${c.keyword})`);
+        });
+        const synth = computeCrossSynthesis();
+        if (synth) {
+          lines.push("", `Synthèse calculée (1+2+3+4 = ${synth.sum} → ${synth.reduced}) : ${synth.card.id} — ${synth.card.name} (${synth.card.keyword})`);
+        }
+        lines.push(
+          "",
+          "Structure ta réponse avec :",
+          "1) La dynamique actuelle (mise en tension entre le Cœur du sujet, Ce qui freine et Ce qui aide)",
+          "2) L'évolution probable (carte 4) et ce qu'elle invite à ajuster",
+          "3) L'archétype global / la synthèse du tirage (dynamique d'ensemble)",
+          "4) Un conseil pratique pour avancer concrètement",
+          "5) La relation avec l'image de chaque carte (ce que représente concrètement l'illustration du Rider-Waite-Smith : posture du personnage, couleurs dominantes, symboles, décors) et ce que cela vient éclairer par rapport à ma question."
+        );
+        return lines.join("\n");
+      }
+
       const { majors, minors } = getCounts();
       const lines = [
         "Fais-moi une lecture psychologique, empathique et ancrée dans le réel de ce tirage du Tarot Rider-Waite-Smith.",
@@ -1006,6 +1236,27 @@
       updateModeUI();
     });
 
+    els.tabGuide.addEventListener("click", () => {
+      state.mode = "guide";
+      updateModeUI();
+    });
+
+    els.tabCroix.addEventListener("click", () => {
+      state.mode = "croix";
+      state.drawn = [];
+      els.lastDrawnLabel.textContent = "";
+      updateModeUI();
+    });
+
+    els.crossDeckToggle.addEventListener("click", () => {
+      state.crossDeck = state.crossDeck === "major" ? "all" : "major";
+      state.drawn = [];
+      els.lastDrawnLabel.textContent = "";
+      updateWheelDeck();
+      renderDrawnCards();
+      showToast(state.crossDeck === "major" ? "Tirage en croix : 22 Arcanes Majeurs." : "Tirage en croix : les 78 cartes.");
+    });
+
     els.centerBtn.addEventListener("click", () => {
       if (state.isSpinning) stopSpin();
       else startSpin();
@@ -1029,11 +1280,6 @@
 
     els.progressiveStopBtn.addEventListener("click", () => {
       state.stopMode = state.stopMode === "slow" ? "instant" : "slow";
-      updateModeUI();
-    });
-
-    els.tabGuide.addEventListener("click", () => {
-      state.mode = "guide";
       updateModeUI();
     });
 
@@ -1074,7 +1320,7 @@
 
     els.canvas.addEventListener("click", e => {
       if (state.isSpinning) return;
-      if (state.mode === "guide" && !state.intentionValidated) return;
+      if ((state.mode === "guide" || state.mode === "croix") && !state.intentionValidated) return;
       const rect = els.canvas.getBoundingClientRect();
       const x = e.clientX - rect.left - rect.width / 2;
       const y = e.clientY - rect.top - rect.height / 2;
