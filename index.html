@@ -191,27 +191,27 @@
           </div>
         </div>
 
-        <!-- Instructions Mode Croix + bouton discret Majeurs (22) / Toutes (78) + encart repliable -->
+        <!-- Instructions Mode Croix (Option A : 4 Majeurs + 5e synthèse calculée + jusqu'à 3 Mineures de précision en option) -->
         <div id="cross-instructions" class="hidden w-full max-w-2xl rounded-xl border border-amber-400/20 bg-[#090e1a]/70 p-3.5 text-xs text-slate-300 sm:text-sm">
           <p class="leading-relaxed">
-            Le tirage en croix organise <strong class="text-amber-300">4 cartes</strong> :
+            Le tirage en croix organise <strong class="text-amber-300">4 Arcanes Majeurs</strong> :
             <strong class="text-slate-100">1</strong> Cœur du sujet •
             <strong class="text-slate-100">2</strong> Ce qui freine •
             <strong class="text-slate-100">3</strong> Ce qui aide •
             <strong class="text-slate-100">4</strong> Évolution — puis une
-            <strong class="text-amber-200">synthèse globale</strong> au centre.
+            <strong class="text-amber-200">synthèse calculée</strong> au centre (1+2+3+4).
+            Tu peux ensuite ajouter jusqu'à <strong class="text-sky-300">3 Arcanes Mineurs</strong> en option pour préciser le concret.
           </p>
           <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
             <span id="counter-cross" class="rounded-full border border-amber-400/50 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
-              ✦ Tirage en croix : 0 / 4
+              ✦ Arcanes Majeurs : 0 / 4
             </span>
             <button
-              id="cross-deck-toggle"
+              id="cross-clarify-btn"
               type="button"
-              class="rounded-full border border-slate-600/80 bg-[#0d1528]/90 px-3.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-amber-300/60 hover:text-amber-200"
-              title="Basculer entre les 22 Arcanes Majeurs et les 78 cartes"
+              class="hidden rounded-full border border-sky-400/60 bg-sky-400/15 px-4 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/25 active:scale-95"
             >
-              Jeu : Majeurs (22) ⇄
+              + Ajouter des précisions (0 / 3 mineures)
             </button>
           </div>
 
@@ -487,7 +487,7 @@
     const state = {
       mode: "guide", // "libre" | "guide" | "croix"
       freeDeck: "all",
-      crossDeck: "major", // "major" (22 par défaut) | "all" (78)
+      crossClarifyActive: false, // false = roue sur les 22 Majeurs ; true = roue sur les 56 Mineurs
       intention: "",
       intentionValidated: false,
       drawn: [],
@@ -521,7 +521,7 @@
       counterMinor: document.getElementById("counter-minor"),
       crossInstructions: document.getElementById("cross-instructions"),
       counterCross: document.getElementById("counter-cross"),
-      crossDeckToggle: document.getElementById("cross-deck-toggle"),
+      crossClarifyBtn: document.getElementById("cross-clarify-btn"),
       wheelLockNotice: document.getElementById("wheel-lock-notice"),
       wheelWrapper: document.getElementById("wheel-wrapper"),
       canvas: document.getElementById("tarot-wheel"),
@@ -591,8 +591,9 @@
     }
 
     function computeCrossSynthesis() {
-      if (state.drawn.length < 4 || state.crossDeck !== "major") return null;
-      const sum = state.drawn.slice(0, 4).reduce((acc, c) => acc + c.id, 0);
+      const { majors } = getCounts();
+      if (majors.length < 4) return null;
+      const sum = majors.slice(0, 4).reduce((acc, c) => acc + c.id, 0);
       let reduced = sum;
       while (reduced > 21) {
         reduced = String(reduced).split("").reduce((a, d) => a + Number(d), 0);
@@ -745,22 +746,43 @@
           els.wheelTitle.textContent = "Tirage guidé complet — Prêt pour l'analyse Gemini !";
         }
       } else if (state.mode === "croix") {
-        state.wheelCards = state.crossDeck === "major" ? [...MAJOR_ARCANA] : [...ALL_CARDS];
-        const count = state.drawn.length;
-        if (count < 4) {
-          els.wheelTitle.textContent = `Tirage en croix — Carte ${count + 1} / 4 : ${CROSS_POSITIONS[count].label}`;
+        if (majors.length < 4) {
+          state.crossClarifyActive = false;
+          state.wheelCards = [...MAJOR_ARCANA];
+          els.wheelTitle.textContent = `Tirage en croix — Carte ${majors.length + 1} / 4 : ${CROSS_POSITIONS[majors.length].label}`;
+        } else if (state.crossClarifyActive && minors.length < 3) {
+          state.wheelCards = [...MINOR_ARCANA];
+          els.wheelTitle.textContent = `Tirage en croix — Précision (Mineure ${minors.length + 1} / 3)`;
         } else {
-          els.wheelTitle.textContent = "Tirage en croix complet — Prêt pour l'analyse Gemini !";
+          state.wheelCards = state.crossClarifyActive ? [...MINOR_ARCANA] : [...MAJOR_ARCANA];
+          els.wheelTitle.textContent = minors.length >= 3
+            ? "Tirage en croix + 3 précisions complet — Prêt pour Gemini !"
+            : "Tirage en croix complet — Prêt pour Gemini (ou ajoutez des précisions)";
         }
-        els.counterCross.textContent = count >= 4
-          ? `✓ Tirage en croix : ${count} / 4`
-          : `✦ Tirage en croix : ${count} / 4`;
-        els.counterCross.className = count >= 4
+
+        const crossDone = majors.length >= 4;
+        els.counterCross.textContent = crossDone
+          ? `✓ Arcanes Majeurs : ${majors.length} / 4`
+          : `✦ Arcanes Majeurs : ${majors.length} / 4`;
+        els.counterCross.className = crossDone
           ? "rounded-full border border-emerald-400/50 bg-emerald-400/15 px-4 py-1.5 text-xs font-semibold text-emerald-200"
           : "rounded-full border border-amber-400/50 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200";
-        els.crossDeckToggle.textContent = state.crossDeck === "major"
-          ? "Jeu : Majeurs (22) ⇄"
-          : "Jeu : Toutes (78) ⇄";
+
+        if (crossDone) {
+          els.crossClarifyBtn.classList.remove("hidden");
+          const minorsDone = minors.length >= 3;
+          els.crossClarifyBtn.disabled = minorsDone;
+          els.crossClarifyBtn.textContent = minorsDone
+            ? `✓ Précisions ajoutées (${minors.length} / 3 mineures)`
+            : `+ Ajouter des précisions (${minors.length} / 3 mineures)`;
+          els.crossClarifyBtn.className = minorsDone
+            ? "cursor-default rounded-full border border-emerald-400/50 bg-emerald-400/15 px-4 py-1.5 text-xs font-semibold text-emerald-200 opacity-85"
+            : state.crossClarifyActive
+              ? "rounded-full border border-sky-300 bg-sky-400/25 px-4 py-1.5 text-xs font-semibold text-sky-100 ring-1 ring-sky-300/60 transition hover:bg-sky-400/35 active:scale-95"
+              : "rounded-full border border-sky-400/60 bg-sky-400/15 px-4 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/25 active:scale-95";
+        } else {
+          els.crossClarifyBtn.classList.add("hidden");
+        }
       } else {
         if (state.freeDeck === "major") {
           state.wheelCards = [...MAJOR_ARCANA];
@@ -902,9 +924,16 @@
           updateWheelDeck();
         }
       }
-      if (state.mode === "croix" && state.drawn.length >= 4) {
-        showToast("Vos 4 cartes sont déjà tirées ! Vous pouvez analyser avec Gemini.");
-        return;
+      if (state.mode === "croix") {
+        const { majors, minors } = getCounts();
+        if (majors.length >= 4 && !state.crossClarifyActive) {
+          showToast("Vos 4 Majeurs sont tirés ! Cliquez sur « + Ajouter des précisions » pour tirer des Mineures.");
+          return;
+        }
+        if (majors.length >= 4 && minors.length >= 3) {
+          showToast("Votre tirage en croix et vos 3 précisions sont complets !");
+          return;
+        }
       }
       if (state.isSpinning) return;
       state.isSpinning = true;
@@ -951,8 +980,13 @@
           return;
         }
       } else if (state.mode === "croix") {
-        if (state.drawn.length >= 4) {
-          showToast("Votre tirage en croix contient déjà ses 4 cartes.");
+        const { majors, minors } = getCounts();
+        if (card.type === "major" && majors.length >= 4) {
+          showToast("Vos 4 Arcanes Majeurs sont tirés. Cliquez sur « + Ajouter des précisions » pour tirer des Mineures.");
+          return;
+        }
+        if (card.type === "minor" && minors.length >= 3) {
+          showToast("Vous avez déjà vos 3 cartes Mineures de précision.");
           return;
         }
       }
@@ -980,6 +1014,10 @@
       clearTimeout(deckSwitchTimer);
       deckSwitchTimer = null;
       state.drawn = state.drawn.filter(c => c.id !== id);
+      const { majors } = getCounts();
+      if (state.mode === "croix" && majors.length < 4) {
+        state.crossClarifyActive = false;
+      }
       updateWheelDeck();
       renderDrawnCards();
     }
@@ -988,6 +1026,7 @@
       clearTimeout(deckSwitchTimer);
       deckSwitchTimer = null;
       state.drawn = [];
+      state.crossClarifyActive = false;
       els.lastDrawnLabel.textContent = "";
       updateWheelDeck();
       renderDrawnCards();
@@ -1033,9 +1072,9 @@
       `;
     }
 
-    function renderCrossSlot(posIdx) {
+    function renderCrossSlot(posIdx, majors) {
       const pos = CROSS_POSITIONS[posIdx];
-      const card = state.drawn[posIdx];
+      const card = majors[posIdx];
       if (!card) {
         return `
           <div class="flex h-full min-h-[190px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center">
@@ -1050,21 +1089,12 @@
 
     function renderCrossCenter() {
       const synth = computeCrossSynthesis();
-      if (state.drawn.length < 4) {
+      if (!synth) {
         return `
           <div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/35 bg-amber-300/5 p-4 text-center">
             <span class="text-xs font-semibold tracking-wider text-amber-200">1 + 2 + 3 + 4</span>
             <p class="mt-1 text-[11px] text-slate-400">Synthèse globale</p>
             <p class="mt-2 text-[10px] text-slate-500">Apparaîtra à la 4e carte</p>
-          </div>
-        `;
-      }
-      if (!synth) {
-        return `
-          <div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-amber-300/40 bg-amber-300/10 p-4 text-center">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-200">✦ Synthèse</span>
-            <p class="mt-2 text-xs text-slate-200">Tirage en 78 cartes complet</p>
-            <p class="mt-1 text-[10px] text-slate-400">Lancez l'analyse Gemini pour dégager l'archétype global.</p>
           </div>
         `;
       }
@@ -1099,23 +1129,43 @@
       }
 
       if (state.mode === "croix") {
+        const { majors, minors } = getCounts();
         els.emptyDrawState.classList.add("hidden");
         els.drawnCardsContainer.classList.remove("hidden");
-        els.drawnCardsContainer.innerHTML = `
+
+        let html = `
           <div class="mx-auto grid w-full max-w-2xl grid-cols-1 items-center gap-3 sm:grid-cols-3">
             <div class="hidden sm:block"></div>
-            <div>${renderCrossSlot(2)}</div>
+            <div>${renderCrossSlot(2, majors)}</div>
             <div class="hidden sm:block"></div>
 
-            <div>${renderCrossSlot(0)}</div>
+            <div>${renderCrossSlot(0, majors)}</div>
             <div>${renderCrossCenter()}</div>
-            <div>${renderCrossSlot(1)}</div>
+            <div>${renderCrossSlot(1, majors)}</div>
 
             <div class="hidden sm:block"></div>
-            <div>${renderCrossSlot(3)}</div>
+            <div>${renderCrossSlot(3, majors)}</div>
             <div class="hidden sm:block"></div>
           </div>
         `;
+
+        if (minors.length > 0 || (majors.length >= 4 && state.crossClarifyActive)) {
+          html += `
+            <div class="border-t border-slate-700/60 pt-4">
+              <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">
+                ◈ Précisions complémentaires (${minors.length} / 3 mineures) — Concret / Détails
+              </p>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                ${minors.length
+                  ? minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("")
+                  : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400 sm:col-span-3">Cliquez sur la roue ou sur PLAY pour tirer votre première carte Mineure de précision.</div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        els.drawnCardsContainer.innerHTML = html;
         return;
       }
 
@@ -1161,10 +1211,27 @@
         showToast("Aucune carte à copier pour le moment.");
         return;
       }
-      const lines = state.drawn.map((c, i) => {
-        const prefix = state.mode === "croix" ? CROSS_POSITIONS[i].label : `#${i + 1}`;
-        return `${prefix} : ${c.id} — ${c.name} (${c.suitLabel})`;
-      });
+      const { majors, minors } = getCounts();
+      const lines = [];
+      if (state.mode === "croix") {
+        majors.forEach((c, i) => {
+          lines.push(`${CROSS_POSITIONS[i].label} : ${c.id} — ${c.name} (${c.suitLabel})`);
+        });
+        const synth = computeCrossSynthesis();
+        if (synth) {
+          lines.push(`Synthèse (${synth.sum} → ${synth.reduced}) : ${synth.card.id} — ${synth.card.name}`);
+        }
+        if (minors.length) {
+          lines.push("");
+          minors.forEach((c, i) => {
+            lines.push(`Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`);
+          });
+        }
+      } else {
+        state.drawn.forEach((c, i) => {
+          lines.push(`#${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`);
+        });
+      }
       const header = (state.mode === "guide" || state.mode === "croix") && state.intention
         ? `Question : ${state.intention}\n\n`
         : "";
@@ -1174,6 +1241,7 @@
 
     function buildGeminiPrompt() {
       if (state.mode === "croix") {
+        const { majors, minors } = getCounts();
         const lines = [
           "Fais-moi une lecture psychologique, structurée, empathique et ancrée dans le réel de ce tirage en croix du Tarot Rider-Waite-Smith.",
           ""
@@ -1181,7 +1249,8 @@
         if (state.intention) {
           lines.push(`Question / Contexte : ${state.intention}`, "");
         }
-        state.drawn.forEach((c, i) => {
+        lines.push("Arcanes Majeurs (structure de la croix) :");
+        majors.forEach((c, i) => {
           const pos = CROSS_POSITIONS[i];
           lines.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} (${c.keyword})`);
         });
@@ -1189,16 +1258,23 @@
         if (synth) {
           lines.push("", `Synthèse calculée (1+2+3+4 = ${synth.sum} → ${synth.reduced}) : ${synth.card.id} — ${synth.card.name} (${synth.card.keyword})`);
         }
+        if (minors.length) {
+          lines.push("", "Arcanes Mineurs complémentaires (précisions concrètes demandées) :");
+          minors.forEach((c, i) => {
+            lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`);
+          });
+        }
         lines.push(
           "",
           "Structure ta réponse avec :",
           "1) La dynamique actuelle (mise en tension entre le Cœur du sujet, Ce qui freine et Ce qui aide)",
           "2) L'évolution probable (carte 4) et ce qu'elle invite à ajuster",
           "3) L'archétype global / la synthèse du tirage (dynamique d'ensemble)",
-          "4) Un conseil pratique pour avancer concrètement",
-          "5) La relation avec l'image de chaque carte (ce que représente concrètement l'illustration du Rider-Waite-Smith : posture du personnage, couleurs dominantes, symboles, décors) et ce que cela vient éclairer par rapport à ma question."
+          minors.length ? "4) Les précisions concrètes apportées par les cartes Mineures complémentaires" : null,
+          `${minors.length ? "5" : "4"}) Un conseil pratique pour avancer concrètement`,
+          `${minors.length ? "6" : "5"}) La relation avec l'image de chaque carte (ce que représente concrètement l'illustration du Rider-Waite-Smith : posture du personnage, couleurs dominantes, symboles, décors) et ce que cela vient éclairer par rapport à ma question.`
         );
-        return lines.join("\n");
+        return lines.filter(l => l !== null).join("\n");
       }
 
       const { majors, minors } = getCounts();
@@ -1244,17 +1320,18 @@
     els.tabCroix.addEventListener("click", () => {
       state.mode = "croix";
       state.drawn = [];
+      state.crossClarifyActive = false;
       els.lastDrawnLabel.textContent = "";
       updateModeUI();
     });
 
-    els.crossDeckToggle.addEventListener("click", () => {
-      state.crossDeck = state.crossDeck === "major" ? "all" : "major";
-      state.drawn = [];
-      els.lastDrawnLabel.textContent = "";
+    els.crossClarifyBtn.addEventListener("click", () => {
+      const { majors, minors } = getCounts();
+      if (majors.length < 4 || minors.length >= 3) return;
+      state.crossClarifyActive = true;
       updateWheelDeck();
       renderDrawnCards();
-      showToast(state.crossDeck === "major" ? "Tirage en croix : 22 Arcanes Majeurs." : "Tirage en croix : les 78 cartes.");
+      showToast("Roue basculée sur les 56 Arcanes Mineurs pour vos précisions.");
     });
 
     els.centerBtn.addEventListener("click", () => {
