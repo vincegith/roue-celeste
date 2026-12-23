@@ -367,4 +367,1350 @@
   <!-- Notification Toast -->
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden max-w-[92vw] -translate-x-1/2 rounded-xl border border-amber-300/50 bg-[#0d1528]/95 px-5 py-3 text-center text-xs font-medium text-amber-100 shadow-2xl sm:text-sm"></div>
 
-  
+  <script>
+    // ==================== 0. AUDIO DOUX (WEB AUDIO API) ====================
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem('tarot_sound') !== 'off';
+    let lastTickIndex = -1;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTick() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.025);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.032);
+      } catch (e) {}
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.001, now + i * 0.06);
+          gain.gain.linearRampToValueAtTime(0.055, now + i * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.6);
+        });
+      } catch (e) {}
+    }
+
+    // ==================== 1. DONNÉES DU TAROT (78 CARTES) ====================
+    let CARD_DETAILS = {};
+
+    async function loadCardDetails() {
+      try {
+        const res = await fetch('./cartes_rws.json');
+        if (res.ok) {
+          CARD_DETAILS = await res.json();
+        }
+      } catch (e) {
+        console.warn("cartes_rws.json non chargé :", e);
+      }
+    }
+
+    const MAJOR_ARCANA = [
+      { id: 0, file: "0.avif", name: "Le Fou", keyword: "Liberté, mouvement, départ. Indique un nouveau cycle, une impulsion à suivre." },
+      { id: 1, file: "01.avif", name: "Le Magicien", keyword: "Commencement, initiative, potentiel. Lance une action simple, teste, ose : l'élan naît." },
+      { id: 2, file: "02.avif", name: "La Grande Prêtresse", keyword: "Intériorité, savoir, attente fertile. Invite à observer, lire entre les lignes, mûrir avant d'agir." },
+      { id: 3, file: "03.avif", name: "L'Impératrice", keyword: "Clarté, expression, stratégie. Favorise les idées, la communication, la créativité." },
+      { id: 4, file: "04.avif", name: "L'Empereur", keyword: "Structure, stabilité, cadre. Parle de construction solide, responsabilité, sécurité." },
+      { id: 5, file: "05.avif", name: "Le Hiérophante", keyword: "Valeurs, guidance, transmission. Recherche d'un sens juste : conseil, repères." },
+      { id: 6, file: "06.avif", name: "Les Amoureux", keyword: "Choix, lien, désir. Met en lumière une décision relationnelle, un alignement." },
+      { id: 7, file: "07.avif", name: "Le Chariot", keyword: "Avancée, volonté, succès. Indique mouvement, conquête, direction claire." },
+      { id: 8, file: "08.avif", name: "La Force", keyword: "Courage, maîtrise, constance. Tenir avec douceur : dompter l'excès." },
+      { id: 9, file: "09.avif", name: "L'Ermite", keyword: "Recul, prudence, maturation. Temps long, recherche, tri : avancer seul pour mieux voir." },
+      { id: 10, file: "10.avif", name: "La Roue de Fortune", keyword: "Cycle, tournant, opportunité. Changement de phase, timing : saisir le mouvement." },
+      { id: 11, file: "11.avif", name: "La Justice", keyword: "Vérité, équilibre, décision. Contrat, arbitrage, mise au clair : agir proprement." },
+      { id: 12, file: "12.avif", name: "Le Pendu", keyword: "Suspension, renversement de perspective. Pause utile, attente, sacrifice choisi." },
+      { id: 13, file: "13.avif", name: "La Mort", keyword: "Fin nécessaire, transformation, tri. Couper, nettoyer, repartir : fermeture d'un cycle." },
+      { id: 14, file: "14.avif", name: "Tempérance", keyword: "Harmonie, ajustement, circulation. Réparer, apaiser, relier : progression douce." },
+      { id: 15, file: "15.avif", name: "Le Diable", keyword: "Désir, attachements, puissance. Passion, matérialité, dépendances à observer." },
+      { id: 16, file: "16.avif", name: "La Tour", keyword: "Rupture, révélation, libération. Choc qui fait tomber le faux : crise utile." },
+      { id: 17, file: "17.avif", name: "L'Étoile", keyword: "Espoir, simplicité, protection. Retour à l'essentiel, inspiration, guérison." },
+      { id: 18, file: "18.avif", name: "La Lune", keyword: "Intuition, émotions, flou. Peurs, illusions, secrets : écouter le ressenti, clarifier." },
+      { id: 19, file: "19.avif", name: "Le Soleil", keyword: "Clarté, joie, réussite. Vitalité, vérité partagée : progrès net, coopération, chaleur." },
+      { id: 20, file: "20.avif", name: "Le Jugement", keyword: "Appel, décision, renouveau. Annonce, réveil, étape décisive : répondre à une vocation." },
+      { id: 21, file: "21.avif", name: "Le Monde", keyword: "Accomplissement, intégration, expansion. Fin heureuse, maîtrise, passage réussi." }
+    ].map(c => ({ ...c, type: "major", suit: "Majeur", suitLabel: "MAJEUR", symbol: "✦", color: "#e8c766" }));
+
+    const MINOR_DATA = {
+      wands: {
+        suit: "Bâtons", label: "BÂTONS", symbol: "⚚", color: "#f59e0b",
+        cards: [
+          ["As", "L'As de Bâtons allume l'étincelle : une envie neuve, une idée qui prend feu."],
+          ["2", "Le Deux de Bâtons tient le monde dans sa main : tu as posé une base et tu regardes plus loin."],
+          ["3", "Le Trois de Bâtons regarde les navires au loin : tes efforts sont lancés, tes projets avancent."],
+          ["4", "Le Quatre de Bâtons fête une étape : un projet abouti, un foyer stable, une joie partagée."],
+          ["5", "Le Cinq de Bâtons met tout le monde en mouvement : rivalités, débats animés, émulation."],
+          ["6", "Le Six de Bâtons avance en vainqueur : réussite reconnue, bonne nouvelle."],
+          ["7", "Le Sept de Bâtons tient la hauteur : tu défends ta position, tes valeurs ou ton espace."],
+          ["8", "Le Huit de Bâtons lance le mouvement : les choses s'accélèrent, les nouvelles arrivent."],
+          ["9", "Le Neuf de Bâtons tient bon : fatigué mais debout, tu défends ce que tu as construit."],
+          ["10", "Le Dix de Bâtons porte tout : responsabilités accumulées, réussite mais charge lourde."],
+          ["Valet", "Le Valet de Bâtons allume une étincelle : une idée neuve, une envie d'explorer."],
+          ["Cavalier", "Le Cavalier de Bâtons fonce : élan, aventure, départ, une passion qui se met en route."],
+          ["Reine", "La Reine de Bâtons rayonne : confiance, chaleur, présence magnétique."],
+          ["Roi", "Le Roi de Bâtons mène : vision, leadership, courage d'entreprendre, autorité."]
+        ]
+      },
+      cups: {
+        suit: "Coupes", label: "COUPES", symbol: "∇", color: "#38bdf8",
+        cards: [
+          ["As", "L'As de Coupes ouvre le cœur : un sentiment neuf, une émotion qui déborde."],
+          ["2", "Le Deux de Coupes scelle une rencontre : deux personnes se choisissent, lien sincère."],
+          ["3", "Le Trois de Coupes lève les coupes : amitié, fête, joie partagée, réussite collective."],
+          ["4", "Le Quatre de Coupes se replie : lassitude, insatisfaction, regard tourné vers l'intérieur."],
+          ["5", "Le Cinq de Coupes regarde ce qui s'est renversé : une perte, un regret, mais tout n'est pas perdu."],
+          ["6", "Le Six de Coupes offre une fleur venue du passé : souvenirs d'enfance, douceur, nostalgie."],
+          ["7", "Le Sept de Coupes ouvre le champ des rêves : mille possibilités, des désirs à trier."],
+          ["8", "Le Huit de Coupes tourne le dos à ce qui ne nourrit plus : un départ choisi, une quête."],
+          ["9", "Le Neuf de Coupes savoure : un vœu exaucé, un contentement simple, la gratitude."],
+          ["10", "Le Dix de Coupes célèbre le bonheur partagé : un foyer, des liens qui tiennent."],
+          ["Valet", "Le Valet de Coupes apporte un message du cœur : une émotion neuve, une intuition."],
+          ["Cavalier", "Le Cavalier de Coupes avance le cœur en avant : une proposition, une invitation romantique."],
+          ["Reine", "La Reine de Coupes écoute avec le cœur : intuition profonde, compassion, douceur."],
+          ["Roi", "Le Roi de Coupes garde le cap au milieu des flots : calme émotionnel, sagesse."]
+        ]
+      },
+      swords: {
+        suit: "Épées", label: "ÉPÉES", symbol: "Δ", color: "#94a3b8",
+        cards: [
+          ["As", "L'As d'Épées tranche dans le flou : une idée claire, une vérité qui se dit."],
+          ["2", "Le Deux d'Épées tient deux forces en équilibre : une trêve, un choix suspendu."],
+          ["3", "Le Trois d'Épées nomme la peine : une déception, une séparation, une vérité qui pique."],
+          ["4", "Le Quatre d'Épées pose les armes : repos, retrait, récupération après l'effort."],
+          ["5", "Le Cinq d'Épées montre une victoire qui laisse un goût amer : la bataille est gagnée mais à quel prix."],
+          ["6", "Le Six d'Épées fait traverser : on quitte des eaux agitées pour une rive plus calme."],
+          ["7", "Le Sept d'Épées agit en douce : stratégie, ruse, solution à part."],
+          ["8", "Le Huit d'Épées montre l'impression d'être coincé : les liens sont bien là, mais la sortie existe."],
+          ["9", "Le Neuf d'Épées montre la nuit où l'on ne dort pas : l'inquiétude tourne en boucle."],
+          ["10", "Le Dix d'Épées marque la fin d'une épreuve : le point le plus bas est atteint, le jour va revenir."],
+          ["Valet", "Le Valet d'Épées est l'esprit en éveil : curieux, vigilant, prêt à apprendre."],
+          ["Cavalier", "Le Cavalier d'Épées fonce : une idée claire, une parole directe, une décision prise."],
+          ["Reine", "La Reine d'Épées voit clair : elle dit la vérité avec netteté, pose ses limites."],
+          ["Roi", "Le Roi d'Épées gouverne par la raison : il juge avec équité, décide sur des faits."]
+        ]
+      },
+      pentacles: {
+        suit: "Deniers", label: "DENIERS", symbol: "◇", color: "#10b981",
+        cards: [
+          ["As", "L'As de Deniers pose une graine dans la terre : une occasion concrète, un début matériel."],
+          ["2", "Le Deux de Deniers jongle : plusieurs priorités à tenir en même temps, avec souplesse."],
+          ["3", "Le Trois de Deniers bâtit à plusieurs : un savoir-faire reconnu, un travail d'équipe."],
+          ["4", "Le Quatre de Deniers garde ce qu'il a : sécurité, stabilité, contrôle des ressources."],
+          ["5", "Le Cinq de Deniers traverse un hiver : manque, inquiétude, sentiment d'être dehors."],
+          ["6", "Le Six de Deniers fait circuler : donner, recevoir, partager avec justesse."],
+          ["7", "Le Sept de Deniers fait une pause dans le champ : regarder ce qui a poussé, évaluer."],
+          ["8", "Le Huit de Deniers met la main à l'ouvrage : apprendre, pratiquer, améliorer un savoir-faire."],
+          ["9", "Le Neuf de Deniers savoure la récolte : autonomie, aisance tranquille et plaisir."],
+          ["10", "Le Dix de Deniers bâtit pour durer : famille, racines, foyer et transmission."],
+          ["Valet", "Le Valet de Deniers tient une graine entre ses mains : un projet concret, une étude."],
+          ["Cavalier", "Le Cavalier de Deniers avance au pas, mais il avance : constance, fiabilité."],
+          ["Reine", "La Reine de Deniers prend soin : du corps, du foyer, des proches et des ressources."],
+          ["Roi", "Le Roi de Deniers règne sur un domaine cultivé : maîtrise du concret, stabilité solide."]
+        ]
+      }
+    };
+
+    const MINOR_ARCANA = [];
+    let minorId = 22;
+    Object.keys(MINOR_DATA).forEach(key => {
+      const s = MINOR_DATA[key];
+      s.cards.forEach(([rank, desc], idx) => {
+        const numStr = String(idx + 1).padStart(2, "0");
+        MINOR_ARCANA.push({
+          id: minorId++,
+          file: `${key}-${numStr}.avif`,
+          name: `${rank} ${s.suit === "Épées" ? "d'" : "de "}${s.suit}`,
+          type: "minor",
+          suit: s.suit,
+          suitLabel: s.label,
+          symbol: s.symbol,
+          color: s.color,
+          keyword: desc
+        });
+      });
+    });
+
+    const ALL_CARDS = [...MAJOR_ARCANA, ...MINOR_ARCANA];
+
+    const CROSS_POSITIONS = [
+      { idx: 0, label: "1 • Cœur du sujet", desc: "L'enjeu central, ce qui se joue vraiment" },
+      { idx: 1, label: "2 • Ce qui freine", desc: "Obstacle, tension, peur ou angle mort" },
+      { idx: 2, label: "3 • Ce qui aide", desc: "Ressource, appui, facteur favorable" },
+      { idx: 3, label: "4 • Évolution", desc: "Direction probable, mouvement à venir" }
+    ];
+
+    const INTENTION_PLACEHOLDERS = [
+      "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
+      "Ex. : Comment aborder mon prochain projet professionnel ?",
+      "Ex. : Comment puis-je améliorer l'harmonie dans mes relations ?",
+      "Ex. : Quels sont les conseils pour avancer sereinement en ce moment ?",
+      "Ex. : Quel éclairage puis-je recevoir sur la situation qui me préoccupe ?"
+    ];
+
+    // ==================== 2. ÉTAT DE L'APPLICATION ====================
+    const state = {
+      mode: "guide",
+      freeDeck: "all",
+      crossClarifyActive: false,
+      intention: "",
+      intentionValidated: false,
+      drawn: [],
+      wheelCards: [...ALL_CARDS],
+      angle: 0,
+      velocity: 0,
+      isSpinning: false,
+      isSlowingDown: false,
+      stopMode: "instant",
+      rafId: null
+    };
+
+    // ==================== 3. RÉFÉRENCES DOM ====================
+    const els = {
+      tabLibre: document.getElementById("tab-libre"),
+      tabGuide: document.getElementById("tab-guide"),
+      tabCroix: document.getElementById("tab-croix"),
+      dailyCardBtn: document.getElementById("daily-card-btn"),
+      historyBtn: document.getElementById("history-btn"),
+      soundToggleBtn: document.getElementById("sound-toggle-btn"),
+      historyDrawer: document.getElementById("history-drawer"),
+      closeHistoryBtn: document.getElementById("close-history-btn"),
+      historyList: document.getElementById("history-list"),
+      guidedQuestionSection: document.getElementById("guided-question-section"),
+      questionFormView: document.getElementById("question-form-view"),
+      questionBannerView: document.getElementById("question-banner-view"),
+      intentionInput: document.getElementById("intention-input"),
+      validateIntentionBtn: document.getElementById("validate-intention-btn"),
+      intentionDisplay: document.getElementById("intention-display"),
+      editIntentionBtn: document.getElementById("edit-intention-btn"),
+      wheelStepBadge: document.getElementById("wheel-step-badge"),
+      wheelTitle: document.getElementById("wheel-title"),
+      freeDeckSelector: document.getElementById("free-deck-selector"),
+      deckBtns: document.querySelectorAll(".deck-btn"),
+      guidedInstructions: document.getElementById("guided-instructions"),
+      counterMajor: document.getElementById("counter-major"),
+      counterMinor: document.getElementById("counter-minor"),
+      crossInstructions: document.getElementById("cross-instructions"),
+      counterCross: document.getElementById("counter-cross"),
+      crossClarifyBtn: document.getElementById("cross-clarify-btn"),
+      wheelLockNotice: document.getElementById("wheel-lock-notice"),
+      wheelWrapper: document.getElementById("wheel-wrapper"),
+      canvas: document.getElementById("tarot-wheel"),
+      centerBtn: document.getElementById("wheel-center-btn"),
+      centerIcon: document.getElementById("wheel-center-icon"),
+      centerLabel: document.getElementById("wheel-center-label"),
+      progressiveStopBtn: document.getElementById("progressive-stop-btn"),
+      copyTopBtn: document.getElementById("copy-top-btn"),
+      lastDrawnLabel: document.getElementById("last-drawn-label"),
+      drawStepBadge: document.getElementById("draw-step-badge"),
+      quickClarifyBtn: document.getElementById("quick-clarify-btn"),
+      drawnCountBadge: document.getElementById("drawn-count-badge"),
+      emptyDrawState: document.getElementById("empty-draw-state"),
+      drawnCardsContainer: document.getElementById("drawn-cards-container"),
+      analysisSummaryBox: document.getElementById("analysis-summary-box"),
+      analysisSummaryContent: document.getElementById("analysis-summary-content"),
+      geminiToneWrapper: document.getElementById("gemini-tone-wrapper"),
+      geminiToneSelect: document.getElementById("gemini-tone-select"),
+      geminiBtn: document.getElementById("gemini-btn"),
+      saveHistoryBtn: document.getElementById("save-history-btn"),
+      geminiHint: document.getElementById("gemini-hint"),
+      copyBottomBtn: document.getElementById("copy-bottom-btn"),
+      resetBtn: document.getElementById("reset-btn"),
+      toast: document.getElementById("toast"),
+      cardModal: document.getElementById("card-modal"),
+      closeModalBtn: document.getElementById("close-modal-btn"),
+      modalBannerTag: document.getElementById("modal-banner-tag"),
+      modalImg: document.getElementById("modal-img"),
+      modalTitle: document.getElementById("modal-title"),
+      modalSubtitle: document.getElementById("modal-subtitle"),
+      modalDesc: document.getElementById("modal-desc"),
+      modalRichDetails: document.getElementById("modal-rich-details")
+    };
+
+    const ctx = els.canvas.getContext("2d");
+    let toastTimer = null;
+    let deckSwitchTimer = null;
+
+    // ==================== 4. UTILITAIRES ====================
+    function updateSoundUI() {
+      els.soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      els.soundToggleBtn.classList.toggle("text-amber-200", soundEnabled);
+      els.soundToggleBtn.classList.toggle("text-slate-500", !soundEnabled);
+    }
+
+    function showToast(msg, duration = 2600) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove("hidden");
+      els.toast.classList.add("toast-anim");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add("hidden");
+        els.toast.classList.remove("toast-anim");
+      }, duration);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function setRandomIntentionPlaceholder() {
+      const idx = Math.floor(Math.random() * INTENTION_PLACEHOLDERS.length);
+      els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[idx];
+    }
+
+    function getCounts() {
+      const majors = state.drawn.filter(c => c.type === "major");
+      const minors = state.drawn.filter(c => c.type === "minor");
+      return { majors, minors };
+    }
+
+    function computeCrossSynthesis() {
+      const { majors } = getCounts();
+      if (majors.length < 4) return null;
+      const sum = majors.slice(0, 4).reduce((acc, c) => acc + c.id, 0);
+      let reduced = sum;
+      while (reduced > 21) {
+        reduced = String(reduced).split("").reduce((a, d) => a + Number(d), 0);
+      }
+      const card = MAJOR_ARCANA.find(c => c.id === reduced) || MAJOR_ARCANA[0];
+      return { sum, reduced, card };
+    }
+
+    function openCardModal(id, bannerText = "") {
+      const card = ALL_CARDS.find(c => c.id === id);
+      if (!card) return;
+      if (bannerText) {
+        els.modalBannerTag.textContent = bannerText;
+        els.modalBannerTag.classList.remove("hidden");
+      } else {
+        els.modalBannerTag.classList.add("hidden");
+      }
+      els.modalImg.src = `./cartes/${card.file}`;
+      els.modalImg.alt = card.name;
+      els.modalTitle.textContent = `${card.id} — ${card.name}`;
+      els.modalSubtitle.textContent = card.suitLabel;
+
+      const rich = CARD_DETAILS[String(card.id)];
+      if (rich) {
+        els.modalDesc.textContent = rich.resume || card.keyword;
+        const keywordsHtml = (rich.mots_cles || [])
+          .map(k => `<span class="rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-0.5 text-[11px] text-amber-200">${k}</span>`)
+          .join("");
+        const duosHtml = (rich.duos_echos || [])
+          .map(d => `<li class="ml-4 list-disc">${d}</li>`)
+          .join("");
+        els.modalRichDetails.innerHTML = `
+          ${keywordsHtml ? `<div class="flex flex-wrap gap-1.5 pb-1">${keywordsHtml}</div>` : ""}
+          ${rich.visuel_symboles ? `<div><p class="font-semibold text-amber-200">Visuel &amp; symboles</p><p class="mt-0.5">${rich.visuel_symboles}</p></div>` : ""}
+          ${rich.psychologie ? `<div><p class="font-semibold text-amber-200">Psychologie</p><p class="mt-0.5">${rich.psychologie}</p></div>` : ""}
+          ${rich.situations ? `<div><p class="font-semibold text-amber-200">Selon la situation</p><ul class="mt-1 space-y-1 text-slate-300"><li><strong class="text-slate-100">Amour :</strong> ${rich.situations.amour}</li><li><strong class="text-slate-100">Travail :</strong> ${rich.situations.travail}</li><li><strong class="text-slate-100">Équilibre :</strong> ${rich.situations.equilibre}</li></ul></div>` : ""}
+          ${rich.role_en_tirages ? `<div><p class="font-semibold text-amber-200">Rôle en tirage en croix</p><ul class="mt-1 space-y-1 text-slate-300"><li><strong class="text-slate-100">Cœur :</strong> ${rich.role_en_tirages.coeur}</li><li><strong class="text-slate-100">Frein :</strong> ${rich.role_en_tirages.frein}</li><li><strong class="text-slate-100">Aide :</strong> ${rich.role_en_tirages.aide}</li><li><strong class="text-slate-100">Évolution :</strong> ${rich.role_en_tirages.evolution}</li></ul></div>` : ""}
+          ${rich.correspondances ? `<div class="rounded-lg border border-amber-300/20 bg-amber-300/5 px-3 py-2 text-[11px] text-amber-200">${rich.correspondances}</div>` : ""}
+          ${duosHtml ? `<div><p class="font-semibold text-amber-200">Duos &amp; échos</p><ul class="mt-1 space-y-1 text-slate-300">${duosHtml}</ul></div>` : ""}
+        `;
+        els.modalRichDetails.classList.remove("hidden");
+      } else {
+        els.modalDesc.textContent = card.keyword;
+        els.modalRichDetails.innerHTML = "";
+        els.modalRichDetails.classList.add("hidden");
+      }
+
+      els.cardModal.classList.remove("hidden");
+      els.cardModal.classList.add("flex");
+    }
+
+    function closeCardModal() {
+      els.cardModal.classList.add("hidden");
+      els.cardModal.classList.remove("flex");
+    }
+
+    // ==================== 4b. CARTE DU JOUR & JOURNAL ====================
+    function openDailyCard() {
+      const today = new Date().toISOString().slice(0, 10);
+      const saved = JSON.parse(localStorage.getItem('tarot_daily_card') || 'null');
+      let cardId;
+      if (saved && saved.date === today) {
+        cardId = saved.id;
+      } else {
+        const picked = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
+        cardId = picked.id;
+        localStorage.setItem('tarot_daily_card', JSON.stringify({ date: today, id: cardId }));
+        playChime();
+      }
+      openCardModal(cardId, `☀ Carte du jour — ${new Date().toLocaleDateString('fr-FR')}`);
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('tarot_history') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCurrentDrawToHistory() {
+      if (state.drawn.length === 0) return;
+      const history = getHistory();
+      const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }),
+        mode: state.mode,
+        intention: state.intention || '',
+        cards: state.drawn.map(c => c.id),
+        note: ''
+      };
+      history.unshift(entry);
+      localStorage.setItem('tarot_history', JSON.stringify(history.slice(0, 50)));
+      showToast("Tirage enregistré dans ton journal !");
+      renderHistory();
+    }
+
+    function updateHistoryNote(entryId, note) {
+      const history = getHistory();
+      const idx = history.findIndex(h => h.id === entryId);
+      if (idx !== -1) {
+        history[idx].note = note;
+        localStorage.setItem('tarot_history', JSON.stringify(history));
+      }
+    }
+
+    function deleteHistoryEntry(entryId) {
+      const history = getHistory().filter(h => h.id !== entryId);
+      localStorage.setItem('tarot_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function loadHistoryEntry(entryId) {
+      const entry = getHistory().find(h => h.id === entryId);
+      if (!entry) return;
+      state.mode = entry.mode;
+      state.intention = entry.intention || '';
+      state.intentionValidated = Boolean(entry.intention);
+      state.drawn = entry.cards.map(id => ALL_CARDS.find(c => c.id === id)).filter(Boolean);
+      els.historyDrawer.classList.add('hidden');
+      els.historyDrawer.classList.remove('flex');
+      updateModeUI();
+      showToast("Tirage rechargé depuis le journal.");
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      if (!history.length) {
+        els.historyList.innerHTML = `<p class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Aucun tirage sauvegardé pour l'instant.</p>`;
+        return;
+      }
+      els.historyList.innerHTML = history.map(entry => {
+        const names = entry.cards.map(id => {
+          const c = ALL_CARDS.find(x => x.id === id);
+          return c ? `${c.id} ${c.name}` : `#${id}`;
+        }).join(' • ');
+        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : 'Libre';
+        return `
+          <div class="rounded-xl border border-amber-300/20 bg-[#090e1a]/90 p-3 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-amber-200">${entry.date} • ${modeLabel}</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="loadHistoryEntry(${entry.id})" class="rounded border border-sky-400/40 px-2 py-0.5 text-[10px] text-sky-200 hover:bg-sky-400/15">Ouvrir</button>
+                <button type="button" onclick="deleteHistoryEntry(${entry.id})" class="rounded border border-rose-400/30 px-2 py-0.5 text-[10px] text-rose-300 hover:bg-rose-400/15">Suppr.</button>
+              </div>
+            </div>
+            ${entry.intention ? `<p class="mt-1 italic text-slate-300">« ${entry.intention} »</p>` : ''}
+            <p class="mt-1.5 text-[11px] text-slate-400">${names}</p>
+            <textarea
+              placeholder="Ajouter une note perso..."
+              oninput="updateHistoryNote(${entry.id}, this.value)"
+              class="mt-2 w-full rounded-lg border border-slate-700 bg-[#0d1528] p-2 text-[11px] text-slate-200 outline-none focus:border-amber-300/50"
+              rows="2"
+            >${entry.note || ''}</textarea>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 5. RENDU DE LA ROUE ====================
+    function resizeCanvas() {
+      const rect = els.wheelWrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = Math.max(240, Math.floor(rect.width));
+      els.canvas.width = size * dpr;
+      els.canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = els.canvas.width / dpr;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = size * 0.47;
+      const innerR = size * 0.17;
+      const cards = state.wheelCards;
+      const n = cards.length;
+      if (n === 0) return;
+
+      const slice = (Math.PI * 2) / n;
+      ctx.clearRect(0, 0, size, size);
+
+      for (let i = 0; i < n; i++) {
+        const card = cards[i];
+        const startA = state.angle + i * slice - Math.PI / 2;
+        const endA = startA + slice;
+
+        let fill = "#0f172a";
+        if (card.type === "major") {
+          fill = i % 2 === 0 ? "#182238" : "#111a2e";
+        } else if (card.suit === "Bâtons") {
+          fill = i % 2 === 0 ? "#241920" : "#1a1319";
+        } else if (card.suit === "Coupes") {
+          fill = i % 2 === 0 ? "#112233" : "#0d1b29";
+        } else if (card.suit === "Épées") {
+          fill = i % 2 === 0 ? "#1b2430" : "#141b25";
+        } else {
+          fill = i % 2 === 0 ? "#122421" : "#0e1c1a";
+        }
+
+        const alreadyDrawn = state.drawn.some(d => d.id === card.id);
+        if (alreadyDrawn) fill = "#090d16";
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, outerR, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(232, 199, 102, 0.25)";
+        ctx.lineWidth = n > 30 ? 0.6 : 1;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startA + slice / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        if (alreadyDrawn) {
+          ctx.fillStyle = "rgba(148,163,184,0.35)";
+        } else {
+          ctx.fillStyle = card.type === "major" ? "#f3d982" : "#e2e8f0";
+        }
+        ctx.font = n <= 22 ? "600 10px Inter, sans-serif" : "500 8.5px Inter, sans-serif";
+        const label = n <= 22 ? `${card.id} • ${card.name}` : `${card.id}`;
+        ctx.fillText(label, outerR - 8, 0);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(232, 199, 102, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, innerR);
+      grad.addColorStop(0, "#1c2a4a");
+      grad.addColorStop(1, "#090e1b");
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(232, 199, 102, 0.75)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = "#e8c766";
+      ctx.beginPath();
+      const s = innerR * 0.42;
+      ctx.moveTo(0, -s);
+      ctx.quadraticCurveTo(0, 0, s, 0);
+      ctx.quadraticCurveTo(0, 0, 0, s);
+      ctx.quadraticCurveTo(0, 0, -s, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -s);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function getTopIndex() {
+      const n = state.wheelCards.length;
+      const slice = (Math.PI * 2) / n;
+      let rel = (-state.angle) % (Math.PI * 2);
+      if (rel < 0) rel += Math.PI * 2;
+      return Math.floor(rel / slice) % n;
+    }
+
+    function getCardAtTop() {
+      return state.wheelCards[getTopIndex()];
+    }
+
+    // ==================== 6. MISE À JOUR DU JEU & DE L'INTERFACE ====================
+    function updateWheelDeck() {
+      const { majors, minors } = getCounts();
+      if (state.mode === "guide") {
+        if (majors.length < 2) {
+          state.wheelCards = [...MAJOR_ARCANA];
+          els.wheelTitle.textContent = `Tirage guidé — Étape 1 : Tirez vos Arcanes Majeurs (${majors.length} / 2)`;
+        } else if (minors.length < 3) {
+          state.wheelCards = [...MINOR_ARCANA];
+          els.wheelTitle.textContent = `Tirage guidé — Étape 2 : Tirez vos Arcanes Mineurs (${minors.length} / 3)`;
+        } else {
+          state.wheelCards = [...MINOR_ARCANA];
+          els.wheelTitle.textContent = "Tirage guidé complet — Prêt pour l'analyse Gemini !";
+        }
+      } else if (state.mode === "croix") {
+        if (majors.length < 4) {
+          state.crossClarifyActive = false;
+          state.wheelCards = [...MAJOR_ARCANA];
+          els.wheelTitle.textContent = `Tirage en croix — Carte ${majors.length + 1} / 4 : ${CROSS_POSITIONS[majors.length].label}`;
+        } else if (state.crossClarifyActive && minors.length < 3) {
+          state.wheelCards = [...MINOR_ARCANA];
+          els.wheelTitle.textContent = `Tirage en croix — Précision (Mineure ${minors.length + 1} / 3)`;
+        } else {
+          state.wheelCards = state.crossClarifyActive ? [...MINOR_ARCANA] : [...MAJOR_ARCANA];
+          els.wheelTitle.textContent = minors.length >= 3
+            ? "Tirage en croix + 3 précisions complet — Prêt pour Gemini !"
+            : "Tirage en croix complet — Prêt pour Gemini (ou ajoutez des précisions)";
+        }
+
+        const crossDone = majors.length >= 4;
+        els.counterCross.textContent = crossDone
+          ? `✓ Arcanes Majeurs : ${majors.length} / 4`
+          : `✦ Arcanes Majeurs : ${majors.length} / 4`;
+        els.counterCross.className = crossDone
+          ? "rounded-full border border-emerald-400/50 bg-emerald-400/15 px-4 py-1.5 text-xs font-semibold text-emerald-200"
+          : "rounded-full border border-amber-400/50 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200";
+
+        if (crossDone) {
+          els.crossClarifyBtn.classList.remove("hidden");
+          const minorsDone = minors.length >= 3;
+          els.crossClarifyBtn.disabled = minorsDone;
+          els.crossClarifyBtn.textContent = minorsDone
+            ? `✓ Précisions ajoutées (${minors.length} / 3 mineures)`
+            : `+ Ajouter des précisions (${minors.length} / 3 mineures)`;
+        } else {
+          els.crossClarifyBtn.classList.add("hidden");
+        }
+      } else {
+        if (state.freeDeck === "major") {
+          state.wheelCards = [...MAJOR_ARCANA];
+          els.wheelTitle.textContent = "Tirage libre — Arcanes Majeurs (22)";
+        } else if (state.freeDeck === "minor") {
+          state.wheelCards = [...MINOR_ARCANA];
+          els.wheelTitle.textContent = "Tirage libre — Arcanes Mineurs (56)";
+        } else {
+          state.wheelCards = [...ALL_CARDS];
+          els.wheelTitle.textContent = "Tirage libre — Roue complète (78 arcanes)";
+        }
+      }
+
+      const majorsDone = majors.length >= 2;
+      const minorsDone = minors.length >= 3;
+
+      els.counterMajor.textContent = majorsDone ? `✓ Arcanes Majeurs : ${majors.length} / 2` : `▶ Arcanes Majeurs : ${majors.length} / 2`;
+      els.counterMajor.disabled = majorsDone || (state.mode === "guide" && !state.intentionValidated);
+
+      els.counterMinor.textContent = minorsDone ? `✓ Arcanes Mineurs : ${minors.length} / 3` : `▶ Arcanes Mineurs : ${minors.length} / 3`;
+      els.counterMinor.disabled = !majorsDone || minorsDone || (state.mode === "guide" && !state.intentionValidated);
+
+      drawWheel();
+    }
+
+    function updateCenterButtonUI() {
+      const needsQuestion = state.mode === "guide" || state.mode === "croix";
+      const locked = needsQuestion && !state.intentionValidated;
+      els.centerBtn.disabled = locked;
+      if (state.isSpinning) {
+        els.centerIcon.textContent = "■";
+        els.centerLabel.textContent = "Stop";
+        els.centerBtn.classList.add("border-rose-400", "text-rose-200");
+        els.centerBtn.classList.remove("border-amber-300/80", "text-amber-200");
+      } else {
+        els.centerIcon.textContent = "▶";
+        els.centerLabel.textContent = "Play";
+        els.centerBtn.classList.remove("border-rose-400", "text-rose-200");
+        els.centerBtn.classList.add("border-amber-300/80", "text-amber-200");
+      }
+    }
+
+    function updateModeUI() {
+      const isLibre = state.mode === "libre";
+      const isGuide = state.mode === "guide";
+      const isCroix = state.mode === "croix";
+      const needsQuestion = isGuide || isCroix;
+
+      const activeTab = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1.5 text-xs font-semibold text-amber-200 transition sm:px-3.5 sm:text-sm";
+      const idleTab = "rounded-full border border-transparent px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:px-3.5 sm:text-sm";
+      els.tabLibre.className = isLibre ? activeTab : idleTab;
+      els.tabGuide.className = isGuide ? activeTab : idleTab;
+      els.tabCroix.className = isCroix ? activeTab : idleTab;
+
+      els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
+      els.guidedInstructions.classList.toggle("hidden", !isGuide);
+      els.crossInstructions.classList.toggle("hidden", !isCroix);
+      els.freeDeckSelector.classList.toggle("hidden", !isLibre);
+      els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
+      els.wheelStepBadge.classList.toggle("flex", needsQuestion);
+      els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
+      els.drawStepBadge.classList.toggle("flex", needsQuestion);
+
+      const locked = needsQuestion && !state.intentionValidated;
+      els.wheelLockNotice.classList.toggle("hidden", !locked);
+      els.wheelWrapper.classList.toggle("opacity-45", locked);
+      els.wheelWrapper.classList.toggle("pointer-events-none", locked);
+
+      if (needsQuestion) {
+        els.questionFormView.classList.toggle("hidden", state.intentionValidated);
+        els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
+        els.intentionDisplay.textContent = state.intention;
+      }
+
+      els.deckBtns.forEach(btn => {
+        const active = btn.dataset.deck === state.freeDeck;
+        btn.className = active
+          ? "deck-btn rounded-full border border-amber-300/70 bg-amber-300/15 px-4 py-2 text-xs font-semibold text-amber-200 transition"
+          : "deck-btn rounded-full border border-slate-600/70 bg-[#090e1a]/70 px-4 py-2 text-xs font-medium text-slate-300 transition hover:border-amber-300/40";
+      });
+
+      const isSlow = state.stopMode === "slow";
+      els.progressiveStopBtn.textContent = isSlow ? "Arrêt progressif : ON" : "Arrêt progressif : OFF";
+      els.progressiveStopBtn.className = isSlow
+        ? "rounded-full border border-amber-300/70 bg-amber-300/15 px-5 py-2.5 text-xs font-semibold text-amber-200 transition sm:text-sm"
+        : "rounded-full border border-slate-600/80 bg-[#090e1a]/80 px-5 py-2.5 text-xs font-medium text-slate-300 transition hover:border-amber-300/60 hover:text-amber-200 sm:text-sm";
+
+      updateCenterButtonUI();
+      updateWheelDeck();
+      renderDrawnCards();
+    }
+
+    // ==================== 7. ANIMATION & TIRAGE ====================
+    function animateWheel() {
+      if (!state.isSpinning && !state.isSlowingDown) return;
+
+      state.angle += state.velocity;
+      const currentIdx = getTopIndex();
+      if (currentIdx !== lastTickIndex) {
+        lastTickIndex = currentIdx;
+        playTick();
+      }
+
+      if (state.isSlowingDown) {
+        state.velocity *= 0.965;
+        if (state.velocity < 0.002) {
+          state.velocity = 0;
+          state.isSlowingDown = false;
+          state.isSpinning = false;
+          finishSpin();
+          drawWheel();
+          return;
+        }
+      }
+      drawWheel();
+      state.rafId = requestAnimationFrame(animateWheel);
+    }
+
+    function startSpin() {
+      ensureAudio();
+      if ((state.mode === "guide" || state.mode === "croix") && !state.intentionValidated) {
+        showToast("Validez d'abord votre question ci-dessus.");
+        return;
+      }
+      if (state.mode === "guide") {
+        const { majors, minors } = getCounts();
+        if (majors.length >= 2 && minors.length >= 3) {
+          showToast("Vos 5 cartes sont déjà tirées !");
+          return;
+        }
+        if (deckSwitchTimer) {
+          clearTimeout(deckSwitchTimer);
+          deckSwitchTimer = null;
+          updateWheelDeck();
+        }
+      }
+      if (state.mode === "croix") {
+        const { majors, minors } = getCounts();
+        if (majors.length >= 4 && !state.crossClarifyActive) {
+          showToast("Cliquez sur « + Ajouter des précisions » pour tirer des Mineures.");
+          return;
+        }
+        if (majors.length >= 4 && minors.length >= 3) {
+          showToast("Votre tirage en croix et vos 3 précisions sont complets !");
+          return;
+        }
+      }
+      if (state.isSpinning) return;
+      state.isSpinning = true;
+      state.isSlowingDown = false;
+      state.velocity = 0.28 + Math.random() * 0.1;
+      lastTickIndex = getTopIndex();
+      updateCenterButtonUI();
+      animateWheel();
+    }
+
+    function stopSpin() {
+      if (!state.isSpinning) return;
+      if (state.stopMode === "instant") {
+        state.isSpinning = false;
+        state.isSlowingDown = false;
+        state.velocity = 0;
+        cancelAnimationFrame(state.rafId);
+        finishSpin();
+      } else {
+        state.isSlowingDown = true;
+      }
+    }
+
+    function finishSpin() {
+      state.isSpinning = false;
+      updateCenterButtonUI();
+      const card = getCardAtTop();
+      if (card) addCardToDraw(card);
+    }
+
+    function addCardToDraw(card, skipLimit = false) {
+      if (state.drawn.some(c => c.id === card.id)) {
+        showToast(`La carte ${card.id} (${card.name}) est déjà dans votre tirage.`);
+        return;
+      }
+
+      if (!skipLimit) {
+        if (state.mode === "guide") {
+          const { majors, minors } = getCounts();
+          if (card.type === "major" && majors.length >= 2) {
+            showToast("Vous avez déjà vos 2 Arcanes Majeurs. Tirez un Arcane Mineur.");
+            return;
+          }
+          if (card.type === "minor" && minors.length >= 3) {
+            showToast("Vous avez déjà vos 3 Arcanes Mineurs.");
+            return;
+          }
+        } else if (state.mode === "croix") {
+          const { majors, minors } = getCounts();
+          if (card.type === "major" && majors.length >= 4) {
+            showToast("Vos 4 Majeurs sont tirés. Cliquez sur « + Ajouter des précisions ».");
+            return;
+          }
+          if (card.type === "minor" && minors.length >= 3) {
+            showToast("Vous avez déjà vos 3 cartes Mineures de précision.");
+            return;
+          }
+        }
+      }
+
+      state.drawn.push(card);
+      playChime();
+      els.lastDrawnLabel.innerHTML = `Carte tirée : <strong class="text-amber-200">${card.id} — ${card.name}</strong> (${card.suitLabel})`;
+      renderDrawnCards();
+
+      if (state.mode === "guide") {
+        const { majors, minors } = getCounts();
+        if (card.type === "major" && majors.length === 2 && minors.length === 0) {
+          drawWheel();
+          clearTimeout(deckSwitchTimer);
+          deckSwitchTimer = setTimeout(() => {
+            deckSwitchTimer = null;
+            updateWheelDeck();
+          }, 1000);
+          return;
+        }
+      }
+      updateWheelDeck();
+    }
+
+    function removeCard(id) {
+      clearTimeout(deckSwitchTimer);
+      deckSwitchTimer = null;
+      state.drawn = state.drawn.filter(c => c.id !== id);
+      const { majors } = getCounts();
+      if (state.mode === "croix" && majors.length < 4) state.crossClarifyActive = false;
+      updateWheelDeck();
+      renderDrawnCards();
+    }
+
+    function resetDraw() {
+      clearTimeout(deckSwitchTimer);
+      deckSwitchTimer = null;
+      state.drawn = [];
+      state.crossClarifyActive = false;
+      els.lastDrawnLabel.textContent = "";
+      updateWheelDeck();
+      renderDrawnCards();
+      showToast("Tirage réinitialisé.");
+    }
+
+    // ==================== 8. AFFICHAGE & ANALYSE DES ÉCHOS ====================
+    function renderAnalysisSummary() {
+      if (state.drawn.length < 2) {
+        els.analysisSummaryBox.classList.add('hidden');
+        return;
+      }
+      const { majors } = getCounts();
+      const suits = { Bâtons: 0, Coupes: 0, Épées: 0, Deniers: 0 };
+      state.drawn.forEach(c => {
+        if (suits[c.suit] !== undefined) suits[c.suit]++;
+      });
+
+      const badges = [];
+      if (majors.length > 0) {
+        const msg = majors.length >= 3 ? "Tournant majeur en cours" : `${majors.length} Arcane${majors.length > 1 ? 's' : ''} Majeur${majors.length > 1 ? 's' : ''}`;
+        badges.push(`<span class="rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-xs text-amber-200">✦ ${msg}</span>`);
+      }
+      const suitLabels = {
+        Bâtons: { icon: "⚚", theme: "élan & action" },
+        Coupes: { icon: "∇", theme: "émotions & liens" },
+        Épées: { icon: "Δ", theme: "mental & clarté" },
+        Deniers: { icon: "◇", theme: "concret & ancrage" }
+      };
+      Object.entries(suits).forEach(([suit, count]) => {
+        if (count > 0) {
+          const info = suitLabels[suit];
+          const strong = count >= 2 ? "border-sky-300/50 bg-sky-400/15 text-sky-100" : "border-slate-600/60 bg-slate-800/60 text-slate-300";
+          badges.push(`<span class="rounded-full border ${strong} px-3 py-1 text-xs">${info.icon} ${count} ${suit} (${info.theme})</span>`);
+        }
+      });
+
+      els.analysisSummaryContent.innerHTML = badges.join('');
+      els.analysisSummaryBox.classList.remove('hidden');
+    }
+
+    function renderCardHTML(card, badgeText, compact = false) {
+      const imgMax = compact ? "max-w-[110px]" : "max-w-[140px]";
+      return `
+        <div class="relative flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/90 p-3 text-center transition hover:border-amber-300/50">
+          <span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">${badgeText}</span>
+          <button
+            type="button"
+            onclick="removeCard(${card.id})"
+            title="Retirer cette carte"
+            class="absolute right-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-1.5 py-0.5 text-xs text-slate-400 transition hover:text-rose-300"
+          >✕</button>
+
+          <button
+            type="button"
+            onclick="openCardModal(${card.id})"
+            title="Cliquer pour voir la fiche complète de la carte"
+            class="group relative mt-3 w-full ${imgMax} overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"
+          >
+            <img
+              src="./cartes/${card.file}"
+              alt="${card.name}"
+              loading="lazy"
+              class="aspect-[3/5] w-full object-cover transition duration-300 group-hover:scale-105"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden flex aspect-[3/5] flex-col items-center justify-center p-2">
+              <div class="text-xl font-bold text-amber-200">${card.id}</div>
+              <div class="my-1 text-base" style="color:${card.color}">${card.symbol}</div>
+            </div>
+          </button>
+
+          <div class="mt-2 text-xs font-semibold uppercase tracking-wide text-amber-100">${card.id} — ${card.name}</div>
+          <div class="mt-0.5 text-[10px] tracking-[0.15em] text-slate-400">${card.suitLabel}</div>
+          <p class="mt-1.5 line-clamp-3 text-[11px] leading-snug text-slate-300">${card.keyword}</p>
+        </div>
+      `;
+    }
+
+    function renderCrossSlot(posIdx, majors) {
+      const pos = CROSS_POSITIONS[posIdx];
+      const card = majors[posIdx];
+      if (!card) {
+        return `
+          <div class="flex h-full min-h-[190px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center">
+            <span class="text-lg font-bold text-amber-300/60">${posIdx + 1}</span>
+            <p class="mt-1 text-xs font-semibold text-slate-300">${pos.label}</p>
+            <p class="mt-0.5 text-[10px] text-slate-500">${pos.desc}</p>
+          </div>
+        `;
+      }
+      return renderCardHTML(card, pos.label, true);
+    }
+
+    function renderCrossCenter() {
+      const synth = computeCrossSynthesis();
+      if (!synth) {
+        return `
+          <div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/35 bg-amber-300/5 p-4 text-center">
+            <span class="text-xs font-semibold tracking-wider text-amber-200">1 + 2 + 3 + 4</span>
+            <p class="mt-1 text-[11px] text-slate-400">Synthèse globale</p>
+            <p class="mt-2 text-[10px] text-slate-500">Apparaîtra à la 4e carte</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex h-full flex-col items-center justify-center rounded-xl border border-amber-300/50 bg-amber-300/10 p-3 text-center">
+          <span class="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Synthèse (${synth.sum} → ${synth.reduced})</span>
+          <button type="button" onclick="openCardModal(${synth.card.id})" class="mt-2 overflow-hidden rounded-md border border-amber-300/40 transition hover:scale-105">
+            <img src="./cartes/${synth.card.file}" alt="${synth.card.name}" class="h-24 w-auto object-cover" />
+          </button>
+          <p class="mt-1.5 text-xs font-semibold text-amber-100">${synth.card.id} — ${synth.card.name}</p>
+        </div>
+      `;
+    }
+
+    function renderDrawnCards() {
+      const count = state.drawn.length;
+      els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
+
+      const hasCards = count > 0;
+      els.geminiBtn.classList.toggle("hidden", !hasCards);
+      els.geminiHint.classList.toggle("hidden", !hasCards);
+      els.geminiToneWrapper.classList.toggle("hidden", !hasCards);
+      els.geminiToneWrapper.classList.toggle("flex", hasCards);
+      els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && state.mode !== "croix"));
+
+      renderAnalysisSummary();
+
+      if (count === 0 && state.mode !== "croix") {
+        els.emptyDrawState.classList.remove("hidden");
+        els.drawnCardsContainer.classList.add("hidden");
+        els.drawnCardsContainer.innerHTML = "";
+        return;
+      }
+
+      if (state.mode === "croix") {
+        const { majors, minors } = getCounts();
+        els.emptyDrawState.classList.add("hidden");
+        els.drawnCardsContainer.classList.remove("hidden");
+
+        let html = `
+          <div class="mx-auto grid w-full max-w-2xl grid-cols-1 items-center gap-3 sm:grid-cols-3">
+            <div class="hidden sm:block"></div>
+            <div>${renderCrossSlot(2, majors)}</div>
+            <div class="hidden sm:block"></div>
+
+            <div>${renderCrossSlot(0, majors)}</div>
+            <div>${renderCrossCenter()}</div>
+            <div>${renderCrossSlot(1, majors)}</div>
+
+            <div class="hidden sm:block"></div>
+            <div>${renderCrossSlot(3, majors)}</div>
+            <div class="hidden sm:block"></div>
+          </div>
+        `;
+
+        if (minors.length > 0 || (majors.length >= 4 && state.crossClarifyActive)) {
+          html += `
+            <div class="border-t border-slate-700/60 pt-4">
+              <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">
+                ◈ Précisions complémentaires (${minors.length} / 3 mineures) — Concret / Détails
+              </p>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                ${minors.length
+                  ? minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("")
+                  : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400 sm:col-span-3">Cliquez sur la roue ou sur PLAY pour tirer votre première carte Mineure de précision.</div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        els.drawnCardsContainer.innerHTML = html;
+        return;
+      }
+
+      els.emptyDrawState.classList.add("hidden");
+      els.drawnCardsContainer.classList.remove("hidden");
+
+      if (state.mode === "guide") {
+        const { majors, minors } = getCounts();
+        let html = "";
+        html += `
+          <div>
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">
+              ✦ Arcanes Majeurs (${majors.length} / 2) — Thème de fond
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              ${majors.length ? majors.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">En attente des arcanes majeurs</div>`}
+            </div>
+          </div>
+        `;
+        html += `
+          <div>
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">
+              ◈ Arcanes Mineurs (${minors.length} / 3) — Concret / Quotidien
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              ${minors.length ? minors.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-3">En attente des arcanes mineurs</div>`}
+            </div>
+          </div>
+        `;
+        els.drawnCardsContainer.innerHTML = html;
+      } else {
+        els.drawnCardsContainer.innerHTML = `
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            ${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}
+          </div>
+        `;
+      }
+    }
+
+    // ==================== 9. COPIE & GEMINI ====================
+    function handleCopyNumbers() {
+      if (state.drawn.length === 0) {
+        showToast("Aucune carte à copier pour le moment.");
+        return;
+      }
+      const { majors, minors } = getCounts();
+      const lines = [];
+      if (state.mode === "croix") {
+        majors.forEach((c, i) => lines.push(`${CROSS_POSITIONS[i].label} : ${c.id} — ${c.name} (${c.suitLabel})`));
+        const synth = computeCrossSynthesis();
+        if (synth) lines.push(`Synthèse (${synth.sum} → ${synth.reduced}) : ${synth.card.id} — ${synth.card.name}`);
+        if (minors.length) {
+          lines.push("");
+          minors.forEach((c, i) => lines.push(`Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`));
+        }
+      } else {
+        state.drawn.forEach((c, i) => lines.push(`#${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`));
+      }
+      const header = (state.mode === "guide" || state.mode === "croix") && state.intention
+        ? `Question : ${state.intention}\n\n`
+        : "";
+      copyTextFallback(header + lines.join("\n"));
+      showToast("Tirage copié dans le presse-papiers !");
+    }
+
+    function buildGeminiPrompt() {
+      const toneMap = {
+        psychologique: "Fais-moi une lecture psychologique, structurée, empathique et ancrée dans le réel (approche jungienne) de ce tirage du Tarot Rider-Waite-Smith.",
+        concret: "Fais-moi une lecture très concrète, pragmatique et orientée action de ce tirage du Tarot Rider-Waite-Smith, avec des pistes claires pour les prochains jours.",
+        poetique: "Fais-moi une lecture intuitive, imagée et sensible de ce tirage du Tarot Rider-Waite-Smith, en faisant résonner les symboles et les ambiances.",
+        reve: "Analyse ce tirage du Tarot Rider-Waite-Smith comme un éclairage symbolique pour interpréter un rêve et les messages de l'inconscient."
+      };
+      const intro = toneMap[els.geminiToneSelect.value] || toneMap.psychologique;
+
+      if (state.mode === "croix") {
+        const { majors, minors } = getCounts();
+        const lines = [intro, ""];
+        if (state.intention) lines.push(`Question / Contexte : ${state.intention}`, "");
+        lines.push("Arcanes Majeurs (structure de la croix) :");
+        majors.forEach((c, i) => {
+          const pos = CROSS_POSITIONS[i];
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          lines.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} (${c.keyword}${detail})`);
+        });
+        const synth = computeCrossSynthesis();
+        if (synth) lines.push("", `Synthèse calculée (1+2+3+4 = ${synth.sum} → ${synth.reduced}) : ${synth.card.id} — ${synth.card.name} (${synth.card.keyword})`);
+        if (minors.length) {
+          lines.push("", "Arcanes Mineurs complémentaires (précisions concrètes) :");
+          minors.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
+        }
+        lines.push("", "Structure ta réponse clairement avec une synthèse, les dynamiques en présence, le lien avec l'imagerie Rider-Waite-Smith et un conseil pratique.");
+        return lines.join("\n");
+      }
+
+      const { majors, minors } = getCounts();
+      const lines = [intro, ""];
+      if (state.intention) lines.push(`Question / Contexte : ${state.intention}`, "");
+      if (majors.length) {
+        lines.push("Arcanes Majeurs :");
+        majors.forEach((c, i) => {
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword}${detail})`);
+        });
+        lines.push("");
+      }
+      if (minors.length) {
+        lines.push("Arcanes Mineurs :");
+        minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
+        lines.push("");
+      }
+      lines.push("Structure ta réponse avec : 1) Un message global, 2) L'éclairage des cartes majeures, 3) Le concret des cartes mineures, 4) Un conseil pratique, 5) La relation avec l'imagerie Rider-Waite-Smith.");
+      return lines.join("\n");
+    }
+
+    // ==================== 10. ÉVÉNEMENTS ====================
+    els.tabLibre.addEventListener("click", () => { state.mode = "libre"; updateModeUI(); });
+    els.tabGuide.addEventListener("click", () => { state.mode = "guide"; updateModeUI(); });
+    els.tabCroix.addEventListener("click", () => {
+      state.mode = "croix";
+      state.drawn = [];
+      state.crossClarifyActive = false;
+      els.lastDrawnLabel.textContent = "";
+      updateModeUI();
+    });
+
+    els.dailyCardBtn.addEventListener("click", openDailyCard);
+    els.historyBtn.addEventListener("click", () => {
+      renderHistory();
+      els.historyDrawer.classList.remove("hidden");
+      els.historyDrawer.classList.add("flex");
+    });
+    els.closeHistoryBtn.addEventListener("click", () => {
+      els.historyDrawer.classList.add("hidden");
+      els.historyDrawer.classList.remove("flex");
+    });
+    els.historyDrawer.addEventListener("click", e => {
+      if (e.target === els.historyDrawer) {
+        els.historyDrawer.classList.add("hidden");
+        els.historyDrawer.classList.remove("flex");
+      }
+    });
+    els.saveHistoryBtn.addEventListener("click", saveCurrentDrawToHistory);
+
+    els.soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('tarot_sound', soundEnabled ? 'on' : 'off');
+      updateSoundUI();
+      showToast(soundEnabled ? "Son activé." : "Son coupé.");
+    });
+
+    els.quickClarifyBtn.addEventListener("click", () => {
+      const remaining = ALL_CARDS.filter(c => !state.drawn.some(d => d.id === c.id));
+      if (!remaining.length) return;
+      const picked = remaining[Math.floor(Math.random() * remaining.length)];
+      addCardToDraw(picked, true);
+      showToast(`Carte de précision ajoutée : ${picked.name}`);
+    });
+
+    els.crossClarifyBtn.addEventListener("click", () => {
+      const { majors, minors } = getCounts();
+      if (majors.length < 4 || minors.length >= 3) return;
+      state.crossClarifyActive = true;
+      updateWheelDeck();
+      renderDrawnCards();
+      showToast("Roue basculée sur les 56 Arcanes Mineurs pour vos précisions.");
+    });
+
+    els.centerBtn.addEventListener("click", () => {
+      if (state.isSpinning) stopSpin();
+      else startSpin();
+    });
+
+    els.counterMajor.addEventListener("click", () => {
+      if (state.mode !== "guide" || !state.intentionValidated) return;
+      const { majors } = getCounts();
+      if (majors.length < 2 && !state.isSpinning) startSpin();
+    });
+
+    els.counterMinor.addEventListener("click", () => {
+      if (state.mode !== "guide" || !state.intentionValidated) return;
+      const { majors, minors } = getCounts();
+      if (majors.length >= 2 && minors.length < 3 && !state.isSpinning) startSpin();
+    });
+
+    els.copyTopBtn.addEventListener("click", handleCopyNumbers);
+    els.copyBottomBtn.addEventListener("click", handleCopyNumbers);
+    els.resetBtn.addEventListener("click", resetDraw);
+
+    els.progressiveStopBtn.addEventListener("click", () => {
+      state.stopMode = state.stopMode === "slow" ? "instant" : "slow";
+      updateModeUI();
+    });
+
+    els.deckBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.freeDeck = btn.dataset.deck;
+        updateModeUI();
+      });
+    });
+
+    els.validateIntentionBtn.addEventListener("click", () => {
+      const val = els.intentionInput.value.trim();
+      if (!val) {
+        showToast("Écrivez d'abord une question ou une intention.");
+        els.intentionInput.focus();
+        return;
+      }
+      state.intention = val;
+      state.intentionValidated = true;
+      updateModeUI();
+      showToast("Intention enregistrée ! La roue est prête.");
+    });
+
+    els.intentionInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") els.validateIntentionBtn.click();
+    });
+
+    els.editIntentionBtn.addEventListener("click", () => {
+      state.intentionValidated = false;
+      updateModeUI();
+      els.intentionInput.focus();
+    });
+
+    els.closeModalBtn.addEventListener("click", closeCardModal);
+    els.cardModal.addEventListener("click", e => {
+      if (e.target === els.cardModal) closeCardModal();
+    });
+
+    els.canvas.addEventListener("click", e => {
+      if (state.isSpinning) return;
+      if ((state.mode === "guide" || state.mode === "croix") && !state.intentionValidated) return;
+      const rect = els.canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const dist = Math.hypot(x, y);
+      const outerR = rect.width * 0.47;
+      const innerR = rect.width * 0.17;
+      if (dist < innerR || dist > outerR) return;
+
+      let clickAngle = Math.atan2(y, x) + Math.PI / 2 - state.angle;
+      clickAngle = ((clickAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const n = state.wheelCards.length;
+      const idx = Math.floor((clickAngle / (Math.PI * 2)) * n) % n;
+      addCardToDraw(state.wheelCards[idx]);
+    });
+
+    els.geminiBtn.addEventListener("click", () => {
+      const prompt = buildGeminiPrompt();
+      copyTextFallback(prompt);
+      showToast("Prompt copié ! Fais Ctrl+V dans la nouvelle fenêtre Gemini.", 4500);
+      window.open("https://gemini.google.com/app", "_blank", "noopener");
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener("load", async () => {
+      await loadCardDetails();
+      updateSoundUI();
+      setRandomIntentionPlaceholder();
+      updateModeUI();
+      resizeCanvas();
+    });
+  </script>
+</body>
+</html>
