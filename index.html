@@ -96,9 +96,6 @@
           <button id="tab-croix" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">
             En croix
           </button>
-          <button id="tab-open" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">
-            Open
-          </button>
         </nav>
 
         <div class="flex items-center gap-1.5">
@@ -176,6 +173,7 @@
               <option value="concret">Concrète</option>
               <option value="poetique">Intuitive</option>
               <option value="reve">Rêve</option>
+              <option value="libre">Libre</option>
             </select>
           </div>
           <div id="wheel-lock-notice" class="hidden rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[11px] text-amber-200">
@@ -611,7 +609,6 @@
       tabLibre: document.getElementById("tab-libre"),
       tabGuide: document.getElementById("tab-guide"),
       tabCroix: document.getElementById("tab-croix"),
-      tabOpen: document.getElementById("tab-open"),
       historyBtn: document.getElementById("history-btn"),
       soundToggleBtn: document.getElementById("sound-toggle-btn"),
       historyDrawer: document.getElementById("history-drawer"),
@@ -726,11 +723,17 @@
       };
     }
 
+    function getLibreMaxByTone() {
+      const key = els.geminiToneSelect ? els.geminiToneSelect.value : "psychologique";
+      if (key === "libre") return 7;
+      if (key === "concret" || key === "reve") return 3;
+      return 5;
+    }
+
     function getWheelLimits() {
       if (state.mode === "croix") return { majorMax: 4, minorMax: 3, requireMajorsFirst: true };
       if (state.mode === "guide") return { majorMax: 2, minorMax: 3, requireMajorsFirst: true };
-      if (state.mode === "open") return { allMax: 7 };
-      return { allMax: 5 };
+      return { allMax: getLibreMaxByTone() };
     }
 
     function isWheelLocked(kind) {
@@ -871,7 +874,7 @@
           const c = ALL_CARDS.find(x => x.id === id);
           return c ? `${c.id} ${c.name}` : `#${id}`;
         }).join(' • ');
-        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : entry.mode === 'open' ? 'Open' : 'Libre';
+        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : 'Libre';
         return `
           <div class="rounded-xl border border-amber-300/20 bg-[#090e1a]/90 p-3 text-xs">
             <div class="flex items-center justify-between gap-2">
@@ -1007,15 +1010,17 @@
       const { majors, minors } = getCounts();
       const limits = getWheelLimits();
 
-      if (state.mode === "libre" || state.mode === "open") {
-        const isOpen = state.mode === "open";
-        const maxCards = isOpen ? 7 : 5;
+      if (state.mode === "libre") {
+        const toneKey = els.geminiToneSelect ? els.geminiToneSelect.value : "psychologique";
+        const maxCards = getLibreMaxByTone();
         const allLocked = isWheelLocked("all");
-        if (els.allWheelTitle) els.allWheelTitle.textContent = isOpen ? "✦ Les 78 Arcanes (Open)" : "✦ Les 78 Arcanes (Libre)";
+        if (els.allWheelTitle) els.allWheelTitle.textContent = "✦ Les 78 Arcanes (Libre)";
         if (els.allWheelHint) {
-          els.allWheelHint.innerHTML = isOpen
+          els.allWheelHint.innerHTML = maxCards === 7
             ? 'Tire librement jusqu\u2019à <strong class="text-amber-200">7 cartes</strong> (maximum 7) — hasard uniforme cryptographique.'
-            : 'Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.';
+            : (maxCards === 3
+                ? 'Tire jusqu\u2019à <strong class="text-amber-200">3 cartes</strong> (maximum 3) — hasard uniforme cryptographique.'
+                : 'Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.');
         }
         els.counterAllText.textContent = `${state.drawn.length} / ${maxCards}`;
         els.triggerAllBtn.disabled = allLocked;
@@ -1027,22 +1032,12 @@
         els.allCenterIcon.textContent = aSpin ? "…" : "▶";
         els.allCenterLabel.textContent = aSpin ? "Roue" : "Play";
 
-        if (isOpen) {
-          if (state.drawn.length === 0) {
-            els.wheelCompactInfo.textContent = `Mode Open : tire librement jusqu'à 7 cartes parmi les 78 arcanes.`;
-          } else if (state.drawn.length < 7) {
-            els.wheelCompactInfo.textContent = `${state.drawn.length}/7 carte${state.drawn.length > 1 ? "s" : ""} tirée${state.drawn.length > 1 ? "s" : ""} — tu peux analyser avec Gemini ou tirer encore ${7 - state.drawn.length} carte${7 - state.drawn.length > 1 ? "s" : ""}.`;
-          } else {
-            els.wheelCompactInfo.textContent = "7 cartes tirées (maximum Open atteint) — prêt pour l'analyse Gemini !";
-          }
+        if (state.drawn.length === 0) {
+          els.wheelCompactInfo.textContent = `Tonalité ${TONE_META[toneKey]?.label || "Libre"} : tire jusqu'à ${maxCards} cartes parmi les 78 arcanes (0/${maxCards}).`;
+        } else if (state.drawn.length < maxCards) {
+          els.wheelCompactInfo.textContent = `${state.drawn.length}/${maxCards} carte${state.drawn.length > 1 ? "s" : ""} tirée${state.drawn.length > 1 ? "s" : ""} — tu peux analyser avec Gemini ou tirer encore ${maxCards - state.drawn.length} carte${maxCards - state.drawn.length > 1 ? "s" : ""}.`;
         } else {
-          if (state.drawn.length < 3) {
-            els.wheelCompactInfo.textContent = `Tire entre 3 et 5 cartes parmi les 78 arcanes (${state.drawn.length}/5 tirée${state.drawn.length > 1 ? "s" : ""}).`;
-          } else if (state.drawn.length < 5) {
-            els.wheelCompactInfo.textContent = `${state.drawn.length} cartes tirées — tu peux analyser avec Gemini ou tirer encore ${5 - state.drawn.length} carte${5 - state.drawn.length > 1 ? "s" : ""}.`;
-          } else {
-            els.wheelCompactInfo.textContent = "5 cartes tirées (maximum atteint) — prêt pour l'analyse Gemini !";
-          }
+          els.wheelCompactInfo.textContent = `${maxCards} cartes tirées (maximum atteint) — prêt pour l'analyse Gemini !`;
         }
         drawSingleWheel(els.canvasAll, ctxAll, "all");
         return;
@@ -1132,6 +1127,13 @@
         cardsLibre: "Conseillé : 3 cartes (idéal pour un rêve, max 5)",
         intro: "Utilise ce tirage du Tarot Rider-Waite-Smith comme un miroir symbolique pour m'aider à décoder un rêve et les messages de mon inconscient, sans prédiction.",
         structure: "Structure ta réponse avec : 1) Le thème émotionnel central que le rêve semble travailler, 2) Comment chaque carte éclaire un symbole, un lieu ou une tension du rêve, 3) Ce qui demande à être reconnu ou apaisé au réveil, 4) Une question simple pour poursuivre l'exploration."
+      },
+      libre: {
+        label: "Libre",
+        desc: "✦ Tirage ouvert et sans contrainte : tire librement jusqu'à 7 cartes selon ton intuition.",
+        cardsLibre: "Libre : 1 à 7 cartes (max 7)",
+        intro: "Fais-moi une lecture ouverte, équilibrée et lucide de ce tirage libre du Tarot Rider-Waite-Smith.",
+        structure: "Structure ta réponse avec : 1) L'énergie générale du tirage, 2) Ce que raconte chaque carte et leurs échos entre elles, 3) Les nuances et points de vigilance, 4) Une synthèse claire et actionnable."
       }
     };
 
@@ -1145,18 +1147,22 @@
           els.toneInfoCards.textContent = "Imposé : 4 majeurs (+ 0 à 3 mineurs)";
         } else if (state.mode === "guide") {
           els.toneInfoCards.textContent = "Imposé : 2 majeurs + 3 mineurs (5 cartes)";
-        } else if (state.mode === "open") {
-          els.toneInfoCards.textContent = "Open : 1 à 7 cartes (max 7)";
         } else {
           els.toneInfoCards.textContent = meta.cardsLibre;
         }
+      }
+      if (state.mode === "libre") {
+        const maxAll = getLibreMaxByTone();
+        if (state.drawn.length > maxAll) {
+          state.drawn = state.drawn.slice(0, maxAll);
+          renderDrawnCards();
+        }
+        updateWheelsUI();
       }
     }
 
     function updateModeUI() {
       const isLibre = state.mode === "libre";
-      const isOpen = state.mode === "open";
-      const isSingleWheel = isLibre || isOpen;
       const isGuide = state.mode === "guide";
       const isCroix = state.mode === "croix";
       const needsQuestion = isGuide || isCroix;
@@ -1166,12 +1172,11 @@
       els.tabLibre.className = isLibre ? activeTab : idleTab;
       els.tabGuide.className = isGuide ? activeTab : idleTab;
       els.tabCroix.className = isCroix ? activeTab : idleTab;
-      els.tabOpen.className = isOpen ? activeTab : idleTab;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
-      els.singleWheelContainer.classList.toggle("hidden", !isSingleWheel);
-      els.singleWheelContainer.classList.toggle("flex", isSingleWheel);
-      els.wheelsGrid.classList.toggle("hidden", isSingleWheel);
+      els.singleWheelContainer.classList.toggle("hidden", !isLibre);
+      els.singleWheelContainer.classList.toggle("flex", isLibre);
+      els.wheelsGrid.classList.toggle("hidden", isLibre);
 
       els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
@@ -1279,7 +1284,7 @@
       }
 
       if (!skipLimit) {
-        if (state.mode === "libre" || state.mode === "open") {
+        if (state.mode === "libre") {
           const maxAll = getWheelLimits().allMax || 5;
           if (state.drawn.length >= maxAll) return;
         } else {
@@ -1416,7 +1421,7 @@
       els.geminiHint.classList.toggle("hidden", !hasCards);
       els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
       const maxSingle = getWheelLimits().allMax || 5;
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && (state.mode === "libre" || state.mode === "open") && count < maxSingle));
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && state.mode === "libre" && count < maxSingle));
 
       renderAnalysisSummary();
 
@@ -1554,7 +1559,6 @@
     els.tabLibre.addEventListener("click", () => { state.mode = "libre"; state.drawn = []; updateModeUI(); });
     els.tabGuide.addEventListener("click", () => { state.mode = "guide"; state.drawn = []; updateModeUI(); });
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
-    els.tabOpen.addEventListener("click", () => { state.mode = "open"; state.drawn = []; updateModeUI(); });
 
     els.historyBtn.addEventListener("click", () => {
       renderHistory();
