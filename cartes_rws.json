@@ -1,0 +1,666 @@
+{
+  "0": {
+    "nom": "Le Fou",
+    "mots_cles": [
+      "liberté",
+      "nouveau départ",
+      "audace",
+      "spontanéité",
+      "foi",
+      "inconnu"
+    ],
+    "resume": "Le Fou est un appel franc au départ. Quelque chose de neuf s'ouvre devant toi et t'invite à faire un pas sans attendre toutes les garanties. C'est une énergie de légèreté, de curiosité et de confiance dans le mouvement : le chemin se dessine en marchant.",
+    "visuel_symboles": "Un jeune voyageur avance au bord d'une falaise, le regard levé vers le ciel et le soleil. Il porte un petit baluchon (l'essentiel, sans lourdeur), une rose blanche (la pureté de l'intention) et un petit chien blanc qui jappe à ses pieds (l'instinct et la vigilance bienveillante). Les montagnes enneigées en arrière-plan évoquent les défis à venir, mais son pas reste léger.",
+    "psychologie": "Le Fou incarne l'enfant intérieur, la part de toi qui refuse de rester figée dans les habitudes par peur de l'échec. Il parle d'authenticité et de disponibilité émotionnelle, tout en invitant à distinguer l'élan vivant de la simple fuite en avant.",
+    "situations": {
+      "amour": "Une rencontre imprévue, un vent de fraîcheur, l'envie de vivre une histoire sans sur-analyser ni tout verrouiller à l'avance.",
+      "travail": "Lancement d'un nouveau projet, reconversion, prise d'initiative audacieuse ou besoin de sortir d'une routine qui t'éteint.",
+      "equilibre": "Lâcher prise sur le contrôle mental, retrouver de la légèreté et accepter de ne pas tout maîtriser."
+    },
+    "role_en_tirages": {
+      "coeur": "Tu es à l'aube d'un nouveau cycle où il faut oser l'inconnu.",
+      "frein": "Manque de cadre, précipitation ou difficulté à t'ancrer.",
+      "aide": "Ta spontanéité, ta liberté d'esprit et ta capacité à repartir de zéro.",
+      "evolution": "Un départ, une surprise ou un changement de cap libérateur."
+    },
+    "correspondances": "Élément Air • Planète Uranus • Nombre 0 (potentiel infini)",
+    "duos_echos": [
+      "Avec Le Chariot : départ rapide et très assumé.",
+      "Avec L'Ermite : pause nécessaire avant de sauter.",
+      "Avec As de Coupes : coup de cœur ou début émotionnel très spontané."
+    ]
+  },
+  "1": {
+    "nom": "Le Magicien",
+    "mots_cles": [
+      "initiative",
+      "talent",
+      "volonté",
+      "action",
+      "ressources",
+      "maîtrise"
+    ],
+    "resume": "Le Magicien te rappelle que tu as déjà tous les outils en main pour agir. Ce n'est plus le moment d'attendre : une intention claire, alliée à une première action concrète, suffit à enclencher un vrai mouvement.",
+    "visuel_symboles": "Debout devant une table où reposent les quatre éléments du tarot (une coupe, une épée, un bâton, un denier), il lève une baguette vers le ciel et pointe l'autre main vers la terre : 'ce qui est en haut est comme ce qui est en bas'. Le signe de l'infini flotte au-dessus de sa tête, et des roses rouges et lys blancs encadrent la scène.",
+    "psychologie": "Il représente la capacité à canaliser son énergie mentale et créative vers un objectif précis. C'est la carte de la confiance en ses compétences et de l'agentivité : passer de l'idée à la réalisation.",
+    "situations": {
+      "amour": "Prise d'initiative, séduction fluide, communication claire et magnétique.",
+      "travail": "Démarrage d'un projet, négociation favorable, créativité et savoir-faire mis en valeur.",
+      "equilibre": "Aligner la pensée, la parole et l'action sans se disperser."
+    },
+    "role_en_tirages": {
+      "coeur": "Une situation où ton pouvoir d'action est déterminant.",
+      "frein": "Dispersion, impatience ou tendance à vouloir tout contrôler.",
+      "aide": "Tes ressources personnelles, ta créativité et ton aisance relationnelle.",
+      "evolution": "Une concrétisation rapide grâce à un choix actif."
+    },
+    "correspondances": "Élément Air • Planète Mercure • Nombre 1 (impulsion, commencement)",
+    "duos_echos": [
+      "Avec L'Impératrice : un projet créatif ou relationnel qui prend forme concrètement.",
+      "Avec 7 d'Épées : attention à ne pas manipuler ou esquiver les faits.",
+      "Avec As de Deniers : très beau départ concret et matériel."
+    ]
+  },
+  "2": {
+    "nom": "La Grande Prêtresse",
+    "mots_cles": [
+      "intuition",
+      "silence",
+      "mystère",
+      "patience",
+      "intériorité",
+      "discernement"
+    ],
+    "resume": "La Grande Prêtresse invite à ralentir, observer et écouter ce qui ne se dit pas à voix haute. Ce n'est pas une carte d'action brute, mais de maturation : les réponses justes apparaissent quand le bruit retombe.",
+    "visuel_symboles": "Assise entre deux colonnes — l'une noire (B), l'autre blanche (J) — elle tient un rouleau de la loi partiellement caché par son manteau. Derrière elle, un voile orné de grenades dissimule l'eau calme de l'inconscient. Un croissant de lune repose à ses pieds.",
+    "psychologie": "Elle incarne l'écoute fine de l'intuition et l'acceptation de la zone d'ombre. Elle rappelle que tout n'a pas besoin d'être tranché immédiatement et que le silence est souvent un puissant révélateur.",
+    "situations": {
+      "amour": "Lien profond mais parfois retenu ou non dit ; besoin de temps pour sentir ce qui est juste.",
+      "travail": "Analyse, observation, recherche, confidentialité ou phase de préparation en coulisses.",
+      "equilibre": "Revenir au calme, écouter ses ressentis corporels et ses rêves."
+    },
+    "role_en_tirages": {
+      "coeur": "Quelque chose mûrit sous la surface ou reste encore caché.",
+      "frein": "Manque d'ouverture, non-dits ou excès de réserve.",
+      "aide": "Ta lucidité, ta patience et ton instinct.",
+      "evolution": "Une révélation progressive ou une compréhension intérieure plus fine."
+    },
+    "correspondances": "Élément Eau • Planète Lune • Nombre 2 (dualité, réceptivité)",
+    "duos_echos": [
+      "Avec La Lune : très forte intuition, mais attention aux zones de flou.",
+      "Avec Le Chariot : besoin d'écouter son ressenti avant d'accélérer.",
+      "Avec 4 d'Épées : temps de retrait salutaire."
+    ]
+  },
+  "3": {
+    "nom": "L'Impératrice",
+    "mots_cles": [
+      "abondance",
+      "sensualité",
+      "créativité",
+      "chaleur",
+      "croissance",
+      "accueil"
+    ],
+    "resume": "L'Impératrice est une énergie vivante, généreuse et magnétique. Elle parle de plaisir, de fécondité (émotionnelle ou créative), de communication fluide et de capacité à faire grandir ce que l'on aime dans un cadre chaleureux.",
+    "visuel_symboles": "Assise sur des coussins rouges confortables, couronnée de douze étoiles, elle tient un sceptre et porte une robe ample ornée de grenades. À ses pieds, un champ de blé doré mûr, et derrière elle une forêt traversée par une rivière.",
+    "psychologie": "Elle incarne l'accueil de soi et de l'autre sans rigidité, le lien au corps et au plaisir simple. Elle invite à créer et à nourrir plutôt qu'à forcer.",
+    "situations": {
+      "amour": "Attirance forte, tendresse, sensualité assumée et envie de profiter de la vie à deux.",
+      "travail": "Développement d'un projet créatif, communication fluide, rayonnement et fertilité d'idées.",
+      "equilibre": "Prendre soin de son corps, de son confort et s'accorder du plaisir sans culpabilité."
+    },
+    "role_en_tirages": {
+      "coeur": "Une dynamique riche, attirante et pleine de potentiel.",
+      "frein": "Dépendance au confort, impatience ou envie d'étouffer l'espace de l'autre.",
+      "aide": "Ta chaleur, ton écoute et ton authenticité sensorielle.",
+      "evolution": "Une belle expansion, une relation qui s'épanouit ou un projet qui porte ses fruits."
+    },
+    "correspondances": "Élément Terre • Planète Vénus • Nombre 3 (expression, création)",
+    "duos_echos": [
+      "Avec L'Étoile : douceur, vulnérabilité et harmonie retrouvée.",
+      "Avec L'Empereur : équilibre très solide entre chaleur et structure.",
+      "Avec As de Coupes : grande ouverture affective et sensuelle."
+    ]
+  },
+  "4": {
+    "nom": "L'Empereur",
+    "mots_cles": [
+      "structure",
+      "stabilité",
+      "cadre",
+      "responsabilité",
+      "protection",
+      "autorité"
+    ],
+    "resume": "L'Empereur pose des fondations solides. Il invite à clarifier les règles du jeu, à prendre ses responsabilités et à bâtir quelque chose qui tient dans la durée grâce à la constance et au bon sens.",
+    "visuel_symboles": "Un souverain barbu siège sur un trône de pierre orné de têtes de bélier. Il porte une armure sous son manteau rouge, tient l'ankh (symbole de vie) et un globe. Les montagnes arides derrière lui montrent une force calme et imperturbable.",
+    "psychologie": "Il représente la maturité, la capacité à poser des limites saines pour se protéger et protéger l'autre, sans tomber dans la rigidité.",
+    "situations": {
+      "amour": "Besoin de sécurité, de clarté et d'un cadre fiable ; engagement concret.",
+      "travail": "Organisation, leadership, gestion rigoureuse et consolidation des acquis.",
+      "equilibre": "Mettre de l'ordre dans ses priorités et tenir son cap."
+    },
+    "role_en_tirages": {
+      "coeur": "Un besoin de cadre, de stabilité ou de règles claires.",
+      "frein": "Rigidité, contrôle excessif ou peur de lâcher prise.",
+      "aide": "Ta constance, ton pragmatisme et ton sens des limites.",
+      "evolution": "Une situation qui se stabilise et se structure durablement."
+    },
+    "correspondances": "Élément Feu • Signe Bélier • Nombre 4 (stabilité, construction)",
+    "duos_echos": [
+      "Avec L'Impératrice : couple ou projet très équilibré.",
+      "Avec Le Diable : attention au contrôle ou à la lutte de pouvoir."
+    ]
+  },
+  "5": {
+    "nom": "Le Hiérophante",
+    "mots_cles": [
+      "valeurs",
+      "transmission",
+      "repères",
+      "engagement",
+      "sagesse",
+      "conseil"
+    ],
+    "resume": "Le Hiérophante ramène à tes valeurs profondes et à ce qui donne du sens. Il parle d'apprentissage, de conseils avisés, de traditions ou de cadres qui rassurent et permettent d'avancer avec intégrité.",
+    "visuel_symboles": "Assis entre deux piliers gris, le prêtre lève une main en signe de bénédiction et tient une croix à trois branches. Deux disciples s'agenouillent devant lui, avec deux clés croisées à ses pieds.",
+    "psychologie": "Il invite à vérifier si tes choix respectent vraiment ton éthique personnelle, au-delà des impulsions du moment.",
+    "situations": {
+      "amour": "Vision partagée des valeurs, engagement respectueux ou questionnements liés à l'éducation et aux croyances.",
+      "travail": "Formation, mentorat, respect d'un cadre ou transmission d'expertise.",
+      "equilibre": "S'appuyer sur des repères sains et demander conseil à une personne de confiance."
+    },
+    "role_en_tirages": {
+      "coeur": "Une question de valeurs, de sens ou de respect mutuel.",
+      "frein": "Conformisme, dogmatisme ou peur de sortir des sentiers battus.",
+      "aide": "Un bon conseil, une structure rassurante ou ta fidélité à tes valeurs.",
+      "evolution": "Un accord clair ou une étape officielle qui rassure."
+    },
+    "correspondances": "Élément Terre • Signe Taureau • Nombre 5 (sens, transmission)",
+    "duos_echos": [
+      "Avec Les Amoureux : choix aligné sur les vraies valeurs du cœur.",
+      "Avec La Justice : engagement ou contrat clair."
+    ]
+  },
+  "6": {
+    "nom": "Les Amoureux",
+    "mots_cles": [
+      "choix",
+      "alignement",
+      "désir",
+      "lien",
+      "réciprocité",
+      "cœur"
+    ],
+    "resume": "Les Amoureux mettent en lumière une attraction forte et un choix important à faire en conscience. Au-delà de la romance, c'est la carte de l'alignement : choisir ce qui résonne vraiment avec qui tu es.",
+    "visuel_symboles": "Un homme et une femme nus se tiennent sous la bénédiction d'un ange rayonnant. Derrière la femme se dresse l'arbre de la connaissance avec un serpent ; derrière l'homme, l'arbre de vie aux douze flammes. Le mont central symbolise le choix élevé.",
+    "psychologie": "Elle parle de l'acceptation de sa vulnérabilité dans le lien, mais aussi de la responsabilité de choisir plutôt que de subir.",
+    "situations": {
+      "amour": "Rencontre marquante, chimie forte, décision de s'engager ou de clarifier la relation.",
+      "travail": "Partenariat harmonieux, choix de carrière guidé par l'envie réelle.",
+      "equilibre": "Réconcilier le désir (le cœur) et la raison (le cap)."
+    },
+    "role_en_tirages": {
+      "coeur": "Un choix relationnel ou personnel qui engage le cœur.",
+      "frein": "Hésitation, tiraillement entre deux options ou deux valeurs.",
+      "aide": "La sincérité, l'attirance réciproque et la clarté de ton intention.",
+      "evolution": "Une décision alignée ou un rapprochement franc."
+    },
+    "correspondances": "Élément Air • Signe Gémeaux • Nombre 6 (harmonie, choix)",
+    "duos_echos": [
+      "Avec Le Diable : passion intense, parfois fusionnelle ou complexe.",
+      "Avec 2 de Coupes : très belle réciprocité affective."
+    ]
+  },
+  "7": {
+    "nom": "Le Chariot",
+    "mots_cles": [
+      "volonté",
+      "cap",
+      "maîtrise",
+      "avancée",
+      "détermination",
+      "victoire"
+    ],
+    "resume": "Le Chariot symbolise une avancée décisive portée par ta maîtrise intérieure. Même lorsque deux forces semblent s'opposer, tu as la capacité de tenir le cap et de faire progresser la situation avec droiture.",
+    "visuel_symboles": "Un conducteur en armure avance dans un char couronné d'étoiles, devant une cité fortifiée. Il ne tient pas de rênes : il dirige deux sphinx (un noir, un blanc) par la seule force de sa concentration et de son sceptre.",
+    "psychologie": "C'est l'art de concilier des désirs contradictoires (le cœur et la raison, la liberté et le lien) sans se laisser éparpiller.",
+    "situations": {
+      "amour": "Relations qui bougent, déplacements, volonté de faire avancer le lien avec clarté.",
+      "travail": "Réussite, objectif atteint, leadership assumé et progression rapide.",
+      "equilibre": "Rester centré, garder le contrôle de son rythme et de ses limites."
+    },
+    "role_en_tirages": {
+      "coeur": "Tu veux avancer malgré des forces contraires ou un équilibre délicat.",
+      "frein": "Vouloir aller trop vite ou forcer une direction.",
+      "aide": "Ta détermination, ton sang-froid et ton sens du cap.",
+      "evolution": "Une avancée nette, un déplacement ou une situation reprise en main."
+    },
+    "correspondances": "Élément Eau • Signe Cancer • Nombre 7 (maîtrise en mouvement)",
+    "duos_echos": [
+      "Avec Le Monde : maîtrise et équilibre exemplaires.",
+      "Avec La Lune : garder son cap malgré le flou émotionnel."
+    ]
+  },
+  "8": {
+    "nom": "La Force",
+    "mots_cles": [
+      "courage",
+      "douceur",
+      "maîtrise",
+      "patience",
+      "confiance",
+      "calme"
+    ],
+    "resume": "La Force ne s'impose jamais par la violence : elle apaise. Elle montre que la vraie puissance vient du calme intérieur, de la bienveillance et de la capacité à accueillir ses émotions sans se laisser emporter.",
+    "visuel_symboles": "Une femme vêtue de blanc ouvre avec une infinie douceur la gueule d'un lion rouge. Un symbole de l'infini flotte sur sa tête et une guirlande de fleurs les relie. L'arrière-plan lumineux évoque la sérénité.",
+    "psychologie": "Elle incarne l'intelligence émotionnelle : apprivoiser sa peur, sa colère ou son impulsivité (le lion) grâce à la présence calme.",
+    "situations": {
+      "amour": "Lien passionné qui s'apprivoise dans la patience, la tendresse et le respect mutuel.",
+      "travail": "Persévérance tranquille, gestion diplomatique d'une situation tendue.",
+      "equilibre": "Force vitale en retour, capacité à rester stable sous pression."
+    },
+    "role_en_tirages": {
+      "coeur": "Une énergie intense qui demande de la douceur plutôt que de la lutte.",
+      "frein": "Impatience ou réaction impulsive.",
+      "aide": "Ton calme, ta bienveillance et ta solidité émotionnelle.",
+      "evolution": "Un apaisement durable et une confiance renforcée."
+    },
+    "correspondances": "Élément Feu • Signe Lion • Nombre 8 (équilibre et maîtrise douce)",
+    "duos_echos": [
+      "Avec 5 de Bâtons : calmer un débat vif par la douceur.",
+      "Avec Le Diable : reprendre sereinement le pouvoir sur ses attachements."
+    ]
+  },
+  "9": {
+    "nom": "L'Ermite",
+    "mots_cles": [
+      "recul",
+      "lucidité",
+      "solitude choisie",
+      "sagesse",
+      "maturation",
+      "silence"
+    ],
+    "resume": "L'Ermite invite à faire un pas de côté pour mieux voir. Sa lanterne n'éclaire pas tout le paysage, mais exactement le prochain pas : c'est une période de tri intérieur et de discernement tranquille.",
+    "visuel_symboles": "Un vieil homme en manteau gris se tient au sommet d'une montagne enneigée. Il lève une lanterne contenant une étoile à six branches et s'appuie sur un bâton doré. Il regarde vers le bas avec calme.",
+    "psychologie": "Il valorise la solitude féconde : se retrouver avec soi-même pour faire taire le brouhaha extérieur et retrouver sa propre boussole.",
+    "situations": {
+      "amour": "Besoin d'espace, de réflexion ou de ralentir le rythme pour y voir clair.",
+      "travail": "Travail de fond, autonomie, bilan ou recherche de sens.",
+      "equilibre": "Repos mental, déconnexion et écoute intérieure."
+    },
+    "role_en_tirages": {
+      "coeur": "Un moment de recul nécessaire pour comprendre ce que tu veux vraiment.",
+      "frein": "Isolement excessif ou repli défensif.",
+      "aide": "Ta maturité, ta patience et ton honnêteté envers toi-même.",
+      "evolution": "Une clarification calme qui permet ensuite d'avancer plus juste."
+    },
+    "correspondances": "Élément Terre • Signe Vierge • Nombre 9 (introspection, accomplissement)",
+    "duos_echos": [
+      "Avec Le Soleil : la clarté finit par percer après la pause.",
+      "Avec L'Étoile : guérison et apaisement dans le calme."
+    ]
+  },
+  "10": {
+    "nom": "La Roue de Fortune",
+    "mots_cles": [
+      "cycle",
+      "tournant",
+      "opportunité",
+      "mouvement",
+      "timing",
+      "changement"
+    ],
+    "resume": "La Roue de Fortune rappelle que rien n'est figé. Un cycle tourne, une situation évolue, et le bon timing se présente : il s'agit de rester souple et d'accompagner le mouvement plutôt que de lutter contre.",
+    "visuel_symboles": "Une grande roue dorée flotte dans les nuages, entourée des quatre gardiens ailés lisant des livres. Un sphinx trône au sommet, un serpent descend à gauche et Anubis remonte à droite, illustrant la loi des cycles.",
+    "psychologie": "Elle aide à accepter l'impermanence : les coups de froid passent, les élans reviennent, et notre vraie liberté est au centre de la roue.",
+    "situations": {
+      "amour": "Changement de rythme, retournement de situation, nouvelle phase de la relation.",
+      "travail": "Opportunité inattendue, évolution, changement de cap ou de projet.",
+      "equilibre": "S'adapter avec souplesse aux imprévus."
+    },
+    "role_en_tirages": {
+      "coeur": "Une situation en pleine transition qui va bouger.",
+      "frein": "Résistance au changement ou attente passive.",
+      "aide": "Ta capacité d'adaptation et ton sens du timing.",
+      "evolution": "Un nouveau cycle s'ouvre et redistribue les cartes."
+    },
+    "correspondances": "Élément Feu • Planète Jupiter • Nombre 10 (fin et renouveau de cycle)",
+    "duos_echos": [
+      "Avec As de Deniers : belle opportunité concrète à saisir.",
+      "Avec La Mort : bascule nette vers un nouveau chapitre."
+    ]
+  },
+  "11": {
+    "nom": "La Justice",
+    "mots_cles": [
+      "vérité",
+      "équilibre",
+      "clarté",
+      "décision",
+      "équité",
+      "responsabilité"
+    ],
+    "resume": "La Justice demande de regarder les faits avec honnêteté, sans illusion ni excès d'émotion. C'est la carte des mises au clair justes, des contrats équilibrés et des décisions assumées.",
+    "visuel_symboles": "Assise entre deux piliers, une figure couronnée regarde droit devant elle. Elle tient une épée dressée (la lucidité qui tranche) et une balance dorée (l'équilibre juste). Son manteau rouge contraste avec le rideau violet.",
+    "psychologie": "Elle invite à prendre la responsabilité de sa part dans une situation, et à exiger la réciprocité et le respect.",
+    "situations": {
+      "amour": "Mise au point franche, recherche d'un équilibre sain où chacun est respecté.",
+      "travail": "Contrat, négociation, signature, arbitrage ou évaluation objective.",
+      "equilibre": "Aligner ses actes avec ses paroles."
+    },
+    "role_en_tirages": {
+      "coeur": "Un besoin de vérité, de justice et d'équilibre.",
+      "frein": "Jugement trop sec ou peur d'assumer un choix.",
+      "aide": "Ton objectivité, ta droiture et la clarté des faits.",
+      "evolution": "Une mise au clair nette et équilibrée."
+    },
+    "correspondances": "Élément Air • Signe Balance • Nombre 11 (rectitude, vérité)",
+    "duos_echos": [
+      "Avec 7 d'Épées : les non-dits doivent être éclaircis.",
+      "Avec Le Chariot : décision juste suivie d'une avancée claire."
+    ]
+  },
+  "12": {
+    "nom": "Le Pendu",
+    "mots_cles": [
+      "pause",
+      "autre angle",
+      "lâcher-prise",
+      "attente fertile",
+      "recul",
+      "acceptation"
+    ],
+    "resume": "Le Pendu marque une pause volontaire ou nécessaire. Rien ne sert de tirer sur la corde : en acceptant de regarder la situation sous un autre angle, une solution nouvelle finit par apparaître.",
+    "visuel_symboles": "Un homme est suspendu par un pied à un arbre vivant en forme de T. Il a les mains derrière le dos, les jambes croisées en chiffre 4, mais son visage est paisible et sa tête est entourée d'un halo lumineux.",
+    "psychologie": "C'est l'art de suspendre l'urgence émotionnelle. Le confort intérieur naît quand on cesse de lutter contre un temps d'arrêt.",
+    "situations": {
+      "amour": "Situation en suspens, besoin de laisser le temps faire son œuvre sans forcer.",
+      "travail": "Délai, attente, changement de perspective avant de relancer un projet.",
+      "equilibre": "Accepter le rythme lent et voir les choses différemment."
+    },
+    "role_en_tirages": {
+      "coeur": "Un temps d'arrêt qui oblige à changer de regard.",
+      "frein": "Impatience ou sentiment de blocage subi.",
+      "aide": "Le lâcher-prise et la capacité à prendre du recul.",
+      "evolution": "Un déblocage qui viendra d'un changement de posture."
+    },
+    "correspondances": "Élément Eau • Planète Neptune • Nombre 12 (renversement intérieur)",
+    "duos_echos": [
+      "Avec L'Étoile : la pause permet une vraie guérison.",
+      "Avec Le Chariot : savoir attendre le bon moment avant de repartir."
+    ]
+  },
+  "13": {
+    "nom": "La Mort",
+    "mots_cles": [
+      "transformation",
+      "fin de cycle",
+      "tri",
+      "mue",
+      "renouveau",
+      "vérité"
+    ],
+    "resume": "La Mort (ou Arcane sans nom) est rarement littérale : elle indique qu'un chapitre touche à sa fin pour faire place à du neuf. Plus on accepte de laisser partir ce qui est dépassé, plus la renaissance est fluide.",
+    "visuel_symboles": "Un squelette en armure noire avance sur un cheval blanc en portant une bannière noire à la rose blanche (la vie qui renaît). À l'horizon, le soleil se lève déjà entre deux tours.",
+    "psychologie": "Elle parle de deuil sain d'une ancienne habitude, d'une illusion ou d'un fonctionnement qui ne te correspond plus.",
+    "situations": {
+      "amour": "Fin d'un schéma, transformation profonde du lien ou page qui se tourne proprement.",
+      "travail": "Clôture d'un cycle, réorientation, nettoyage des priorités.",
+      "equilibre": "Alléger ce qui pèse pour retrouver de l'énergie."
+    },
+    "role_en_tirages": {
+      "coeur": "Une transformation inévitable et salutaire.",
+      "frein": "S'accrocher au passé par peur du vide.",
+      "aide": "Le courage de faire le tri avec lucidité.",
+      "evolution": "Une nouvelle étape plus authentique après un passage de mue."
+    },
+    "correspondances": "Élément Eau • Signe Scorpion • Nombre 13 (métamorphose)",
+    "duos_echos": [
+      "Avec Le Soleil : très belle renaissance lumineuse.",
+      "Avec Le Fou : vrai nouveau départ sans les anciens poids."
+    ]
+  },
+  "14": {
+    "nom": "Tempérance",
+    "mots_cles": [
+      "harmonie",
+      "mesure",
+      "apaisement",
+      "patience",
+      "ajustement",
+      "fluidité"
+    ],
+    "resume": "Tempérance est la carte du juste dosage. Elle adoucit les angles, répare les petites tensions et invite à avancer pas à pas en mélangeant avec tact les différentes facettes d'une situation.",
+    "visuel_symboles": "Un ange ailé, un pied sur la terre (le réel) et un pied dans l'eau (l'émotion), fait circuler l'eau entre deux coupes sans en perdre une goutte. Un sentier sinueux mène vers un soleil doré à l'horizon.",
+    "psychologie": "Elle incarne la régulation émotionnelle, la diplomatie et la capacité à trouver un terrain d'entente serein.",
+    "situations": {
+      "amour": "Apaisement après une tension, dialogue doux, rythme plus équilibré.",
+      "travail": "Coopération fluide, médiation, progression régulière et saine.",
+      "equilibre": "Retrouver de la modération, de la respiration et du bien-être."
+    },
+    "role_en_tirages": {
+      "coeur": "La recherche d'un juste équilibre entre deux rythmes ou deux visions.",
+      "frein": "Excès, précipitation ou tout-ou-rien.",
+      "aide": "Ta patience, ton sens de la nuance et ta capacité à apaiser.",
+      "evolution": "Un retour au calme et une harmonie durable."
+    },
+    "correspondances": "Élément Feu • Signe Sagittaire • Nombre 14 (alchimie, guérison)",
+    "duos_echos": [
+      "Avec 5 de Bâtons : les frictions retombent grâce au dialogue.",
+      "Avec L'Étoile : guérison émotionnelle très douce."
+    ]
+  },
+  "15": {
+    "nom": "Le Diable",
+    "mots_cles": [
+      "désir",
+      "attachement",
+      "passion",
+      "ombre",
+      "dépendance",
+      "lucidité"
+    ],
+    "resume": "Le Diable met le projecteur sur ce qui nous attache très fort : la passion magnétique, le désir brut, mais aussi les non-dits, la jalousie ou les habitudes qui nous enferment. Il rappelle que nous gardons toujours le pouvoir de dénouer le lien.",
+    "visuel_symboles": "Sur un piédestal noir, un être ailé brandit une torche renversée. Deux personnages nus sont reliés à lui par une chaîne, mais leurs colliers sont très lâches : ils pourraient les retirer d'un simple geste.",
+    "psychologie": "Il invite à regarder ses zones d'ombre sans honte : qu'est-ce qui est du vrai choix, et qu'est-ce qui relève de la dépendance affective ou du contrôle ?",
+    "situations": {
+      "amour": "Forte charge sexuelle et magnétique, ou relation compliquée marquée par l'attachement ou les non-dits.",
+      "travail": "Ambition forte, pression matérielle ou contexte pesant.",
+      "equilibre": "Repérer ce qui te pompe de l'énergie et reprendre ta liberté."
+    },
+    "role_en_tirages": {
+      "coeur": "Une tension forte entre désir, attachement et liberté.",
+      "frein": "Liens invisibles, peur de perdre, non-dits ou dépendance.",
+      "aide": "La lucidité pour reconnaître ce qui t'enferme et poser tes limites.",
+      "evolution": "Prise de conscience libératrice si tu regardes la vérité en face."
+    },
+    "correspondances": "Élément Terre • Signe Capricorne • Nombre 15 (instinct, puissance brute)",
+    "duos_echos": [
+      "Avec La Lune : zone de flou, secrets ou projections émotionnelles.",
+      "Avec Le Monde : se libérer d'une attache pour retrouver sa pleine place."
+    ]
+  },
+  "16": {
+    "nom": "La Tour",
+    "mots_cles": [
+      "révélation",
+      "secousse",
+      "libération",
+      "vérité",
+      "rupture",
+      "réveil"
+    ],
+    "resume": "La Tour fait tomber ce qui ne tenait déjà plus que par habitude ou illusion. Si la secousse surprend sur le moment, elle a une fonction libératrice : remettre les pieds sur terre et reconstruire sur du vrai.",
+    "visuel_symboles": "Un éclair frappe une tour perchée sur un pic rocheux et fait sauter sa couronne. Deux silhouettes chutent dans la nuit tandis que des flammèches dorées tombent autour d'elles.",
+    "psychologie": "Elle casse les fausses certitudes et les armures trop rigides pour faire place à une vérité nue mais saine.",
+    "situations": {
+      "amour": "Mise au point brusque, prise de conscience soudaine ou changement de cap radical.",
+      "travail": "Imprévu majeur qui oblige à repenser la structure.",
+      "equilibre": "Accueillir la vérité telle qu'elle est plutôt que de s'accrocher au décor."
+    },
+    "role_en_tirages": {
+      "coeur": "Un déclic ou une secousse qui révèle le fond du sujet.",
+      "frein": "Refuser de voir ce qui craque déjà.",
+      "aide": "La franchise et la capacité à rebondir vite.",
+      "evolution": "Un réveil salutaire qui dégage le terrain pour du plus solide."
+    },
+    "correspondances": "Élément Feu • Planète Mars • Nombre 16 (déconstruction, vérité)",
+    "duos_echos": [
+      "Avec L'Étoile : après la tempête, une vraie accalmie et de l'espoir.",
+      "Avec Le Diable : sortie brutale mais libératrice d'une situation pesante."
+    ]
+  },
+  "17": {
+    "nom": "L'Étoile",
+    "mots_cles": [
+      "espoir",
+      "authenticité",
+      "vulnérabilité",
+      "apaisement",
+      "confiance",
+      "guérison"
+    ],
+    "resume": "L'Étoile arrive comme une respiration après la tension. Elle parle de sincérité nue, de douceur retrouvée, de confiance dans l'avenir et d'une belle protection sur le chemin.",
+    "visuel_symboles": "Une femme entièrement nue, un genou sur la terre et un pied dans l'eau, verse l'eau de deux cruches sous un ciel constellé de huit étoiles (une grande jaune et sept blanches). Un oiseau chante sur un arbre derrière elle.",
+    "psychologie": "Elle incarne la capacité à baisser l'armure, à accepter sa vulnérabilité sans peur et à retrouver un espoir calme et réaliste.",
+    "situations": {
+      "amour": "Apaisement, mise à nu émotionnelle sincère, retour de la douceur et de l'espoir.",
+      "travail": "Inspiration, visibilité positive, projet qui retrouve un second souffle.",
+      "equilibre": "Régénération, sérénité et sentiment d'être à sa juste place."
+    },
+    "role_en_tirages": {
+      "coeur": "Un besoin de transparence, de calme et de douceur vraie.",
+      "frein": "Peur de se montrer vulnérable ou idéalisme naïf.",
+      "aide": "Ta sincérité, ton calme et ta foi tranquille.",
+      "evolution": "Une accalmie lumineuse et un lien plus authentique."
+    },
+    "correspondances": "Élément Air • Signe Verseau • Nombre 17 (guidance, espoir)",
+    "duos_echos": [
+      "Avec L'Impératrice : très belle énergie affective, douce et sensuelle.",
+      "Avec As de Coupes : cœur ouvert et nouveau départ serein."
+    ]
+  },
+  "18": {
+    "nom": "La Lune",
+    "mots_cles": [
+      "intuition",
+      "flou",
+      "émotions",
+      "doutes",
+      "non-dits",
+      "imaginaire"
+    ],
+    "resume": "La Lune éclaire d'une lumière douce mais trompeuse : tout n'est pas encore visible clairement. Elle invite à écouter son intuition sans se laisser embarquer par les peurs ou les scénarios du mental.",
+    "visuel_symboles": "Une pleine lune rayonne entre deux tours de pierre. Un chien et un loup hurlent sur un sentier sinueux tandis qu'une écrevisse émerge de l'eau profonde.",
+    "psychologie": "Elle reflète les peurs anciennes, l'hypersensibilité et les zones d'ambiguïté. Elle demande de ne pas trancher dans le brouillard.",
+    "situations": {
+      "amour": "Émotions changeantes, non-dits, malentendus ou doutes qu'il faut laisser se décanter.",
+      "travail": "Manque d'informations claires, contexte flou ou créativité intuitive.",
+      "equilibre": "Accueil des émotions, sommeil et rêves révélateurs."
+    },
+    "role_en_tirages": {
+      "coeur": "Une situation encore floue où tout n'est pas dit.",
+      "frein": "Inquiétude, projections du mental ou manque de clarté.",
+      "aide": "Ton ressenti profond et la patience d'attendre le jour.",
+      "evolution": "Une période sensible où la vérité se dévoilera progressivement."
+    },
+    "correspondances": "Élément Eau • Signe Poissons • Nombre 18 (profondeur, mystère)",
+    "duos_echos": [
+      "Avec 7 d'Épées : attention aux évitements ou aux choses tues.",
+      "Avec Le Soleil : le brouillard finit par se dissiper complètement."
+    ]
+  },
+  "19": {
+    "nom": "Le Soleil",
+    "mots_cles": [
+      "clarté",
+      "joie",
+      "chaleur",
+      "succès",
+      "vérité",
+      "vitalité"
+    ],
+    "resume": "Le Soleil chasse les doutes et met tout en pleine lumière. C'est une carte de franchise, d'énergie positive, de complicité simple et de réussite tangible.",
+    "visuel_symboles": "Un grand soleil radieux brille au-dessus d'un mur de pierre fleuri de tournesols. Un enfant souriant, nu, avance sur un cheval blanc en brandissant une bannière rouge.",
+    "psychologie": "Elle incarne la simplicité, l'authenticité joyeuse et le fait de se sentir pleinement vivant sans se cacher.",
+    "situations": {
+      "amour": "Relation claire, chaleureuse, complice et sans faux-semblants.",
+      "travail": "Succès, reconnaissance, collaboration fluide et projet rayonnant.",
+      "equilibre": "Excellente énergie, confiance en soi et optimisme."
+    },
+    "role_en_tirages": {
+      "coeur": "Une situation claire, lumineuse et porteuse de joie.",
+      "frein": "Vouloir tout exposer trop vite ou manque de nuance.",
+      "aide": "Ta transparence, ton enthousiasme et ta sincérité.",
+      "evolution": "Un dénouement heureux et une vraie clarté."
+    },
+    "correspondances": "Élément Feu • Planète Soleil • Nombre 19 (rayonnement, succès)",
+    "duos_echos": [
+      "Avec La Lune : fin des malentendus et grand soulagement.",
+      "Avec L'Étoile : bonheur serein et durable."
+    ]
+  },
+  "20": {
+    "nom": "Le Jugement",
+    "mots_cles": [
+      "réveil",
+      "bilan",
+      "appel",
+      "décision",
+      "renouveau",
+      "vérité"
+    ],
+    "resume": "Le Jugement sonne l'heure du bilan honnête et du réveil. Quelque chose t'appelle à passer à un niveau supérieur de clarté : pardonner ce qui doit l'être, tirer les leçons du passé et répondre à ce qui t'appelle vraiment.",
+    "visuel_symboles": "L'archange Gabriel souffle dans une trompette dorée au-dessus de nuages. Des hommes, des femmes et des enfants sortent les bras ouverts de leurs cercueils, accueillant ce renouveau avec soulagement.",
+    "psychologie": "Il parle de libération intérieure : arrêter de tourner en rond dans les mêmes histoires et assumer une nouvelle posture.",
+    "situations": {
+      "amour": "Clarification importante, retour d'un sujet du passé ou seconde chance plus lucide.",
+      "travail": "Décision clé, changement de statut ou vocation qui s'affirme.",
+      "equilibre": "Soulagement mental après une prise de conscience."
+    },
+    "role_en_tirages": {
+      "coeur": "Un appel à la lucidité et au renouveau.",
+      "frein": "Rester bloqué dans les regrets ou repousser la décision.",
+      "aide": "L'honnêteté de ton bilan et ton envie d'avancer.",
+      "evolution": "Une étape décisive et un nouveau souffle."
+    },
+    "correspondances": "Élément Feu • Planète Pluton • Nombre 20 (renaissance, appel)",
+    "duos_echos": [
+      "Avec Le Monde : accomplissement d'un grand cycle.",
+      "Avec La Justice : décision claire qui tourne la page."
+    ]
+  },
+  "21": {
+    "nom": "Le Monde",
+    "mots_cles": [
+      "accomplissement",
+      "paix",
+      "unité",
+      "liberté",
+      "juste place",
+      "horizon"
+    ],
+    "resume": "Le Monde est la carte de la plénitude et de la juste place. Elle indique qu'un cycle s'achève avec succès, que tu as intégré la leçon, et que tu peux désormais avancer librement vers de nouveaux horizons.",
+    "visuel_symboles": "Une femme danse avec légèreté à l'intérieur d'une couronne de laurier fermée, tenant deux bâtons. Aux quatre coins de la carte veillent les quatre figures symboliques (ange, aigle, lion, taureau).",
+    "psychologie": "Elle incarne la maturité apaisée : se sentir complet par soi-même, capable d'aimer et d'interagir sans dépendance.",
+    "situations": {
+      "amour": "Équilibre sain, respect des espaces de chacun, accomplissement ou rencontre à distance.",
+      "travail": "Aboutissement d'un projet, réussite internationale ou belle reconnaissance.",
+      "equilibre": "Sentiment d'unité, de liberté et de paix intérieure."
+    },
+    "role_en_tirages": {
+      "coeur": "Une situation qui demande de trouver la juste place de chacun.",
+      "frein": "Hésiter à clore un chapitre déjà terminé.",
+      "aide": "Ta maturité, ton ouverture d'esprit et ton équilibre personnel.",
+      "evolution": "Un dénouement apaisé et une ouverture vers plus grand."
+    },
+    "correspondances": "Élément Terre • Planète Saturne • Nombre 21 (totalité, accomplissement)",
+    "duos_echos": [
+      "Avec Le Chariot : belle maîtrise de sa vie et de son cap.",
+      "Avec Le Diable : savoir rester libre et entier dans un lien complexe."
+    ]
+  }
+}

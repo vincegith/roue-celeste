@@ -191,7 +191,7 @@
           </div>
         </div>
 
-        <!-- Instructions Mode Croix (Option A : 4 Majeurs + 5e synthèse calculée + jusqu'à 3 Mineures de précision en option) -->
+        <!-- Instructions Mode Croix -->
         <div id="cross-instructions" class="hidden w-full max-w-2xl rounded-xl border border-amber-400/20 bg-[#090e1a]/70 p-3.5 text-xs text-slate-300 sm:text-sm">
           <p class="leading-relaxed">
             Le tirage en croix organise <strong class="text-amber-300">4 Arcanes Majeurs</strong> :
@@ -215,7 +215,6 @@
             </button>
           </div>
 
-          <!-- Encart discret et repliable sur le but du tirage en croix -->
           <details class="mt-3 border-t border-slate-700/60 pt-2.5 text-left">
             <summary class="flex cursor-pointer items-center justify-center gap-1.5 text-[11px] font-medium text-amber-200/85 transition hover:text-amber-200 sm:text-xs">
               <span>À quoi sert ce tirage ?</span>
@@ -326,14 +325,15 @@
 
   </main>
 
-  <!-- Modale de zoom sur une carte -->
+  <!-- Modale de zoom & fiche détaillée sur une carte -->
   <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="relative w-full max-w-sm rounded-2xl border border-amber-300/40 bg-[#0d1528] p-5 text-center shadow-2xl">
+    <div class="relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-amber-300/40 bg-[#0d1528] p-5 text-center shadow-2xl sm:p-6">
       <button id="close-modal-btn" type="button" aria-label="Fermer" class="absolute right-3 top-3 rounded-full bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-rose-500/30 hover:text-white">✕</button>
-      <img id="modal-img" src="" alt="" class="mx-auto mb-3 max-h-[60vh] rounded-lg border border-amber-300/25 shadow-lg" />
-      <h3 id="modal-title" class="font-serif-title text-base font-semibold text-amber-200"></h3>
+      <img id="modal-img" src="" alt="" class="mx-auto mb-3 max-h-[45vh] rounded-lg border border-amber-300/25 shadow-lg" />
+      <h3 id="modal-title" class="font-serif-title text-lg font-semibold text-amber-200"></h3>
       <p id="modal-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.15em] text-slate-400"></p>
       <p id="modal-desc" class="mt-3 text-xs leading-relaxed text-slate-200 sm:text-sm"></p>
+      <div id="modal-rich-details" class="mt-4 hidden space-y-3 border-t border-amber-300/20 pt-4 text-left text-xs leading-relaxed text-slate-300 sm:text-sm"></div>
     </div>
   </div>
 
@@ -342,6 +342,19 @@
 
   <script>
     // ==================== 1. DONNÉES DU TAROT (78 CARTES) ====================
+    let CARD_DETAILS = {};
+
+    async function loadCardDetails() {
+      try {
+        const res = await fetch('./cartes_rws.json');
+        if (res.ok) {
+          CARD_DETAILS = await res.json();
+        }
+      } catch (e) {
+        console.warn("cartes_rws.json non chargé :", e);
+      }
+    }
+
     const MAJOR_ARCANA = [
       { id: 0, file: "0.avif", name: "Le Fou", keyword: "Liberté, mouvement, départ. Indique un nouveau cycle, une impulsion à suivre." },
       { id: 1, file: "01.avif", name: "Le Magicien", keyword: "Commencement, initiative, potentiel. Lance une action simple, teste, ose : l'élan naît." },
@@ -485,9 +498,9 @@
 
     // ==================== 2. ÉTAT DE L'APPLICATION ====================
     const state = {
-      mode: "guide", // "libre" | "guide" | "croix"
+      mode: "guide",
       freeDeck: "all",
-      crossClarifyActive: false, // false = roue sur les 22 Majeurs ; true = roue sur les 56 Mineurs
+      crossClarifyActive: false,
       intention: "",
       intentionValidated: false,
       drawn: [],
@@ -545,7 +558,8 @@
       modalImg: document.getElementById("modal-img"),
       modalTitle: document.getElementById("modal-title"),
       modalSubtitle: document.getElementById("modal-subtitle"),
-      modalDesc: document.getElementById("modal-desc")
+      modalDesc: document.getElementById("modal-desc"),
+      modalRichDetails: document.getElementById("modal-rich-details")
     };
 
     const ctx = els.canvas.getContext("2d");
@@ -609,7 +623,32 @@
       els.modalImg.alt = card.name;
       els.modalTitle.textContent = `${card.id} — ${card.name}`;
       els.modalSubtitle.textContent = card.suitLabel;
-      els.modalDesc.textContent = card.keyword;
+
+      const rich = CARD_DETAILS[String(card.id)];
+      if (rich) {
+        els.modalDesc.textContent = rich.resume || card.keyword;
+        const keywordsHtml = (rich.mots_cles || [])
+          .map(k => `<span class="rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-0.5 text-[11px] text-amber-200">${k}</span>`)
+          .join("");
+        const duosHtml = (rich.duos_echos || [])
+          .map(d => `<li class="ml-4 list-disc">${d}</li>`)
+          .join("");
+        els.modalRichDetails.innerHTML = `
+          ${keywordsHtml ? `<div class="flex flex-wrap gap-1.5 pb-1">${keywordsHtml}</div>` : ""}
+          ${rich.visuel_symboles ? `<div><p class="font-semibold text-amber-200">Visuel &amp; symboles</p><p class="mt-0.5">${rich.visuel_symboles}</p></div>` : ""}
+          ${rich.psychologie ? `<div><p class="font-semibold text-amber-200">Psychologie</p><p class="mt-0.5">${rich.psychologie}</p></div>` : ""}
+          ${rich.situations ? `<div><p class="font-semibold text-amber-200">Selon la situation</p><ul class="mt-1 space-y-1 text-slate-300"><li><strong class="text-slate-100">Amour :</strong> ${rich.situations.amour}</li><li><strong class="text-slate-100">Travail :</strong> ${rich.situations.travail}</li><li><strong class="text-slate-100">Équilibre :</strong> ${rich.situations.equilibre}</li></ul></div>` : ""}
+          ${rich.role_en_tirages ? `<div><p class="font-semibold text-amber-200">Rôle en tirage en croix</p><ul class="mt-1 space-y-1 text-slate-300"><li><strong class="text-slate-100">Cœur :</strong> ${rich.role_en_tirages.coeur}</li><li><strong class="text-slate-100">Frein :</strong> ${rich.role_en_tirages.frein}</li><li><strong class="text-slate-100">Aide :</strong> ${rich.role_en_tirages.aide}</li><li><strong class="text-slate-100">Évolution :</strong> ${rich.role_en_tirages.evolution}</li></ul></div>` : ""}
+          ${rich.correspondances ? `<div class="rounded-lg border border-amber-300/20 bg-amber-300/5 px-3 py-2 text-[11px] text-amber-200">${rich.correspondances}</div>` : ""}
+          ${duosHtml ? `<div><p class="font-semibold text-amber-200">Duos &amp; échos</p><ul class="mt-1 space-y-1 text-slate-300">${duosHtml}</ul></div>` : ""}
+        `;
+        els.modalRichDetails.classList.remove("hidden");
+      } else {
+        els.modalDesc.textContent = card.keyword;
+        els.modalRichDetails.innerHTML = "";
+        els.modalRichDetails.classList.add("hidden");
+      }
+
       els.cardModal.classList.remove("hidden");
       els.cardModal.classList.add("flex");
     }
@@ -1049,7 +1088,7 @@
           <button
             type="button"
             onclick="openCardModal(${card.id})"
-            title="Cliquer pour agrandir la carte"
+            title="Cliquer pour voir la fiche complète de la carte"
             class="group relative mt-3 w-full ${imgMax} overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"
           >
             <img
@@ -1252,7 +1291,9 @@
         lines.push("Arcanes Majeurs (structure de la croix) :");
         majors.forEach((c, i) => {
           const pos = CROSS_POSITIONS[i];
-          lines.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} (${c.keyword})`);
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          lines.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} (${c.keyword}${detail})`);
         });
         const synth = computeCrossSynthesis();
         if (synth) {
@@ -1287,7 +1328,11 @@
       }
       if (majors.length) {
         lines.push("Arcanes Majeurs (thème de fond / grands enjeux) :");
-        majors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword})`));
+        majors.forEach((c, i) => {
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword}${detail})`);
+        });
         lines.push("");
       }
       if (minors.length) {
@@ -1422,7 +1467,8 @@
 
     window.addEventListener("resize", resizeCanvas);
 
-    window.addEventListener("load", () => {
+    window.addEventListener("load", async () => {
+      await loadCardDetails();
       setRandomIntentionPlaceholder();
       updateModeUI();
       resizeCanvas();
