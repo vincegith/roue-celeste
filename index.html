@@ -1441,8 +1441,7 @@
           minors.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
         }
         lines.push("", "Structure ta réponse clairement avec une synthèse, les dynamiques en présence, le lien avec l'imagerie Rider-Waite-Smith et un conseil pratique.");
-        return lines.join("
-");
+        return lines.join("\n");
       }
 
       if (majors.length) {
@@ -1460,8 +1459,7 @@
         lines.push("");
       }
       lines.push("Structure ta réponse avec : 1) Un message global, 2) L'éclairage des cartes majeures, 3) Le concret des cartes mineures, 4) Un conseil pratique, 5) La relation avec l'imagerie Rider-Waite-Smith.");
-      return lines.join("
-");
+      return lines.join("\n");
     }
 
     function handleCopyPrompt() {
