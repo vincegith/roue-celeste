@@ -96,6 +96,9 @@
           <button id="tab-croix" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">
             En croix
           </button>
+          <button id="tab-open" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">
+            Open
+          </button>
         </nav>
 
         <div class="flex items-center gap-1.5">
@@ -165,9 +168,24 @@
             Cliquez sur la roue ou son bouton pour lancer — arrêt progressif automatique.
           </p>
         </div>
-        <div id="wheel-lock-notice" class="hidden rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[11px] text-amber-200">
-          Validez d'abord votre intention ci-dessus
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-400">Tonalité de lecture :</span>
+            <select id="gemini-tone-select" class="rounded-full border border-amber-300/45 bg-[#090e1a] px-3 py-1 text-xs font-medium text-amber-200 outline-none focus:border-amber-300">
+              <option value="psychologique">Psychologique</option>
+              <option value="concret">Concrète</option>
+              <option value="poetique">Intuitive</option>
+              <option value="reve">Rêve</option>
+            </select>
+          </div>
+          <div id="wheel-lock-notice" class="hidden rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[11px] text-amber-200">
+            Validez d'abord votre intention ci-dessus
+          </div>
         </div>
+      </div>
+      <div id="tone-info-banner" class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/20 bg-amber-300/5 px-3.5 py-2 text-xs text-slate-200">
+        <span id="tone-info-desc" class="text-slate-300"></span>
+        <span id="tone-info-cards" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"></span>
       </div>
 
       <!-- ROUE UNIQUE 78 ARCANES (MODE LIBRE ÉPURÉ) -->
@@ -178,7 +196,7 @@
             type="button"
             class="mb-3 flex w-full items-center justify-between rounded-full border border-amber-400/45 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <span>✦ Les 78 Arcanes (Libre)</span>
+            <span id="all-wheel-title">✦ Les 78 Arcanes (Libre)</span>
             <span id="counter-all-text" class="rounded-full bg-[#090e1a]/70 px-2 py-0.5 text-[11px]">0 / 5</span>
           </button>
 
@@ -199,7 +217,7 @@
               <span id="all-center-label" class="mt-0.5 text-[9px] font-bold uppercase tracking-widest">Play</span>
             </button>
           </div>
-          <p class="mt-3 text-center text-[11px] text-slate-400">
+          <p id="all-wheel-hint" class="mt-3 text-center text-[11px] text-slate-400">
             Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.
           </p>
         </div>
@@ -304,23 +322,15 @@
 
       <!-- ==================== SÉLECTEUR DE TONALITÉ + BOUTONS GEMINI EN BAS ==================== -->
       <div class="mt-6 flex flex-col items-center gap-3 border-t border-amber-400/15 pt-5">
-        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="text-slate-400">Tonalité de la lecture :</span>
-          <select id="gemini-tone-select" class="rounded-full border border-amber-300/45 bg-[#090e1a] px-3.5 py-1.5 text-xs font-medium text-amber-200 outline-none focus:border-amber-300">
-            <option value="psychologique">Psychologique</option>
-            <option value="concret">Concrète</option>
-            <option value="poetique">Intuitive</option>
-            <option value="reve">Rêve</option>
-          </select>
-        </div>
+
 
         <p id="gemini-hint" class="hidden max-w-md text-center text-xs text-amber-200/85">
           Le prompt complet est copié automatiquement : clique sur <strong>Analyser avec Gemini</strong> puis fais <strong>Ctrl+V</strong> dans Gemini.
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button id="gemini-btn" type="button" class="btn-gold hidden rounded-full px-6 py-3 text-sm font-semibold transition">
-            ✦ Analyser avec Gemini
+          <button id="gemini-btn" type="button" class="btn-gold rounded-full px-6 py-3 text-sm font-semibold transition">
+            ✦ Interprétation Gemini
           </button>
           <button id="copy-bottom-btn" type="button" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-5 py-3 text-sm font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-200">
             Copier le prompt
@@ -601,6 +611,7 @@
       tabLibre: document.getElementById("tab-libre"),
       tabGuide: document.getElementById("tab-guide"),
       tabCroix: document.getElementById("tab-croix"),
+      tabOpen: document.getElementById("tab-open"),
       historyBtn: document.getElementById("history-btn"),
       soundToggleBtn: document.getElementById("sound-toggle-btn"),
       historyDrawer: document.getElementById("history-drawer"),
@@ -615,12 +626,16 @@
       editIntentionBtn: document.getElementById("edit-intention-btn"),
       toneBadgeDisplay: document.getElementById("tone-badge-display"),
       geminiToneSelect: document.getElementById("gemini-tone-select"),
+      toneInfoDesc: document.getElementById("tone-info-desc"),
+      toneInfoCards: document.getElementById("tone-info-cards"),
       wheelStepBadge: document.getElementById("wheel-step-badge"),
       wheelCompactInfo: document.getElementById("wheel-compact-info"),
       wheelLockNotice: document.getElementById("wheel-lock-notice"),
       singleWheelContainer: document.getElementById("single-wheel-container"),
       wheelsGrid: document.getElementById("wheels-grid"),
       triggerAllBtn: document.getElementById("trigger-all-btn"),
+      allWheelTitle: document.getElementById("all-wheel-title"),
+      allWheelHint: document.getElementById("all-wheel-hint"),
       counterAllText: document.getElementById("counter-all-text"),
       allWheelWrapper: document.getElementById("all-wheel-wrapper"),
       canvasAll: document.getElementById("tarot-wheel-all"),
@@ -714,12 +729,14 @@
     function getWheelLimits() {
       if (state.mode === "croix") return { majorMax: 4, minorMax: 3, requireMajorsFirst: true };
       if (state.mode === "guide") return { majorMax: 2, minorMax: 3, requireMajorsFirst: true };
+      if (state.mode === "open") return { allMax: 7 };
       return { allMax: 5 };
     }
 
     function isWheelLocked(kind) {
       if (kind === "all") {
-        return state.drawn.length >= 5 || state.wheels.all.isSpinning;
+        const max = getWheelLimits().allMax || 5;
+        return state.drawn.length >= max || state.wheels.all.isSpinning;
       }
 
       const needsQuestion = state.mode === "guide" || state.mode === "croix";
@@ -854,7 +871,7 @@
           const c = ALL_CARDS.find(x => x.id === id);
           return c ? `${c.id} ${c.name}` : `#${id}`;
         }).join(' • ');
-        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : 'Libre';
+        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : entry.mode === 'open' ? 'Open' : 'Libre';
         return `
           <div class="rounded-xl border border-amber-300/20 bg-[#090e1a]/90 p-3 text-xs">
             <div class="flex items-center justify-between gap-2">
@@ -990,24 +1007,42 @@
       const { majors, minors } = getCounts();
       const limits = getWheelLimits();
 
-      if (state.mode === "libre") {
+      if (state.mode === "libre" || state.mode === "open") {
+        const isOpen = state.mode === "open";
+        const maxCards = isOpen ? 7 : 5;
         const allLocked = isWheelLocked("all");
-        els.counterAllText.textContent = `${state.drawn.length} / 5`;
+        if (els.allWheelTitle) els.allWheelTitle.textContent = isOpen ? "✦ Les 78 Arcanes (Open)" : "✦ Les 78 Arcanes (Libre)";
+        if (els.allWheelHint) {
+          els.allWheelHint.innerHTML = isOpen
+            ? 'Tire librement jusqu\u2019à <strong class="text-amber-200">7 cartes</strong> (maximum 7) — hasard uniforme cryptographique.'
+            : 'Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.';
+        }
+        els.counterAllText.textContent = `${state.drawn.length} / ${maxCards}`;
         els.triggerAllBtn.disabled = allLocked;
         els.allCenterBtn.disabled = allLocked;
-        els.allWheelWrapper.classList.toggle("opacity-45", state.drawn.length >= 5);
+        els.allWheelWrapper.classList.toggle("opacity-45", state.drawn.length >= maxCards);
         els.allWheelWrapper.classList.toggle("pointer-events-none", allLocked);
 
         const aSpin = state.wheels.all.isSpinning;
         els.allCenterIcon.textContent = aSpin ? "…" : "▶";
         els.allCenterLabel.textContent = aSpin ? "Roue" : "Play";
 
-        if (state.drawn.length < 3) {
-          els.wheelCompactInfo.textContent = `Tire entre 3 et 5 cartes parmi les 78 arcanes (${state.drawn.length}/5 tirée${state.drawn.length > 1 ? "s" : ""}).`;
-        } else if (state.drawn.length < 5) {
-          els.wheelCompactInfo.textContent = `${state.drawn.length} cartes tirées — tu peux analyser avec Gemini ou tirer encore ${5 - state.drawn.length} carte${5 - state.drawn.length > 1 ? "s" : ""}.`;
+        if (isOpen) {
+          if (state.drawn.length === 0) {
+            els.wheelCompactInfo.textContent = `Mode Open : tire librement jusqu'à 7 cartes parmi les 78 arcanes.`;
+          } else if (state.drawn.length < 7) {
+            els.wheelCompactInfo.textContent = `${state.drawn.length}/7 carte${state.drawn.length > 1 ? "s" : ""} tirée${state.drawn.length > 1 ? "s" : ""} — tu peux analyser avec Gemini ou tirer encore ${7 - state.drawn.length} carte${7 - state.drawn.length > 1 ? "s" : ""}.`;
+          } else {
+            els.wheelCompactInfo.textContent = "7 cartes tirées (maximum Open atteint) — prêt pour l'analyse Gemini !";
+          }
         } else {
-          els.wheelCompactInfo.textContent = "5 cartes tirées (maximum atteint) — prêt pour l'analyse Gemini !";
+          if (state.drawn.length < 3) {
+            els.wheelCompactInfo.textContent = `Tire entre 3 et 5 cartes parmi les 78 arcanes (${state.drawn.length}/5 tirée${state.drawn.length > 1 ? "s" : ""}).`;
+          } else if (state.drawn.length < 5) {
+            els.wheelCompactInfo.textContent = `${state.drawn.length} cartes tirées — tu peux analyser avec Gemini ou tirer encore ${5 - state.drawn.length} carte${5 - state.drawn.length > 1 ? "s" : ""}.`;
+          } else {
+            els.wheelCompactInfo.textContent = "5 cartes tirées (maximum atteint) — prêt pour l'analyse Gemini !";
+          }
         }
         drawSingleWheel(els.canvasAll, ctxAll, "all");
         return;
@@ -1069,13 +1104,59 @@
       drawSingleWheel(els.canvasMinor, ctxMinor, "minor");
     }
 
+    const TONE_META = {
+      psychologique: {
+        label: "Psychologique",
+        desc: "✦ Lecture jungienne, empathique et lucide : dynamiques intérieures, ressources et discernement.",
+        cardsLibre: "Conseillé : 3 à 5 cartes (max 5)",
+        intro: "Agis comme un praticien du tarot Rider-Waite-Smith formé à la psychologie jungienne. Fais-moi une lecture empathique, lucide et ancrée dans la réalité de ce tirage.",
+        structure: "Structure ta réponse avec : 1) La dynamique intérieure et ce qui cherche à émerger, 2) L'éclairage des arcanes majeurs (archétypes, parts d'ombre ou ressources), 3) Les comportements concrets illustrés par les mineurs, 4) Une question de réflexion pour prendre du recul."
+      },
+      concret: {
+        label: "Concrète",
+        desc: "✦ Lecture pragmatique et directe : constat clair, obstacle principal et pistes d'action.",
+        cardsLibre: "Conseillé : 3 cartes (max 5)",
+        intro: "Agis comme un coach pragmatique utilisant le tarot Rider-Waite-Smith comme outil de prise de décision. Donne-moi une lecture directe, sans jargon ésotérique, centrée sur le réel et l'action.",
+        structure: "Structure ta réponse avec : 1) Le constat clair de la situation, 2) Le point de vigilance ou l'obstacle principal, 3) Le levier d'action immédiat (2 ou 3 pistes concrètes pour les prochains jours), 4) La synthèse en une phrase."
+      },
+      poetique: {
+        label: "Intuitive",
+        desc: "✦ Lecture symbolique et sensible : atmosphère, résonance des couleurs et des images.",
+        cardsLibre: "Conseillé : 3 à 5 cartes (max 5)",
+        intro: "Fais-moi une lecture intuitive, sensible et poétique de ce tirage du Tarot Rider-Waite-Smith, en mettant en résonance les symboles, les couleurs, les regards et les éléments visuels des cartes.",
+        structure: "Structure ta réponse avec : 1) L'atmosphère générale qui se dégage du tirage, 2) Le fil conducteur symbolique entre les cartes, 3) Ce que l'imagerie Rider-Waite-Smith raconte en creux, 4) Une image-clé ou un message à garder avec soi."
+      },
+      reve: {
+        label: "Rêve",
+        desc: "✦ Miroir symbolique d'un rêve : émotion centrale, symboles et messages de l'inconscient.",
+        cardsLibre: "Conseillé : 3 cartes (idéal pour un rêve, max 5)",
+        intro: "Utilise ce tirage du Tarot Rider-Waite-Smith comme un miroir symbolique pour m'aider à décoder un rêve et les messages de mon inconscient, sans prédiction.",
+        structure: "Structure ta réponse avec : 1) Le thème émotionnel central que le rêve semble travailler, 2) Comment chaque carte éclaire un symbole, un lieu ou une tension du rêve, 3) Ce qui demande à être reconnu ou apaisé au réveil, 4) Une question simple pour poursuivre l'exploration."
+      }
+    };
+
     function updateToneBadge() {
-      const opt = els.geminiToneSelect.options[els.geminiToneSelect.selectedIndex];
-      els.toneBadgeDisplay.textContent = opt ? opt.text : "";
+      const key = els.geminiToneSelect.value || "psychologique";
+      const meta = TONE_META[key] || TONE_META.psychologique;
+      if (els.toneBadgeDisplay) els.toneBadgeDisplay.textContent = meta.label;
+      if (els.toneInfoDesc) els.toneInfoDesc.textContent = meta.desc;
+      if (els.toneInfoCards) {
+        if (state.mode === "croix") {
+          els.toneInfoCards.textContent = "Imposé : 4 majeurs (+ 0 à 3 mineurs)";
+        } else if (state.mode === "guide") {
+          els.toneInfoCards.textContent = "Imposé : 2 majeurs + 3 mineurs (5 cartes)";
+        } else if (state.mode === "open") {
+          els.toneInfoCards.textContent = "Open : 1 à 7 cartes (max 7)";
+        } else {
+          els.toneInfoCards.textContent = meta.cardsLibre;
+        }
+      }
     }
 
     function updateModeUI() {
       const isLibre = state.mode === "libre";
+      const isOpen = state.mode === "open";
+      const isSingleWheel = isLibre || isOpen;
       const isGuide = state.mode === "guide";
       const isCroix = state.mode === "croix";
       const needsQuestion = isGuide || isCroix;
@@ -1085,11 +1166,12 @@
       els.tabLibre.className = isLibre ? activeTab : idleTab;
       els.tabGuide.className = isGuide ? activeTab : idleTab;
       els.tabCroix.className = isCroix ? activeTab : idleTab;
+      els.tabOpen.className = isOpen ? activeTab : idleTab;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
-      els.singleWheelContainer.classList.toggle("hidden", !isLibre);
-      els.singleWheelContainer.classList.toggle("flex", isLibre);
-      els.wheelsGrid.classList.toggle("hidden", isLibre);
+      els.singleWheelContainer.classList.toggle("hidden", !isSingleWheel);
+      els.singleWheelContainer.classList.toggle("flex", isSingleWheel);
+      els.wheelsGrid.classList.toggle("hidden", isSingleWheel);
 
       els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
@@ -1103,8 +1185,8 @@
         els.questionFormView.classList.toggle("hidden", state.intentionValidated);
         els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
         els.intentionDisplay.textContent = state.intention;
-        updateToneBadge();
       }
+      updateToneBadge();
 
       resizeAllCanvases();
       updateWheelsUI();
@@ -1147,8 +1229,9 @@
       if (isWheelLocked(kind)) {
         const { majors } = getCounts();
         const limits = getWheelLimits();
-        if (kind === "all" && state.drawn.length >= 5) {
-          showToast("Limite de 5 cartes atteinte. Réinitialise pour relancer.");
+        const maxAll = getWheelLimits().allMax || 5;
+        if (kind === "all" && state.drawn.length >= maxAll) {
+          showToast(`Limite de ${maxAll} cartes atteinte. Réinitialise pour relancer.`);
         } else if (kind === "minor" && limits.requireMajorsFirst && majors.length < limits.majorMax) {
           showToast(`Commence par tirer les ${limits.majorMax} Arcanes Majeurs.`);
         }
@@ -1196,8 +1279,9 @@
       }
 
       if (!skipLimit) {
-        if (state.mode === "libre") {
-          if (state.drawn.length >= 5) return;
+        if (state.mode === "libre" || state.mode === "open") {
+          const maxAll = getWheelLimits().allMax || 5;
+          if (state.drawn.length >= maxAll) return;
         } else {
           const { majors, minors } = getCounts();
           const limits = getWheelLimits();
@@ -1328,10 +1412,11 @@
       els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
 
       const hasCards = count > 0;
-      els.geminiBtn.classList.toggle("hidden", !hasCards);
+      els.geminiBtn.disabled = !hasCards;
       els.geminiHint.classList.toggle("hidden", !hasCards);
       els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && state.mode === "libre" && count < 5));
+      const maxSingle = getWheelLimits().allMax || 5;
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && (state.mode === "libre" || state.mode === "open") && count < maxSingle));
 
       renderAnalysisSummary();
 
@@ -1413,15 +1498,9 @@
 
     // ==================== 9. PROMPT UNIFIÉ (COPIER = GEMINI) ====================
     function buildGeminiPrompt() {
-      const toneMap = {
-        psychologique: "Fais-moi une lecture psychologique, structurée, empathique et ancrée dans le réel (approche jungienne) de ce tirage du Tarot Rider-Waite-Smith.",
-        concret: "Fais-moi une lecture très concrète, pragmatique et orientée action de ce tirage du Tarot Rider-Waite-Smith, avec des pistes claires pour les prochains jours.",
-        poetique: "Fais-moi une lecture intuitive, imagée et sensible de ce tirage du Tarot Rider-Waite-Smith, en faisant résonner les symboles et les ambiances.",
-        reve: "Analyse ce tirage du Tarot Rider-Waite-Smith comme un éclairage symbolique pour interpréter un rêve et les messages de l'inconscient."
-      };
-      const intro = toneMap[els.geminiToneSelect.value] || toneMap.psychologique;
+      const meta = TONE_META[els.geminiToneSelect.value] || TONE_META.psychologique;
       const { majors, minors } = getCounts();
-      const lines = [intro, ""];
+      const lines = [meta.intro, ""];
       if (state.mode !== "libre" && state.intention) {
         lines.push(`Question / Contexte : ${state.intention}`, "");
       }
@@ -1458,7 +1537,7 @@
         minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
         lines.push("");
       }
-      lines.push("Structure ta réponse avec : 1) Un message global, 2) L'éclairage des cartes majeures, 3) Le concret des cartes mineures, 4) Un conseil pratique, 5) La relation avec l'imagerie Rider-Waite-Smith.");
+      lines.push(meta.structure);
       return lines.join("\n");
     }
 
@@ -1475,6 +1554,7 @@
     els.tabLibre.addEventListener("click", () => { state.mode = "libre"; state.drawn = []; updateModeUI(); });
     els.tabGuide.addEventListener("click", () => { state.mode = "guide"; state.drawn = []; updateModeUI(); });
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
+    els.tabOpen.addEventListener("click", () => { state.mode = "open"; state.drawn = []; updateModeUI(); });
 
     els.historyBtn.addEventListener("click", () => {
       renderHistory();
@@ -1501,8 +1581,9 @@
     });
 
     els.quickClarifyBtn.addEventListener("click", () => {
-      if (state.drawn.length >= 5) {
-        showToast("Limite de 5 cartes atteinte.");
+      const maxAll = getWheelLimits().allMax || 5;
+      if (state.drawn.length >= maxAll) {
+        showToast(`Limite de ${maxAll} cartes atteinte.`);
         return;
       }
       const remaining = ALL_CARDS.filter(c => !state.drawn.some(d => d.id === c.id));
@@ -1559,6 +1640,10 @@
     });
 
     els.geminiBtn.addEventListener("click", () => {
+      if (state.drawn.length === 0) {
+        showToast("Tire au moins une carte avant de lancer l'interprétation Gemini.");
+        return;
+      }
       copyTextFallback(buildGeminiPrompt());
       showToast("Prompt copié ! Fais Ctrl+V dans Gemini.", 4000);
       window.open("https://gemini.google.com/app", "_blank", "noopener");
