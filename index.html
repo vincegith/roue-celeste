@@ -96,6 +96,9 @@
           <button id="tab-croix" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">
             En croix
           </button>
+          <button id="tab-ouinon" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">
+            Oui / Non
+          </button>
         </nav>
 
         <div class="flex items-center gap-1.5">
@@ -133,6 +136,15 @@
           />
           <button id="validate-intention-btn" type="button" class="btn-gold rounded-xl px-5 py-2.5 text-sm font-semibold transition">
             Valider
+          </button>
+        </div>
+        <div id="ouinon-examples" class="mt-2.5 hidden flex-wrap gap-2 text-[11px] text-slate-400">
+          <span class="text-amber-200/80">Exemples :</span>
+          <button type="button" onclick="setIntentionExample('Est-ce le bon moment pour lancer ce projet / lui envoyer ce message ?')" class="rounded-full border border-slate-700/80 bg-[#090e1a]/70 px-2.5 py-0.5 transition hover:border-amber-300/50 hover:text-amber-200">
+            « Est-ce le bon moment pour lancer ce projet / lui envoyer ce message ? »
+          </button>
+          <button type="button" onclick="setIntentionExample('Cette décision est-elle alignée avec ce que je cherche vraiment ?')" class="rounded-full border border-slate-700/80 bg-[#090e1a]/70 px-2.5 py-0.5 transition hover:border-amber-300/50 hover:text-amber-200">
+            « Cette décision est-elle alignée avec ce que je cherche vraiment ? »
           </button>
         </div>
       </div>
@@ -583,6 +595,31 @@
       { idx: 3, label: "4 • Évolution", desc: "Direction probable, mouvement à venir" }
     ];
 
+    const OUI_NON_POSITIONS = [
+      { idx: 0, label: "1 • Ce qui penche vers le OUI", desc: "Les forces favorables, l'élan, l'ouverture" },
+      { idx: 1, label: "2 • Ce qui penche vers le NON", desc: "Le frein, le risque, la réserve ou la condition" },
+      { idx: 2, label: "3 • Réponse / Issue", desc: "L'orientation finale et la tendance dominante" }
+    ];
+
+    // Polarité indicative automatique des 22 Arcanes Majeurs pour le mode Oui / Non
+    const OUI_NON_POLARITY = {
+      1: "oui", 3: "oui", 4: "oui", 7: "oui", 8: "oui", 10: "oui", 17: "oui", 19: "oui", 20: "oui", 21: "oui",
+      0: "nuance", 2: "nuance", 5: "nuance", 6: "nuance", 9: "nuance", 11: "nuance", 12: "nuance", 14: "nuance",
+      13: "non", 15: "non", 16: "non", 18: "non"
+    };
+
+    function getPolarityMeta(cardId) {
+      const p = OUI_NON_POLARITY[cardId] || "nuance";
+      if (p === "oui") return { label: "Tendance Oui", border: "border-emerald-400/55", badge: "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40" };
+      if (p === "non") return { label: "Tendance Non", border: "border-rose-400/55", badge: "bg-rose-400/15 text-rose-200 ring-rose-400/40" };
+      return { label: "Oui mais / Nuance", border: "border-amber-300/50", badge: "bg-amber-300/15 text-amber-200 ring-amber-300/40" };
+    }
+
+    function setIntentionExample(text) {
+      els.intentionInput.value = text;
+      els.intentionInput.focus();
+    }
+
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
       "Ex. : Comment aborder mon prochain projet professionnel ?",
@@ -609,6 +646,8 @@
       tabLibre: document.getElementById("tab-libre"),
       tabGuide: document.getElementById("tab-guide"),
       tabCroix: document.getElementById("tab-croix"),
+      tabOuinon: document.getElementById("tab-ouinon"),
+      ouinonExamples: document.getElementById("ouinon-examples"),
       historyBtn: document.getElementById("history-btn"),
       soundToggleBtn: document.getElementById("sound-toggle-btn"),
       historyDrawer: document.getElementById("history-drawer"),
@@ -733,6 +772,7 @@
     function getWheelLimits() {
       if (state.mode === "croix") return { majorMax: 4, minorMax: 3, requireMajorsFirst: true };
       if (state.mode === "guide") return { majorMax: 2, minorMax: 3, requireMajorsFirst: true };
+      if (state.mode === "ouinon") return { majorMax: 3, minorMax: 0, requireMajorsFirst: true };
       return { allMax: getLibreMaxByTone() };
     }
 
@@ -742,7 +782,7 @@
         return state.drawn.length >= max || state.wheels.all.isSpinning;
       }
 
-      const needsQuestion = state.mode === "guide" || state.mode === "croix";
+      const needsQuestion = state.mode === "guide" || state.mode === "croix" || state.mode === "ouinon";
       if (needsQuestion && !state.intentionValidated) return true;
 
       const { majors, minors } = getCounts();
@@ -874,7 +914,7 @@
           const c = ALL_CARDS.find(x => x.id === id);
           return c ? `${c.id} ${c.name}` : `#${id}`;
         }).join(' • ');
-        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : 'Libre';
+        const modeLabel = entry.mode === 'croix' ? 'En croix' : entry.mode === 'guide' ? 'Guidé' : entry.mode === 'ouinon' ? 'Oui / Non' : 'Libre';
         return `
           <div class="rounded-xl border border-amber-300/20 bg-[#090e1a]/90 p-3 text-xs">
             <div class="flex items-center justify-between gap-2">
@@ -1085,6 +1125,12 @@
         } else {
           els.wheelCompactInfo.textContent = "Tirage en croix complet — prêt pour l'analyse Gemini !";
         }
+      } else if (state.mode === "ouinon") {
+        if (majors.length < 3) {
+          els.wheelCompactInfo.textContent = `Tirage Oui / Non : tirez la carte ${majors.length + 1}/3 (${OUI_NON_POSITIONS[majors.length].label}).`;
+        } else {
+          els.wheelCompactInfo.textContent = "Tirage Oui / Non complet (3/3 Majeurs) — prêt pour le verdict Gemini !";
+        }
       } else if (state.mode === "guide") {
         if (majors.length < 2) {
           els.wheelCompactInfo.textContent = `Étape Majeurs : tirez ${2 - majors.length} arcane${2 - majors.length > 1 ? "s" : ""} majeur${2 - majors.length > 1 ? "s" : ""}.`;
@@ -1143,10 +1189,43 @@
       if (els.toneBadgeDisplay) els.toneBadgeDisplay.textContent = meta.label;
       if (els.toneInfoDesc) els.toneInfoDesc.textContent = meta.desc;
       if (els.toneInfoCards) {
-        if (state.mode === "croix") {
+        if (state.mode === "ouinon") {
+        const linesON = [
+          "Agis comme un praticien du tarot Rider-Waite-Smith lucide, direct et nuancé. Voici un tirage Oui / Non en 3 Arcanes Majeurs. Tranche sans blabla tout en restant juste et ancré dans le réel.",
+          ""
+        ];
+        if (state.intention) linesON.push(`Question : ${state.intention}`, "");
+        linesON.push("Tirage (3 Arcanes Majeurs) :");
+        majors.slice(0, 3).forEach((c, i) => {
+          const pos = OUI_NON_POSITIONS[i];
+          const pol = getPolarityMeta(c.id).label;
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          linesON.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} [${pol}] (${c.keyword}${detail})`);
+        });
+        linesON.push(
+          "",
+          "Structure ta réponse exactement ainsi :",
+          "1) Verdict clair en première ligne : choisis une seule formule parmi « Tendance OUI », « Tendance OUI, mais à une condition », « Tendance NON pour l'instant » ou « Tendance NON ».",
+          "2) Pourquoi (les 3 cartes) : résumé rapide de ce qui pousse vers le oui, ce qui freine, et ce que tranche la 3e carte.",
+          "3) La nuance / condition clé : ce qu'il faut ajuster ou attendre si la réponse n'est pas un oui franc.",
+          "4) Un conseil actionnable immédiat : une phrase concrète pour les prochains jours."
+        );
+        return linesON.join("\n");
+      }
+
+      if (state.mode === "croix") {
           els.toneInfoCards.textContent = "Imposé : 4 majeurs (+ 0 à 3 mineurs)";
-        } else if (state.mode === "guide") {
+        } else if (state.mode === "ouinon") {
+        if (majors.length < 3) {
+          els.wheelCompactInfo.textContent = `Tirage Oui / Non : tirez la carte ${majors.length + 1}/3 (${OUI_NON_POSITIONS[majors.length].label}).`;
+        } else {
+          els.wheelCompactInfo.textContent = "Tirage Oui / Non complet (3/3 Majeurs) — prêt pour le verdict Gemini !";
+        }
+      } else if (state.mode === "guide") {
           els.toneInfoCards.textContent = "Imposé : 2 majeurs + 3 mineurs (5 cartes)";
+        } else if (state.mode === "ouinon") {
+          els.toneInfoCards.textContent = "Imposé : 3 arcanes majeurs (Oui / Non / Issue)";
         } else {
           els.toneInfoCards.textContent = meta.cardsLibre;
         }
@@ -1165,18 +1244,29 @@
       const isLibre = state.mode === "libre";
       const isGuide = state.mode === "guide";
       const isCroix = state.mode === "croix";
-      const needsQuestion = isGuide || isCroix;
+      const isOuinon = state.mode === "ouinon";
+      const needsQuestion = isGuide || isCroix || isOuinon;
 
       const activeTab = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1.5 text-xs font-semibold text-amber-200 transition sm:px-3.5 sm:text-sm";
       const idleTab = "rounded-full border border-transparent px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:px-3.5 sm:text-sm";
       els.tabLibre.className = isLibre ? activeTab : idleTab;
       els.tabGuide.className = isGuide ? activeTab : idleTab;
       els.tabCroix.className = isCroix ? activeTab : idleTab;
+      els.tabOuinon.className = isOuinon ? activeTab : idleTab;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
+      if (els.ouinonExamples) {
+        els.ouinonExamples.classList.toggle("hidden", !isOuinon);
+        els.ouinonExamples.classList.toggle("flex", isOuinon);
+      }
       els.singleWheelContainer.classList.toggle("hidden", !isLibre);
       els.singleWheelContainer.classList.toggle("flex", isLibre);
       els.wheelsGrid.classList.toggle("hidden", isLibre);
+      els.minorWheelCard.classList.toggle("hidden", isOuinon);
+      els.wheelsGrid.classList.toggle("sm:grid-cols-2", !isOuinon);
+      els.wheelsGrid.classList.toggle("sm:grid-cols-1", isOuinon);
+      els.wheelsGrid.classList.toggle("max-w-sm", isOuinon);
+      els.wheelsGrid.classList.toggle("mx-auto", isOuinon);
 
       els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
@@ -1302,7 +1392,7 @@
       if (state.mode !== "libre") {
         const { majors } = getCounts();
         const limits = getWheelLimits();
-        if (card.type === "major" && limits.requireMajorsFirst && majors.length === limits.majorMax) {
+        if (card.type === "major" && limits.minorMax > 0 && limits.requireMajorsFirst && majors.length === limits.majorMax) {
           showToast("Majeurs complets ! Passage automatique aux Arcanes Mineurs.", 3000);
         }
       }
@@ -1432,6 +1522,31 @@
         return;
       }
 
+      if (state.mode === "ouinon") {
+        const linesON = [
+          "Agis comme un praticien du tarot Rider-Waite-Smith lucide, direct et nuancé. Voici un tirage Oui / Non en 3 Arcanes Majeurs. Tranche sans blabla tout en restant juste et ancré dans le réel.",
+          ""
+        ];
+        if (state.intention) linesON.push(`Question : ${state.intention}`, "");
+        linesON.push("Tirage (3 Arcanes Majeurs) :");
+        majors.slice(0, 3).forEach((c, i) => {
+          const pos = OUI_NON_POSITIONS[i];
+          const pol = getPolarityMeta(c.id).label;
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          linesON.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} [${pol}] (${c.keyword}${detail})`);
+        });
+        linesON.push(
+          "",
+          "Structure ta réponse exactement ainsi :",
+          "1) Verdict clair en première ligne : choisis une seule formule parmi « Tendance OUI », « Tendance OUI, mais à une condition », « Tendance NON pour l'instant » ou « Tendance NON ».",
+          "2) Pourquoi (les 3 cartes) : résumé rapide de ce qui pousse vers le oui, ce qui freine, et ce que tranche la 3e carte.",
+          "3) La nuance / condition clé : ce qu'il faut ajuster ou attendre si la réponse n'est pas un oui franc.",
+          "4) Un conseil actionnable immédiat : une phrase concrète pour les prochains jours."
+        );
+        return linesON.join("\n");
+      }
+
       if (state.mode === "croix") {
         const { majors, minors } = getCounts();
         els.emptyDrawState.classList.add("hidden");
@@ -1476,6 +1591,40 @@
       els.emptyDrawState.classList.add("hidden");
       els.drawnCardsContainer.classList.remove("hidden");
 
+      if (state.mode === "ouinon") {
+        const { majors } = getCounts();
+        els.drawnCardsContainer.innerHTML = `
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            ${OUI_NON_POSITIONS.map((pos, i) => {
+              const card = majors[i];
+              if (!card) {
+                return `
+                  <div class="flex h-full min-h-[210px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center">
+                    <span class="text-lg font-bold text-amber-300/60">${i + 1}</span>
+                    <p class="mt-1 text-xs font-semibold text-slate-300">${pos.label}</p>
+                    <p class="mt-0.5 text-[10px] text-slate-500">${pos.desc}</p>
+                  </div>
+                `;
+              }
+              const pol = getPolarityMeta(card.id);
+              return `
+                <div class="relative flex flex-col items-center rounded-xl border ${pol.border} bg-[#090e1a]/90 p-3 text-center transition">
+                  <span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">${pos.label}</span>
+                  <button type="button" onclick="removeCard(${card.id})" title="Retirer" class="absolute right-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-1.5 py-0.5 text-xs text-slate-400 transition hover:text-rose-300">✕</button>
+                  <button type="button" onclick="openCardModal(${card.id})" class="group relative mt-6 w-full max-w-[125px] overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60">
+                    <img src="./cartes/${card.file}" alt="${card.name}" loading="lazy" class="aspect-[3/5] w-full object-cover transition duration-300 group-hover:scale-105" />
+                  </button>
+                  <span class="mt-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ring-1 ${pol.badge}">${pol.label}</span>
+                  <div class="mt-1.5 text-xs font-semibold uppercase tracking-wide text-amber-100">${card.id} — ${card.name}</div>
+                  <p class="mt-1 line-clamp-3 text-[11px] leading-snug text-slate-300">${card.keyword}</p>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        return;
+      }
+
       if (state.mode === "guide") {
         const { majors, minors } = getCounts();
         els.drawnCardsContainer.innerHTML = `
@@ -1508,6 +1657,31 @@
       const lines = [meta.intro, ""];
       if (state.mode !== "libre" && state.intention) {
         lines.push(`Question / Contexte : ${state.intention}`, "");
+      }
+
+      if (state.mode === "ouinon") {
+        const linesON = [
+          "Agis comme un praticien du tarot Rider-Waite-Smith lucide, direct et nuancé. Voici un tirage Oui / Non en 3 Arcanes Majeurs. Tranche sans blabla tout en restant juste et ancré dans le réel.",
+          ""
+        ];
+        if (state.intention) linesON.push(`Question : ${state.intention}`, "");
+        linesON.push("Tirage (3 Arcanes Majeurs) :");
+        majors.slice(0, 3).forEach((c, i) => {
+          const pos = OUI_NON_POSITIONS[i];
+          const pol = getPolarityMeta(c.id).label;
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          linesON.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} [${pol}] (${c.keyword}${detail})`);
+        });
+        linesON.push(
+          "",
+          "Structure ta réponse exactement ainsi :",
+          "1) Verdict clair en première ligne : choisis une seule formule parmi « Tendance OUI », « Tendance OUI, mais à une condition », « Tendance NON pour l'instant » ou « Tendance NON ».",
+          "2) Pourquoi (les 3 cartes) : résumé rapide de ce qui pousse vers le oui, ce qui freine, et ce que tranche la 3e carte.",
+          "3) La nuance / condition clé : ce qu'il faut ajuster ou attendre si la réponse n'est pas un oui franc.",
+          "4) Un conseil actionnable immédiat : une phrase concrète pour les prochains jours."
+        );
+        return linesON.join("\n");
       }
 
       if (state.mode === "croix") {
@@ -1559,6 +1733,7 @@
     els.tabLibre.addEventListener("click", () => { state.mode = "libre"; state.drawn = []; updateModeUI(); });
     els.tabGuide.addEventListener("click", () => { state.mode = "guide"; state.drawn = []; updateModeUI(); });
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
+    els.tabOuinon.addEventListener("click", () => { state.mode = "ouinon"; state.drawn = []; updateModeUI(); });
 
     els.historyBtn.addEventListener("click", () => {
       renderHistory();
