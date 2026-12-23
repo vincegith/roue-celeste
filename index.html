@@ -178,14 +178,14 @@
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 text-xs">
+          <div id="tone-selector-wrap" class="flex items-center gap-2 text-xs">
             <span class="text-slate-400">Tonalité de lecture :</span>
             <select id="gemini-tone-select" class="rounded-full border border-amber-300/45 bg-[#090e1a] px-3 py-1 text-xs font-medium text-amber-200 outline-none focus:border-amber-300">
-              <option value="psychologique">Psychologique</option>
-              <option value="concret">Concrète</option>
-              <option value="poetique">Intuitive</option>
-              <option value="reve">Rêve</option>
-              <option value="libre">Libre</option>
+              <option value="psychologique">Miroir intérieur</option>
+              <option value="concret">Cap &amp; Action</option>
+              <option value="poetique">Écho symbolique</option>
+              <option value="reve">Songe &amp; Inconscient</option>
+              <option value="libre">Carte blanche</option>
             </select>
           </div>
           <div id="wheel-lock-notice" class="hidden rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[11px] text-amber-200">
@@ -661,6 +661,7 @@
       intentionDisplay: document.getElementById("intention-display"),
       editIntentionBtn: document.getElementById("edit-intention-btn"),
       toneBadgeDisplay: document.getElementById("tone-badge-display"),
+      toneSelectorWrap: document.getElementById("tone-selector-wrap"),
       geminiToneSelect: document.getElementById("gemini-tone-select"),
       toneInfoDesc: document.getElementById("tone-info-desc"),
       toneInfoCards: document.getElementById("tone-info-cards"),
@@ -1147,35 +1148,35 @@
 
     const TONE_META = {
       psychologique: {
-        label: "Psychologique",
+        label: "Miroir intérieur",
         desc: "✦ Lecture jungienne, empathique et lucide : dynamiques intérieures, ressources et discernement.",
         cardsLibre: "Conseillé : 3 à 5 cartes (max 5)",
         intro: "Agis comme un praticien du tarot Rider-Waite-Smith formé à la psychologie jungienne. Fais-moi une lecture empathique, lucide et ancrée dans la réalité de ce tirage.",
         structure: "Structure ta réponse avec : 1) La dynamique intérieure et ce qui cherche à émerger, 2) L'éclairage des arcanes majeurs (archétypes, parts d'ombre ou ressources), 3) Les comportements concrets illustrés par les mineurs, 4) Une question de réflexion pour prendre du recul."
       },
       concret: {
-        label: "Concrète",
+        label: "Cap & Action",
         desc: "✦ Lecture pragmatique et directe : constat clair, obstacle principal et pistes d'action.",
         cardsLibre: "Conseillé : 3 cartes (max 5)",
         intro: "Agis comme un coach pragmatique utilisant le tarot Rider-Waite-Smith comme outil de prise de décision. Donne-moi une lecture directe, sans jargon ésotérique, centrée sur le réel et l'action.",
         structure: "Structure ta réponse avec : 1) Le constat clair de la situation, 2) Le point de vigilance ou l'obstacle principal, 3) Le levier d'action immédiat (2 ou 3 pistes concrètes pour les prochains jours), 4) La synthèse en une phrase."
       },
       poetique: {
-        label: "Intuitive",
+        label: "Écho symbolique",
         desc: "✦ Lecture symbolique et sensible : atmosphère, résonance des couleurs et des images.",
         cardsLibre: "Conseillé : 3 à 5 cartes (max 5)",
         intro: "Fais-moi une lecture intuitive, sensible et poétique de ce tirage du Tarot Rider-Waite-Smith, en mettant en résonance les symboles, les couleurs, les regards et les éléments visuels des cartes.",
         structure: "Structure ta réponse avec : 1) L'atmosphère générale qui se dégage du tirage, 2) Le fil conducteur symbolique entre les cartes, 3) Ce que l'imagerie Rider-Waite-Smith raconte en creux, 4) Une image-clé ou un message à garder avec soi."
       },
       reve: {
-        label: "Rêve",
+        label: "Songe & Inconscient",
         desc: "✦ Miroir symbolique d'un rêve : émotion centrale, symboles et messages de l'inconscient.",
         cardsLibre: "Conseillé : 3 cartes (idéal pour un rêve, max 5)",
         intro: "Utilise ce tirage du Tarot Rider-Waite-Smith comme un miroir symbolique pour m'aider à décoder un rêve et les messages de mon inconscient, sans prédiction.",
         structure: "Structure ta réponse avec : 1) Le thème émotionnel central que le rêve semble travailler, 2) Comment chaque carte éclaire un symbole, un lieu ou une tension du rêve, 3) Ce qui demande à être reconnu ou apaisé au réveil, 4) Une question simple pour poursuivre l'exploration."
       },
       libre: {
-        label: "Libre",
+        label: "Carte blanche",
         desc: "✦ Tirage ouvert et sans contrainte : tire librement jusqu'à 7 cartes selon ton intuition.",
         cardsLibre: "Libre : 1 à 7 cartes (max 7)",
         intro: "Fais-moi une lecture ouverte, équilibrée et lucide de ce tirage libre du Tarot Rider-Waite-Smith.",
@@ -1187,42 +1188,15 @@
       const key = els.geminiToneSelect.value || "psychologique";
       const meta = TONE_META[key] || TONE_META.psychologique;
       if (els.toneBadgeDisplay) els.toneBadgeDisplay.textContent = meta.label;
-      if (els.toneInfoDesc) els.toneInfoDesc.textContent = meta.desc;
-      if (els.toneInfoCards) {
-        if (state.mode === "ouinon") {
-        const linesON = [
-          "Agis comme un praticien du tarot Rider-Waite-Smith lucide, direct et nuancé. Voici un tirage Oui / Non en 3 Arcanes Majeurs. Tranche sans blabla tout en restant juste et ancré dans le réel.",
-          ""
-        ];
-        if (state.intention) linesON.push(`Question : ${state.intention}`, "");
-        linesON.push("Tirage (3 Arcanes Majeurs) :");
-        majors.slice(0, 3).forEach((c, i) => {
-          const pos = OUI_NON_POSITIONS[i];
-          const pol = getPolarityMeta(c.id).label;
-          const rich = CARD_DETAILS[String(c.id)];
-          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
-          linesON.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} [${pol}] (${c.keyword}${detail})`);
-        });
-        linesON.push(
-          "",
-          "Structure ta réponse exactement ainsi :",
-          "1) Verdict clair en première ligne : choisis une seule formule parmi « Tendance OUI », « Tendance OUI, mais à une condition », « Tendance NON pour l'instant » ou « Tendance NON ».",
-          "2) Pourquoi (les 3 cartes) : résumé rapide de ce qui pousse vers le oui, ce qui freine, et ce que tranche la 3e carte.",
-          "3) La nuance / condition clé : ce qu'il faut ajuster ou attendre si la réponse n'est pas un oui franc.",
-          "4) Un conseil actionnable immédiat : une phrase concrète pour les prochains jours."
-        );
-        return linesON.join("\n");
+      if (els.toneInfoDesc) {
+        els.toneInfoDesc.textContent = state.mode === "ouinon"
+          ? "✦ Tirage en 3 Arcanes Majeurs : ce qui penche pour le OUI, ce qui freine, et l'issue la plus juste."
+          : meta.desc;
       }
-
-      if (state.mode === "croix") {
+      if (els.toneInfoCards) {
+        if (state.mode === "croix") {
           els.toneInfoCards.textContent = "Imposé : 4 majeurs (+ 0 à 3 mineurs)";
-        } else if (state.mode === "ouinon") {
-        if (majors.length < 3) {
-          els.wheelCompactInfo.textContent = `Tirage Oui / Non : tirez la carte ${majors.length + 1}/3 (${OUI_NON_POSITIONS[majors.length].label}).`;
-        } else {
-          els.wheelCompactInfo.textContent = "Tirage Oui / Non complet (3/3 Majeurs) — prêt pour le verdict Gemini !";
-        }
-      } else if (state.mode === "guide") {
+        } else if (state.mode === "guide") {
           els.toneInfoCards.textContent = "Imposé : 2 majeurs + 3 mineurs (5 cartes)";
         } else if (state.mode === "ouinon") {
           els.toneInfoCards.textContent = "Imposé : 3 arcanes majeurs (Oui / Non / Issue)";
@@ -1258,6 +1232,14 @@
       if (els.ouinonExamples) {
         els.ouinonExamples.classList.toggle("hidden", !isOuinon);
         els.ouinonExamples.classList.toggle("flex", isOuinon);
+      }
+      if (els.toneSelectorWrap) {
+        els.toneSelectorWrap.classList.toggle("hidden", isOuinon);
+      }
+      if (isOuinon) {
+        els.intentionInput.placeholder = "Ex. : Est-ce le bon moment pour accepter cette proposition / envoyer ce message ?";
+      } else if (isGuide || isCroix) {
+        setRandomIntentionPlaceholder();
       }
       els.singleWheelContainer.classList.toggle("hidden", !isLibre);
       els.singleWheelContainer.classList.toggle("flex", isLibre);
@@ -1522,31 +1504,6 @@
         return;
       }
 
-      if (state.mode === "ouinon") {
-        const linesON = [
-          "Agis comme un praticien du tarot Rider-Waite-Smith lucide, direct et nuancé. Voici un tirage Oui / Non en 3 Arcanes Majeurs. Tranche sans blabla tout en restant juste et ancré dans le réel.",
-          ""
-        ];
-        if (state.intention) linesON.push(`Question : ${state.intention}`, "");
-        linesON.push("Tirage (3 Arcanes Majeurs) :");
-        majors.slice(0, 3).forEach((c, i) => {
-          const pos = OUI_NON_POSITIONS[i];
-          const pol = getPolarityMeta(c.id).label;
-          const rich = CARD_DETAILS[String(c.id)];
-          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
-          linesON.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} [${pol}] (${c.keyword}${detail})`);
-        });
-        linesON.push(
-          "",
-          "Structure ta réponse exactement ainsi :",
-          "1) Verdict clair en première ligne : choisis une seule formule parmi « Tendance OUI », « Tendance OUI, mais à une condition », « Tendance NON pour l'instant » ou « Tendance NON ».",
-          "2) Pourquoi (les 3 cartes) : résumé rapide de ce qui pousse vers le oui, ce qui freine, et ce que tranche la 3e carte.",
-          "3) La nuance / condition clé : ce qu'il faut ajuster ou attendre si la réponse n'est pas un oui franc.",
-          "4) Un conseil actionnable immédiat : une phrase concrète pour les prochains jours."
-        );
-        return linesON.join("\n");
-      }
-
       if (state.mode === "croix") {
         const { majors, minors } = getCounts();
         els.emptyDrawState.classList.add("hidden");
@@ -1657,31 +1614,6 @@
       const lines = [meta.intro, ""];
       if (state.mode !== "libre" && state.intention) {
         lines.push(`Question / Contexte : ${state.intention}`, "");
-      }
-
-      if (state.mode === "ouinon") {
-        const linesON = [
-          "Agis comme un praticien du tarot Rider-Waite-Smith lucide, direct et nuancé. Voici un tirage Oui / Non en 3 Arcanes Majeurs. Tranche sans blabla tout en restant juste et ancré dans le réel.",
-          ""
-        ];
-        if (state.intention) linesON.push(`Question : ${state.intention}`, "");
-        linesON.push("Tirage (3 Arcanes Majeurs) :");
-        majors.slice(0, 3).forEach((c, i) => {
-          const pos = OUI_NON_POSITIONS[i];
-          const pol = getPolarityMeta(c.id).label;
-          const rich = CARD_DETAILS[String(c.id)];
-          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
-          linesON.push(`- ${pos.label} (${pos.desc}) : ${c.id} — ${c.name} [${pol}] (${c.keyword}${detail})`);
-        });
-        linesON.push(
-          "",
-          "Structure ta réponse exactement ainsi :",
-          "1) Verdict clair en première ligne : choisis une seule formule parmi « Tendance OUI », « Tendance OUI, mais à une condition », « Tendance NON pour l'instant » ou « Tendance NON ».",
-          "2) Pourquoi (les 3 cartes) : résumé rapide de ce qui pousse vers le oui, ce qui freine, et ce que tranche la 3e carte.",
-          "3) La nuance / condition clé : ce qu'il faut ajuster ou attendre si la réponse n'est pas un oui franc.",
-          "4) Un conseil actionnable immédiat : une phrase concrète pour les prochains jours."
-        );
-        return linesON.join("\n");
       }
 
       if (state.mode === "croix") {
