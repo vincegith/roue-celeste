@@ -532,8 +532,8 @@
       intentionValidated: false,
       drawn: [],
       wheels: {
-        major: { cards: MAJOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, rafId: null },
-        minor: { cards: MINOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, rafId: null }
+        major: { cards: MAJOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, slowDownTimer: null, rafId: null },
+        minor: { cards: MINOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, slowDownTimer: null, rafId: null }
       }
     };
 
@@ -1036,7 +1036,7 @@
 
       wheel.angle += wheel.velocity;
       if (wheel.isSlowingDown) {
-        wheel.velocity *= 0.962;
+        wheel.velocity *= 0.945;
         if (wheel.velocity < 0.002) {
           wheel.velocity = 0;
           wheel.isSlowingDown = false;
@@ -1067,8 +1067,14 @@
       if (wheel.isSpinning) return;
 
       wheel.isSpinning = true;
-      wheel.isSlowingDown = true; // Toujours en arrêt progressif fluide
-      wheel.velocity = 0.28 + Math.random() * 0.14;
+      wheel.isSlowingDown = false;
+      wheel.velocity = 0.28 + Math.random() * 0.12;
+      if (wheel.slowDownTimer) clearTimeout(wheel.slowDownTimer);
+      // Rotation à pleine vitesse entre 2 et 4 secondes avant le ralentissement progressif
+      const spinDuration = 2000 + Math.random() * 2000;
+      wheel.slowDownTimer = setTimeout(() => {
+        wheel.isSlowingDown = true;
+      }, spinDuration);
       updateWheelsUI();
       animateWheel(kind);
     }
