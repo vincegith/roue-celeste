@@ -168,6 +168,28 @@
       </div>
     </section>
 
+    <!-- ==================== BLOC SÉLECTEUR MODE LIBRE ==================== -->
+    <section id="libre-preset-section" class="panel hidden rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-serif-title text-sm font-semibold uppercase tracking-wider text-amber-200">
+            ✦ Type de tirage libre
+          </h2>
+          <p id="libre-preset-desc" class="mt-0.5 text-xs text-slate-400">
+            Tire autant de cartes que tu veux, majeures ou mineures, sans limite ni question.
+          </p>
+        </div>
+        <select id="libre-preset-select" class="w-full rounded-xl border border-amber-300/40 bg-[#090e1a] px-3.5 py-2 text-xs font-medium text-amber-200 outline-none focus:border-amber-300 sm:w-auto sm:text-sm">
+          <option value="total">∞ Libre total (sans limite)</option>
+          <option value="ppf">⚡ Passé / Présent / Futur (3 cartes)</option>
+          <option value="pcc">⚖️ Pour / Contre / Conseil (3 cartes)</option>
+          <option value="cce">🧠 Corps / Cœur / Esprit (3 cartes)</option>
+          <option value="energies">🌙 Les 4 énergies du moment (4 cartes)</option>
+          <option value="meteo">✨ Météo complète (5 cartes)</option>
+        </select>
+      </div>
+    </section>
+
     <!-- ==================== BLOC DOUBLE ROUE COMPACT ==================== -->
     <section id="wheel-section" class="panel rounded-2xl p-4 sm:p-5">
       <!-- Bandeau explication ultra-compact -->
@@ -517,6 +539,68 @@
       { idx: 3, label: "4 • Évolution", desc: "Direction probable, mouvement à venir" }
     ];
 
+    const LIBRE_PRESETS = {
+      total: {
+        label: "Libre total",
+        desc: "Tire autant de cartes que tu veux, majeures ou mineures, sans limite ni question.",
+        max: null,
+        slots: null
+      },
+      ppf: {
+        label: "Passé / Présent / Futur",
+        desc: "Idéal pour faire le point rapidement sur la dynamique d'une situation.",
+        max: 3,
+        slots: [
+          { label: "1 • Passé / Acquis", desc: "Ce qui a mené à la situation actuelle" },
+          { label: "2 • Présent / Enjeu", desc: "Ce qui se joue maintenant" },
+          { label: "3 • Direction / À venir", desc: "L'évolution probable" }
+        ]
+      },
+      pcc: {
+        label: "Pour / Contre / Conseil",
+        desc: "Idéal pour une hésitation ou un choix simple.",
+        max: 3,
+        slots: [
+          { label: "1 • Ce qui pèse pour", desc: "Points positifs, appuis" },
+          { label: "2 • Ce qui freine", desc: "Vigilance, obstacle ou doute" },
+          { label: "3 • La clé / Conseil", desc: "Attitude ou piste juste" }
+        ]
+      },
+      cce: {
+        label: "Corps / Cœur / Esprit",
+        desc: "Un bilan intérieur rapide (énergie physique, ressenti émotionnel, mental).",
+        max: 3,
+        slots: [
+          { label: "1 • Corps", desc: "Concret, énergie, ancrage" },
+          { label: "2 • Cœur", desc: "Émotions, liens, ressenti" },
+          { label: "3 • Esprit", desc: "Mental, clarté, pensées" }
+        ]
+      },
+      energies: {
+        label: "Les 4 énergies du moment",
+        desc: "Pour prendre la météo de la semaine ou du mois.",
+        max: 4,
+        slots: [
+          { label: "1 • Mon élan", desc: "Ce qui te pousse en avant" },
+          { label: "2 • Mon défi", desc: "Ce qui demande attention" },
+          { label: "3 • Ma ressource", desc: "Ta force disponible" },
+          { label: "4 • Synthèse / Clé", desc: "Le fil conducteur" }
+        ]
+      },
+      meteo: {
+        label: "Météo complète",
+        desc: "Un tirage libre généreux mais cadré en 5 cartes.",
+        max: 5,
+        slots: [
+          { label: "1 • Énergie centrale", desc: "Le climat principal" },
+          { label: "2 • Ce qui me porte", desc: "Soutien, opportunité" },
+          { label: "3 • Ce qui me freine", desc: "Tension ou limite" },
+          { label: "4 • L'inattendu", desc: "Surprise ou angle mort" },
+          { label: "5 • Le conseil", desc: "Piste d'action ou d'attitude" }
+        ]
+      }
+    };
+
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
       "Ex. : Comment aborder mon prochain projet professionnel ?",
@@ -528,6 +612,7 @@
     // ==================== 2. ÉTAT DE L'APPLICATION ====================
     const state = {
       mode: "croix",
+      librePreset: "total",
       intention: "",
       intentionValidated: false,
       drawn: [],
@@ -549,6 +634,9 @@
       closeHistoryBtn: document.getElementById("close-history-btn"),
       historyList: document.getElementById("history-list"),
       guidedQuestionSection: document.getElementById("guided-question-section"),
+      librePresetSection: document.getElementById("libre-preset-section"),
+      librePresetSelect: document.getElementById("libre-preset-select"),
+      librePresetDesc: document.getElementById("libre-preset-desc"),
       questionFormView: document.getElementById("question-form-view"),
       questionBannerView: document.getElementById("question-banner-view"),
       intentionInput: document.getElementById("intention-input"),
@@ -657,6 +745,12 @@
       const limits = getWheelLimits();
       const other = kind === "major" ? "minor" : "major";
       if (state.wheels[other].isSpinning) return true;
+
+      if (state.mode === "libre") {
+        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
+        if (preset.max !== null && state.drawn.length >= preset.max) return true;
+        return kind === "major" ? majors.length >= limits.majorMax : minors.length >= limits.minorMax;
+      }
 
       if (kind === "major") {
         return majors.length >= limits.majorMax;
@@ -985,7 +1079,15 @@
           els.wheelCompactInfo.textContent = "Tirage guidé complet — prêt pour l'analyse Gemini !";
         }
       } else {
-        els.wheelCompactInfo.textContent = "Mode libre : lancez la roue des Majeurs ou des Mineurs à votre rythme.";
+        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
+        if (preset.max === null) {
+          els.wheelCompactInfo.textContent = "Mode libre total : lancez la roue des Majeurs ou des Mineurs à votre rythme.";
+        } else if (state.drawn.length < preset.max) {
+          const nextSlot = preset.slots[state.drawn.length];
+          els.wheelCompactInfo.textContent = `« ${preset.label} » : tirez la carte ${state.drawn.length + 1}/${preset.max} (${nextSlot.label}).`;
+        } else {
+          els.wheelCompactInfo.textContent = `Tirage « ${preset.label} » complet — prêt pour l'analyse Gemini !`;
+        }
       }
 
       drawSingleWheel(els.canvasMajor, ctxMajor, "major");
@@ -1010,6 +1112,13 @@
       els.tabCroix.className = isCroix ? activeTab : idleTab;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
+      els.librePresetSection.classList.toggle("hidden", !isLibre);
+      if (isLibre) {
+        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
+        els.librePresetSelect.value = state.librePreset;
+        els.librePresetDesc.textContent = preset.desc;
+      }
+
       els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
       els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
@@ -1086,10 +1195,15 @@
       }
 
       if (!skipLimit) {
-        const { majors, minors } = getCounts();
-        const limits = getWheelLimits();
-        if (card.type === "major" && majors.length >= limits.majorMax) return;
-        if (card.type === "minor" && minors.length >= limits.minorMax) return;
+        if (state.mode === "libre") {
+          const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
+          if (preset.max !== null && state.drawn.length >= preset.max) return;
+        } else {
+          const { majors, minors } = getCounts();
+          const limits = getWheelLimits();
+          if (card.type === "major" && majors.length >= limits.majorMax) return;
+          if (card.type === "minor" && minors.length >= limits.minorMax) return;
+        }
       }
 
       state.drawn.push(card);
@@ -1220,7 +1334,8 @@
 
       renderAnalysisSummary();
 
-      if (count === 0 && state.mode !== "croix") {
+      const isLibreWithSlots = state.mode === "libre" && LIBRE_PRESETS[state.librePreset]?.slots;
+      if (count === 0 && state.mode !== "croix" && !isLibreWithSlots) {
         els.emptyDrawState.classList.remove("hidden");
         els.drawnCardsContainer.classList.add("hidden");
         els.drawnCardsContainer.innerHTML = "";
@@ -1288,11 +1403,33 @@
           </div>
         `;
       } else {
-        els.drawnCardsContainer.innerHTML = `
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            ${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}
-          </div>
-        `;
+        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
+        if (preset.slots) {
+          const gridCols = preset.max === 4 ? "sm:grid-cols-2 md:grid-cols-4" : preset.max === 5 ? "sm:grid-cols-3 md:grid-cols-5" : "sm:grid-cols-3";
+          els.drawnCardsContainer.innerHTML = `
+            <div class="grid grid-cols-1 gap-3 ${gridCols}">
+              ${preset.slots.map((slot, idx) => {
+                const card = state.drawn[idx];
+                if (!card) {
+                  return `
+                    <div class="flex h-full min-h-[190px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center">
+                      <span class="text-lg font-bold text-amber-300/60">${idx + 1}</span>
+                      <p class="mt-1 text-xs font-semibold text-slate-300">${slot.label}</p>
+                      <p class="mt-0.5 text-[10px] text-slate-500">${slot.desc}</p>
+                    </div>
+                  `;
+                }
+                return renderCardHTML(card, slot.label, true);
+              }).join("")}
+            </div>
+          `;
+        } else {
+          els.drawnCardsContainer.innerHTML = `
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+              ${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}
+            </div>
+          `;
+        }
       }
     }
 
@@ -1327,6 +1464,19 @@
         return lines.join("\n");
       }
 
+      if (state.mode === "libre" && LIBRE_PRESETS[state.librePreset]?.slots) {
+        const preset = LIBRE_PRESETS[state.librePreset];
+        lines.push(`Type de tirage libre : ${preset.label} (${preset.max} cartes)`, "");
+        state.drawn.forEach((c, i) => {
+          const slot = preset.slots[i];
+          const rich = CARD_DETAILS[String(c.id)];
+          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
+          lines.push(`- ${slot.label} (${slot.desc}) : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}${detail}`);
+        });
+        lines.push("", "Structure ta réponse clairement en respectant la position de chaque carte, une synthèse globale et un conseil pratique.");
+        return lines.join("\n");
+      }
+
       if (majors.length) {
         lines.push("Arcanes Majeurs :");
         majors.forEach((c, i) => {
@@ -1358,6 +1508,16 @@
     els.tabLibre.addEventListener("click", () => { state.mode = "libre"; updateModeUI(); });
     els.tabGuide.addEventListener("click", () => { state.mode = "guide"; updateModeUI(); });
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
+
+    els.librePresetSelect.addEventListener("change", () => {
+      state.librePreset = els.librePresetSelect.value;
+      const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
+      if (preset.max !== null && state.drawn.length > preset.max) {
+        state.drawn = state.drawn.slice(0, preset.max);
+        showToast(`Ajusté à ${preset.max} cartes pour « ${preset.label} ».`);
+      }
+      updateModeUI();
+    });
 
     els.dailyCardBtn.addEventListener("click", openDailyCard);
     els.historyBtn.addEventListener("click", () => {
