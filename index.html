@@ -99,9 +99,6 @@
         </nav>
 
         <div class="flex items-center gap-1.5">
-          <button id="daily-card-btn" type="button" title="Carte du jour" class="rounded-full border border-amber-300/35 bg-[#0d1526] px-3 py-2 text-xs font-medium text-amber-200 transition hover:border-amber-300/70">
-            ☀ Jour
-          </button>
           <button id="history-btn" type="button" title="Journal des tirages" class="rounded-full border border-slate-600/70 bg-[#0d1526] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200">
             📖 Journal
           </button>
@@ -115,7 +112,7 @@
 
   <main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
 
-    <!-- ==================== BLOC QUESTION + TONALITÉ ==================== -->
+    <!-- ==================== BLOC QUESTION (Guidé / En croix) ==================== -->
     <section id="guided-question-section" class="panel hidden rounded-2xl p-4 sm:p-5">
       <div id="question-form-view">
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -124,16 +121,6 @@
             <h2 class="font-serif-title text-sm font-semibold uppercase tracking-wider text-amber-200">
               Votre question / intention
             </h2>
-          </div>
-          <!-- Tonalité de lecture intégrée ici -->
-          <div class="flex items-center gap-2 text-xs">
-            <span class="text-slate-400">Tonalité :</span>
-            <select id="gemini-tone-select" class="rounded-full border border-amber-300/40 bg-[#090e1a] px-3 py-1 text-xs text-amber-200 outline-none focus:border-amber-300">
-              <option value="psychologique">Psychologique &amp; Jungienne</option>
-              <option value="concret">Concrète &amp; actionnable</option>
-              <option value="poetique">Intuitive &amp; poétique</option>
-              <option value="reve">Interprétation de rêve</option>
-            </select>
           </div>
         </div>
         <div class="flex flex-col gap-2.5 sm:flex-row">
@@ -168,36 +155,14 @@
       </div>
     </section>
 
-    <!-- ==================== BLOC SÉLECTEUR MODE LIBRE ==================== -->
-    <section id="libre-preset-section" class="panel hidden rounded-2xl p-4 sm:p-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="font-serif-title text-sm font-semibold uppercase tracking-wider text-amber-200">
-            ✦ Type de tirage libre
-          </h2>
-          <p id="libre-preset-desc" class="mt-0.5 text-xs text-slate-400">
-            Tire autant de cartes que tu veux, majeures ou mineures, sans limite ni question.
-          </p>
-        </div>
-        <select id="libre-preset-select" class="w-full rounded-xl border border-amber-300/40 bg-[#090e1a] px-3.5 py-2 text-xs font-medium text-amber-200 outline-none focus:border-amber-300 sm:w-auto sm:text-sm">
-          <option value="total">∞ Libre total (sans limite)</option>
-          <option value="ppf">⚡ Passé / Présent / Futur (3 cartes)</option>
-          <option value="pcc">⚖️ Pour / Contre / Conseil (3 cartes)</option>
-          <option value="cce">🧠 Corps / Cœur / Esprit (3 cartes)</option>
-          <option value="energies">🌙 Les 4 énergies du moment (4 cartes)</option>
-          <option value="meteo">✨ Météo complète (5 cartes)</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- ==================== BLOC DOUBLE ROUE COMPACT ==================== -->
+    <!-- ==================== BLOC ROUES (1 roue 78 en Libre, 2 roues en Guidé/Croix) ==================== -->
     <section id="wheel-section" class="panel rounded-2xl p-4 sm:p-5">
       <!-- Bandeau explication ultra-compact -->
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/15 pb-3">
         <div class="flex items-center gap-2">
           <span id="wheel-step-badge" class="hidden h-5 w-5 items-center justify-center rounded-full bg-amber-300/20 text-[11px] font-bold text-amber-300">2</span>
           <p id="wheel-compact-info" class="text-xs text-slate-300">
-            Cliquez sur une roue ou son bouton pour lancer — arrêt progressif automatique.
+            Cliquez sur la roue ou son bouton pour lancer — arrêt progressif automatique.
           </p>
         </div>
         <div id="wheel-lock-notice" class="hidden rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[11px] text-amber-200">
@@ -205,7 +170,42 @@
         </div>
       </div>
 
-      <!-- Grille des 2 roues côte à côte -->
+      <!-- ROUE UNIQUE 78 ARCANES (MODE LIBRE ÉPURÉ) -->
+      <div id="single-wheel-container" class="hidden flex-col items-center">
+        <div class="flex w-full max-w-[340px] flex-col items-center rounded-xl border border-amber-400/30 bg-[#090e1a]/60 p-4 transition">
+          <button
+            id="trigger-all-btn"
+            type="button"
+            class="mb-3 flex w-full items-center justify-between rounded-full border border-amber-400/45 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <span>✦ Les 78 Arcanes (Libre)</span>
+            <span id="counter-all-text" class="rounded-full bg-[#090e1a]/70 px-2 py-0.5 text-[11px]">0 / 5</span>
+          </button>
+
+          <div id="all-wheel-wrapper" class="relative mx-auto aspect-square w-full max-w-[290px] transition duration-300">
+            <div class="pointer-events-none absolute -top-1.5 left-1/2 z-10 -translate-x-1/2">
+              <svg class="h-5 w-5 text-amber-300 drop-shadow-[0_2px_6px_rgba(232,199,102,0.7)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21L4 6h16L12 21z" />
+              </svg>
+            </div>
+            <canvas id="tarot-wheel-all" aria-label="Roue des 78 Arcanes"></canvas>
+            <button
+              id="all-center-btn"
+              type="button"
+              aria-label="Lancer la roue des 78 arcanes"
+              class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-amber-300/80 bg-[#0d1528]/95 text-amber-200 shadow-[0_0_20px_rgba(232,199,102,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40"
+            >
+              <span id="all-center-icon" class="text-lg leading-none">▶</span>
+              <span id="all-center-label" class="mt-0.5 text-[9px] font-bold uppercase tracking-widest">Play</span>
+            </button>
+          </div>
+          <p class="mt-3 text-center text-[11px] text-slate-400">
+            Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.
+          </p>
+        </div>
+      </div>
+
+      <!-- Grille des 2 roues côte à côte (MODE GUIDÉ & EN CROIX) -->
       <div id="wheels-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <!-- ROUE GAUCHE : ARCANES MAJEURS (22) -->
         <div id="major-wheel-card" class="flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/60 p-3.5 transition">
@@ -228,7 +228,7 @@
             <button
               id="major-center-btn"
               type="button"
-              aria-label="Lancer ou arrêter la roue des Majeurs"
+              aria-label="Lancer la roue des Majeurs"
               class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-amber-300/80 bg-[#0d1528]/95 text-amber-200 shadow-[0_0_20px_rgba(232,199,102,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40"
             >
               <span id="major-center-icon" class="text-lg leading-none">▶</span>
@@ -258,7 +258,7 @@
             <button
               id="minor-center-btn"
               type="button"
-              aria-label="Lancer ou arrêter la roue des Mineurs"
+              aria-label="Lancer la roue des Mineurs"
               class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-sky-300/80 bg-[#0d1528]/95 text-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40"
             >
               <span id="minor-center-icon" class="text-lg leading-none">▶</span>
@@ -289,7 +289,7 @@
       </div>
 
       <div id="empty-draw-state" class="rounded-xl border border-dashed border-slate-700 bg-[#090e1a]/40 px-4 py-8 text-center text-xs text-slate-400 sm:text-sm">
-        Aucune carte tirée pour l'instant. Cliquez sur <strong class="text-amber-200">Arcanes Majeurs</strong> ou sur la roue de gauche pour commencer.
+        Aucune carte tirée pour l'instant. Cliquez sur la roue pour commencer.
       </div>
 
       <div id="drawn-cards-container" class="hidden flex-col gap-5"></div>
@@ -302,8 +302,18 @@
         <div id="analysis-summary-content" class="mt-2 flex flex-wrap gap-2 text-slate-200"></div>
       </div>
 
-      <!-- Actions Prompt & Sauvegarde (uniquement en bas) -->
-      <div class="mt-6 flex flex-col items-center gap-3">
+      <!-- ==================== SÉLECTEUR DE TONALITÉ + BOUTONS GEMINI EN BAS ==================== -->
+      <div class="mt-6 flex flex-col items-center gap-3 border-t border-amber-400/15 pt-5">
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-slate-400">Tonalité de la lecture :</span>
+          <select id="gemini-tone-select" class="rounded-full border border-amber-300/45 bg-[#090e1a] px-3.5 py-1.5 text-xs font-medium text-amber-200 outline-none focus:border-amber-300">
+            <option value="psychologique">Psychologique</option>
+            <option value="concret">Concrète</option>
+            <option value="poetique">Intuitive</option>
+            <option value="reve">Rêve</option>
+          </select>
+        </div>
+
         <p id="gemini-hint" class="hidden max-w-md text-center text-xs text-amber-200/85">
           Le prompt complet est copié automatiquement : clique sur <strong>Analyser avec Gemini</strong> puis fais <strong>Ctrl+V</strong> dans Gemini.
         </p>
@@ -312,11 +322,11 @@
           <button id="gemini-btn" type="button" class="btn-gold hidden rounded-full px-6 py-3 text-sm font-semibold transition">
             ✦ Analyser avec Gemini
           </button>
-          <button id="save-history-btn" type="button" class="hidden rounded-full border border-emerald-400/50 bg-emerald-400/10 px-5 py-3 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20">
-            Sauvegarder au journal
-          </button>
           <button id="copy-bottom-btn" type="button" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-5 py-3 text-sm font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-200">
             Copier le prompt
+          </button>
+          <button id="save-history-btn" type="button" class="hidden rounded-full border border-emerald-400/50 bg-emerald-400/10 px-5 py-3 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20">
+            Sauvegarder au journal
           </button>
           <button id="reset-btn" type="button" class="rounded-full border border-slate-600/70 bg-transparent px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-rose-400/60 hover:text-rose-200">
             Réinitialiser
@@ -358,9 +368,35 @@
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden max-w-[92vw] -translate-x-1/2 rounded-xl border border-amber-300/50 bg-[#0d1528]/95 px-5 py-3 text-center text-xs font-medium text-amber-100 shadow-2xl sm:text-sm"></div>
 
   <script>
-    // ==================== 0. AUDIO DOUX (BIP UNIQUEMENT À LA SÉLECTION) ====================
+    // ==================== 0. AUDIO DOUX & HASARD CRYPTOGRAPHIQUE ====================
     let audioCtx = null;
     let soundEnabled = localStorage.getItem('tarot_sound') !== 'off';
+
+    // Vrai hasard uniforme via crypto.getRandomValues (sans biais modulo)
+    function cryptoRandomInt(max) {
+      if (max <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const range = 0x100000000;
+        const limit = range - (range % max);
+        const buf = new Uint32Array(1);
+        let val;
+        do {
+          window.crypto.getRandomValues(buf);
+          val = buf[0];
+        } while (val >= limit);
+        return val % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function cryptoRandomFloat() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return buf[0] / 0x100000000;
+      }
+      return Math.random();
+    }
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -539,68 +575,6 @@
       { idx: 3, label: "4 • Évolution", desc: "Direction probable, mouvement à venir" }
     ];
 
-    const LIBRE_PRESETS = {
-      total: {
-        label: "Libre total",
-        desc: "Tire autant de cartes que tu veux, majeures ou mineures, sans limite ni question.",
-        max: null,
-        slots: null
-      },
-      ppf: {
-        label: "Passé / Présent / Futur",
-        desc: "Idéal pour faire le point rapidement sur la dynamique d'une situation.",
-        max: 3,
-        slots: [
-          { label: "1 • Passé / Acquis", desc: "Ce qui a mené à la situation actuelle" },
-          { label: "2 • Présent / Enjeu", desc: "Ce qui se joue maintenant" },
-          { label: "3 • Direction / À venir", desc: "L'évolution probable" }
-        ]
-      },
-      pcc: {
-        label: "Pour / Contre / Conseil",
-        desc: "Idéal pour une hésitation ou un choix simple.",
-        max: 3,
-        slots: [
-          { label: "1 • Ce qui pèse pour", desc: "Points positifs, appuis" },
-          { label: "2 • Ce qui freine", desc: "Vigilance, obstacle ou doute" },
-          { label: "3 • La clé / Conseil", desc: "Attitude ou piste juste" }
-        ]
-      },
-      cce: {
-        label: "Corps / Cœur / Esprit",
-        desc: "Un bilan intérieur rapide (énergie physique, ressenti émotionnel, mental).",
-        max: 3,
-        slots: [
-          { label: "1 • Corps", desc: "Concret, énergie, ancrage" },
-          { label: "2 • Cœur", desc: "Émotions, liens, ressenti" },
-          { label: "3 • Esprit", desc: "Mental, clarté, pensées" }
-        ]
-      },
-      energies: {
-        label: "Les 4 énergies du moment",
-        desc: "Pour prendre la météo de la semaine ou du mois.",
-        max: 4,
-        slots: [
-          { label: "1 • Mon élan", desc: "Ce qui te pousse en avant" },
-          { label: "2 • Mon défi", desc: "Ce qui demande attention" },
-          { label: "3 • Ma ressource", desc: "Ta force disponible" },
-          { label: "4 • Synthèse / Clé", desc: "Le fil conducteur" }
-        ]
-      },
-      meteo: {
-        label: "Météo complète",
-        desc: "Un tirage libre généreux mais cadré en 5 cartes.",
-        max: 5,
-        slots: [
-          { label: "1 • Énergie centrale", desc: "Le climat principal" },
-          { label: "2 • Ce qui me porte", desc: "Soutien, opportunité" },
-          { label: "3 • Ce qui me freine", desc: "Tension ou limite" },
-          { label: "4 • L'inattendu", desc: "Surprise ou angle mort" },
-          { label: "5 • Le conseil", desc: "Piste d'action ou d'attitude" }
-        ]
-      }
-    };
-
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
       "Ex. : Comment aborder mon prochain projet professionnel ?",
@@ -611,14 +585,14 @@
 
     // ==================== 2. ÉTAT DE L'APPLICATION ====================
     const state = {
-      mode: "croix",
-      librePreset: "total",
+      mode: "libre",
       intention: "",
       intentionValidated: false,
       drawn: [],
       wheels: {
-        major: { cards: MAJOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, slowDownTimer: null, rafId: null },
-        minor: { cards: MINOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, slowDownTimer: null, rafId: null }
+        all:   { cards: ALL_CARDS,    angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, slowDownTimer: null, rafId: null },
+        major: { cards: MAJOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, slowDownTimer: null, rafId: null },
+        minor: { cards: MINOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, slowDownTimer: null, rafId: null }
       }
     };
 
@@ -627,16 +601,12 @@
       tabLibre: document.getElementById("tab-libre"),
       tabGuide: document.getElementById("tab-guide"),
       tabCroix: document.getElementById("tab-croix"),
-      dailyCardBtn: document.getElementById("daily-card-btn"),
       historyBtn: document.getElementById("history-btn"),
       soundToggleBtn: document.getElementById("sound-toggle-btn"),
       historyDrawer: document.getElementById("history-drawer"),
       closeHistoryBtn: document.getElementById("close-history-btn"),
       historyList: document.getElementById("history-list"),
       guidedQuestionSection: document.getElementById("guided-question-section"),
-      librePresetSection: document.getElementById("libre-preset-section"),
-      librePresetSelect: document.getElementById("libre-preset-select"),
-      librePresetDesc: document.getElementById("libre-preset-desc"),
       questionFormView: document.getElementById("question-form-view"),
       questionBannerView: document.getElementById("question-banner-view"),
       intentionInput: document.getElementById("intention-input"),
@@ -648,6 +618,15 @@
       wheelStepBadge: document.getElementById("wheel-step-badge"),
       wheelCompactInfo: document.getElementById("wheel-compact-info"),
       wheelLockNotice: document.getElementById("wheel-lock-notice"),
+      singleWheelContainer: document.getElementById("single-wheel-container"),
+      wheelsGrid: document.getElementById("wheels-grid"),
+      triggerAllBtn: document.getElementById("trigger-all-btn"),
+      counterAllText: document.getElementById("counter-all-text"),
+      allWheelWrapper: document.getElementById("all-wheel-wrapper"),
+      canvasAll: document.getElementById("tarot-wheel-all"),
+      allCenterBtn: document.getElementById("all-center-btn"),
+      allCenterIcon: document.getElementById("all-center-icon"),
+      allCenterLabel: document.getElementById("all-center-label"),
       majorWheelCard: document.getElementById("major-wheel-card"),
       minorWheelCard: document.getElementById("minor-wheel-card"),
       majorWheelWrapper: document.getElementById("major-wheel-wrapper"),
@@ -687,6 +666,7 @@
       modalRichDetails: document.getElementById("modal-rich-details")
     };
 
+    const ctxAll = els.canvasAll.getContext("2d");
     const ctxMajor = els.canvasMajor.getContext("2d");
     const ctxMinor = els.canvasMinor.getContext("2d");
     let toastTimer = null;
@@ -721,7 +701,7 @@
     }
 
     function setRandomIntentionPlaceholder() {
-      els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[Math.floor(Math.random() * INTENTION_PLACEHOLDERS.length)];
+      els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[cryptoRandomInt(INTENTION_PLACEHOLDERS.length)];
     }
 
     function getCounts() {
@@ -734,10 +714,14 @@
     function getWheelLimits() {
       if (state.mode === "croix") return { majorMax: 4, minorMax: 3, requireMajorsFirst: true };
       if (state.mode === "guide") return { majorMax: 2, minorMax: 3, requireMajorsFirst: true };
-      return { majorMax: 22, minorMax: 56, requireMajorsFirst: false };
+      return { allMax: 5 };
     }
 
     function isWheelLocked(kind) {
+      if (kind === "all") {
+        return state.drawn.length >= 5 || state.wheels.all.isSpinning;
+      }
+
       const needsQuestion = state.mode === "guide" || state.mode === "croix";
       if (needsQuestion && !state.intentionValidated) return true;
 
@@ -745,12 +729,6 @@
       const limits = getWheelLimits();
       const other = kind === "major" ? "minor" : "major";
       if (state.wheels[other].isSpinning) return true;
-
-      if (state.mode === "libre") {
-        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
-        if (preset.max !== null && state.drawn.length >= preset.max) return true;
-        return kind === "major" ? majors.length >= limits.majorMax : minors.length >= limits.minorMax;
-      }
 
       if (kind === "major") {
         return majors.length >= limits.majorMax;
@@ -817,21 +795,7 @@
       els.cardModal.classList.remove("flex");
     }
 
-    // ==================== 4b. CARTE DU JOUR & JOURNAL ====================
-    function openDailyCard() {
-      const today = new Date().toISOString().slice(0, 10);
-      const saved = JSON.parse(localStorage.getItem('tarot_daily_card') || 'null');
-      let cardId;
-      if (saved && saved.date === today) {
-        cardId = saved.id;
-      } else {
-        cardId = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)].id;
-        localStorage.setItem('tarot_daily_card', JSON.stringify({ date: today, id: cardId }));
-        playChime();
-      }
-      openCardModal(cardId, `☀ Carte du jour — ${new Date().toLocaleDateString('fr-FR')}`);
-    }
-
+    // ==================== 4b. JOURNAL ====================
     function getHistory() {
       try { return JSON.parse(localStorage.getItem('tarot_history') || '[]'); } catch (e) { return []; }
     }
@@ -913,9 +877,11 @@
       }).join('');
     }
 
-    // ==================== 5. RENDU DES DEUX ROUES ====================
+    // ==================== 5. RENDU DES ROUES ====================
     function resizeSingleCanvas(canvas, context, wrapper, kind) {
+      if (!wrapper || wrapper.offsetParent === null) return;
       const rect = wrapper.getBoundingClientRect();
+      if (rect.width < 10) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const size = Math.max(200, Math.floor(rect.width));
       canvas.width = size * dpr;
@@ -925,6 +891,7 @@
     }
 
     function resizeAllCanvases() {
+      resizeSingleCanvas(els.canvasAll, ctxAll, els.allWheelWrapper, "all");
       resizeSingleCanvas(els.canvasMajor, ctxMajor, els.majorWheelWrapper, "major");
       resizeSingleCanvas(els.canvasMinor, ctxMinor, els.minorWheelWrapper, "minor");
     }
@@ -933,6 +900,7 @@
       const wheel = state.wheels[kind];
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const size = canvas.width / dpr;
+      if (!size) return;
       const cx = size / 2;
       const cy = size / 2;
       const outerR = size * 0.47;
@@ -951,7 +919,7 @@
 
         let fill = "#0f172a";
         if (card.type === "major") {
-          fill = i % 2 === 0 ? "#182238" : "#111a2e";
+          fill = i % 2 === 0 ? "#202a42" : "#161f33";
         } else if (card.suit === "Bâtons") {
           fill = i % 2 === 0 ? "#241920" : "#1a1319";
         } else if (card.suit === "Coupes") {
@@ -971,7 +939,9 @@
         context.closePath();
         context.fillStyle = fill;
         context.fill();
-        context.strokeStyle = kind === "major" ? "rgba(232, 199, 102, 0.28)" : "rgba(56, 189, 248, 0.22)";
+        context.strokeStyle = card.type === "major"
+          ? "rgba(232, 199, 102, 0.35)"
+          : (kind === "all" ? "rgba(148, 163, 184, 0.22)" : "rgba(56, 189, 248, 0.22)");
         context.lineWidth = n > 30 ? 0.6 : 1;
         context.stroke();
 
@@ -981,16 +951,16 @@
         context.textAlign = "right";
         context.textBaseline = "middle";
         context.fillStyle = alreadyDrawn
-          ? "rgba(148,163,184,0.3)"
-          : (kind === "major" ? "#f3d982" : "#e2e8f0");
-        context.font = n <= 22 ? "600 8.5px Inter, sans-serif" : "500 7.5px Inter, sans-serif";
-        context.fillText(n <= 22 ? `${card.id} ${card.name.slice(0, 10)}` : `${card.id}`, outerR - 6, 0);
+          ? "rgba(148,163,184,0.28)"
+          : (card.type === "major" ? "#f3d982" : "#e2e8f0");
+        context.font = n <= 22 ? "600 8.5px Inter, sans-serif" : (n === 78 ? "500 6.5px Inter, sans-serif" : "500 7.5px Inter, sans-serif");
+        context.fillText(n <= 22 ? `${card.id} ${card.name.slice(0, 10)}` : `${card.id}`, outerR - 5, 0);
         context.restore();
       }
 
       context.beginPath();
       context.arc(cx, cy, outerR, 0, Math.PI * 2);
-      context.strokeStyle = kind === "major" ? "rgba(232, 199, 102, 0.7)" : "rgba(56, 189, 248, 0.65)";
+      context.strokeStyle = (kind === "major" || kind === "all") ? "rgba(232, 199, 102, 0.7)" : "rgba(56, 189, 248, 0.65)";
       context.lineWidth = 2;
       context.stroke();
 
@@ -1001,7 +971,7 @@
       context.arc(cx, cy, innerR, 0, Math.PI * 2);
       context.fillStyle = grad;
       context.fill();
-      context.strokeStyle = kind === "major" ? "rgba(232, 199, 102, 0.75)" : "rgba(56, 189, 248, 0.7)";
+      context.strokeStyle = (kind === "major" || kind === "all") ? "rgba(232, 199, 102, 0.75)" : "rgba(56, 189, 248, 0.7)";
       context.lineWidth = 1.5;
       context.stroke();
     }
@@ -1019,23 +989,40 @@
     function updateWheelsUI() {
       const { majors, minors } = getCounts();
       const limits = getWheelLimits();
+
+      if (state.mode === "libre") {
+        const allLocked = isWheelLocked("all");
+        els.counterAllText.textContent = `${state.drawn.length} / 5`;
+        els.triggerAllBtn.disabled = allLocked;
+        els.allCenterBtn.disabled = allLocked;
+        els.allWheelWrapper.classList.toggle("opacity-45", state.drawn.length >= 5);
+        els.allWheelWrapper.classList.toggle("pointer-events-none", allLocked);
+
+        const aSpin = state.wheels.all.isSpinning;
+        els.allCenterIcon.textContent = aSpin ? "…" : "▶";
+        els.allCenterLabel.textContent = aSpin ? "Roue" : "Play";
+
+        if (state.drawn.length < 3) {
+          els.wheelCompactInfo.textContent = `Tire entre 3 et 5 cartes parmi les 78 arcanes (${state.drawn.length}/5 tirée${state.drawn.length > 1 ? "s" : ""}).`;
+        } else if (state.drawn.length < 5) {
+          els.wheelCompactInfo.textContent = `${state.drawn.length} cartes tirées — tu peux analyser avec Gemini ou tirer encore ${5 - state.drawn.length} carte${5 - state.drawn.length > 1 ? "s" : ""}.`;
+        } else {
+          els.wheelCompactInfo.textContent = "5 cartes tirées (maximum atteint) — prêt pour l'analyse Gemini !";
+        }
+        drawSingleWheel(els.canvasAll, ctxAll, "all");
+        return;
+      }
+
       const majorLocked = isWheelLocked("major");
       const minorLocked = isWheelLocked("minor");
 
-      // Compteurs
-      if (state.mode === "libre") {
-        els.counterMajorText.textContent = `${majors.length} tirée${majors.length > 1 ? "s" : ""}`;
-        els.counterMinorText.textContent = `${minors.length} tirée${minors.length > 1 ? "s" : ""}`;
-      } else {
-        els.counterMajorText.textContent = majors.length >= limits.majorMax
-          ? `✓ ${majors.length} / ${limits.majorMax}`
-          : `${majors.length} / ${limits.majorMax}`;
-        els.counterMinorText.textContent = minors.length >= limits.minorMax
-          ? `✓ ${minors.length} / ${limits.minorMax}`
-          : `${minors.length} / ${limits.minorMax}`;
-      }
+      els.counterMajorText.textContent = majors.length >= limits.majorMax
+        ? `✓ ${majors.length} / ${limits.majorMax}`
+        : `${majors.length} / ${limits.majorMax}`;
+      els.counterMinorText.textContent = minors.length >= limits.minorMax
+        ? `✓ ${minors.length} / ${limits.minorMax}`
+        : `${minors.length} / ${limits.minorMax}`;
 
-      // États visuels et verrouillage
       els.triggerMajorBtn.disabled = majorLocked;
       els.majorCenterBtn.disabled = majorLocked;
       els.majorWheelWrapper.classList.toggle("opacity-40", majorLocked);
@@ -1050,7 +1037,6 @@
       els.minorWheelCard.classList.toggle("border-sky-300/60", !minorLocked);
       els.minorWheelCard.classList.toggle("border-sky-400/15", minorLocked);
 
-      // Boutons centraux
       const mSpin = state.wheels.major.isSpinning;
       els.majorCenterIcon.textContent = mSpin ? "…" : "▶";
       els.majorCenterLabel.textContent = mSpin ? "Roue" : "Play";
@@ -1059,8 +1045,7 @@
       els.minorCenterIcon.textContent = nSpin ? "…" : "▶";
       els.minorCenterLabel.textContent = nSpin ? "Roue" : "Play";
 
-      // Message compact d'état
-      if ((state.mode === "guide" || state.mode === "croix") && !state.intentionValidated) {
+      if (!state.intentionValidated) {
         els.wheelCompactInfo.textContent = "Posez et validez votre intention ci-dessus pour activer les roues.";
       } else if (state.mode === "croix") {
         if (majors.length < 4) {
@@ -1077,16 +1062,6 @@
           els.wheelCompactInfo.textContent = `Bascule auto sur les Mineurs : tirez ${3 - minors.length} carte${3 - minors.length > 1 ? "s" : ""}.`;
         } else {
           els.wheelCompactInfo.textContent = "Tirage guidé complet — prêt pour l'analyse Gemini !";
-        }
-      } else {
-        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
-        if (preset.max === null) {
-          els.wheelCompactInfo.textContent = "Mode libre total : lancez la roue des Majeurs ou des Mineurs à votre rythme.";
-        } else if (state.drawn.length < preset.max) {
-          const nextSlot = preset.slots[state.drawn.length];
-          els.wheelCompactInfo.textContent = `« ${preset.label} » : tirez la carte ${state.drawn.length + 1}/${preset.max} (${nextSlot.label}).`;
-        } else {
-          els.wheelCompactInfo.textContent = `Tirage « ${preset.label} » complet — prêt pour l'analyse Gemini !`;
         }
       }
 
@@ -1112,12 +1087,9 @@
       els.tabCroix.className = isCroix ? activeTab : idleTab;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
-      els.librePresetSection.classList.toggle("hidden", !isLibre);
-      if (isLibre) {
-        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
-        els.librePresetSelect.value = state.librePreset;
-        els.librePresetDesc.textContent = preset.desc;
-      }
+      els.singleWheelContainer.classList.toggle("hidden", !isLibre);
+      els.singleWheelContainer.classList.toggle("flex", isLibre);
+      els.wheelsGrid.classList.toggle("hidden", isLibre);
 
       els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
@@ -1134,11 +1106,18 @@
         updateToneBadge();
       }
 
+      resizeAllCanvases();
       updateWheelsUI();
       renderDrawnCards();
     }
 
-    // ==================== 7. ANIMATION (ARRÊT PROGRESSIF AUTO, SANS TIC-TAC) ====================
+    // ==================== 7. ANIMATION (HASARD UNIFORME CRYPTO + ARRÊT PRÉCIS) ====================
+    function getWheelCanvasAndCtx(kind) {
+      if (kind === "all") return { canvas: els.canvasAll, ctx: ctxAll };
+      if (kind === "major") return { canvas: els.canvasMajor, ctx: ctxMajor };
+      return { canvas: els.canvasMinor, ctx: ctxMinor };
+    }
+
     function animateWheel(kind) {
       const wheel = state.wheels[kind];
       if (!wheel.isSpinning && !wheel.isSlowingDown) return;
@@ -1150,14 +1129,16 @@
           wheel.velocity = 0;
           wheel.isSlowingDown = false;
           wheel.isSpinning = false;
-          const card = wheel.cards[getTopIndex(kind)];
+          const card = wheel.targetIndex !== null ? wheel.cards[wheel.targetIndex] : wheel.cards[getTopIndex(kind)];
+          wheel.targetIndex = null;
           if (card) addCardToDraw(card);
           updateWheelsUI();
           return;
         }
       }
 
-      drawSingleWheel(kind === "major" ? els.canvasMajor : els.canvasMinor, kind === "major" ? ctxMajor : ctxMinor, kind);
+      const { canvas, ctx } = getWheelCanvasAndCtx(kind);
+      drawSingleWheel(canvas, ctx, kind);
       wheel.rafId = requestAnimationFrame(() => animateWheel(kind));
     }
 
@@ -1166,7 +1147,9 @@
       if (isWheelLocked(kind)) {
         const { majors } = getCounts();
         const limits = getWheelLimits();
-        if (kind === "minor" && limits.requireMajorsFirst && majors.length < limits.majorMax) {
+        if (kind === "all" && state.drawn.length >= 5) {
+          showToast("Limite de 5 cartes atteinte. Réinitialise pour relancer.");
+        } else if (kind === "minor" && limits.requireMajorsFirst && majors.length < limits.majorMax) {
           showToast(`Commence par tirer les ${limits.majorMax} Arcanes Majeurs.`);
         }
         return;
@@ -1175,15 +1158,33 @@
       const wheel = state.wheels[kind];
       if (wheel.isSpinning) return;
 
+      // Sélection uniforme cryptographique parmi les cartes non encore tirées
+      const availableIndices = [];
+      for (let i = 0; i < wheel.cards.length; i++) {
+        if (!state.drawn.some(d => d.id === wheel.cards[i].id)) availableIndices.push(i);
+      }
+      if (!availableIndices.length) return;
+
+      const chosenPos = availableIndices[cryptoRandomInt(availableIndices.length)];
+      wheel.targetIndex = chosenPos;
+
+      // Calcul d'un arrêt doux exact sur le segment choisi
+      const slice = (Math.PI * 2) / wheel.cards.length;
+      const offsetInSlice = (0.2 + cryptoRandomFloat() * 0.6) * slice;
+      const desiredAngle = -(chosenPos * slice + offsetInSlice);
+      const turns = 4 + cryptoRandomInt(3);
+      let currentMod = wheel.angle % (Math.PI * 2);
+      if (currentMod < 0) currentMod += Math.PI * 2;
+      let targetMod = desiredAngle % (Math.PI * 2);
+      if (targetMod < 0) targetMod += Math.PI * 2;
+      let delta = targetMod - currentMod;
+      if (delta <= 0) delta += Math.PI * 2;
+      const totalDistance = turns * Math.PI * 2 + delta;
+
       wheel.isSpinning = true;
-      wheel.isSlowingDown = false;
-      wheel.velocity = 0.28 + Math.random() * 0.12;
-      if (wheel.slowDownTimer) clearTimeout(wheel.slowDownTimer);
-      // Rotation à pleine vitesse entre 2 et 4 secondes avant le ralentissement progressif
-      const spinDuration = 2000 + Math.random() * 2000;
-      wheel.slowDownTimer = setTimeout(() => {
-        wheel.isSlowingDown = true;
-      }, spinDuration);
+      wheel.isSlowingDown = true;
+      // v_final ≈ v0 * (0.945^k) => distance ≈ v0 / (1 - 0.945)
+      wheel.velocity = totalDistance * (1 - 0.945);
       updateWheelsUI();
       animateWheel(kind);
     }
@@ -1196,8 +1197,7 @@
 
       if (!skipLimit) {
         if (state.mode === "libre") {
-          const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
-          if (preset.max !== null && state.drawn.length >= preset.max) return;
+          if (state.drawn.length >= 5) return;
         } else {
           const { majors, minors } = getCounts();
           const limits = getWheelLimits();
@@ -1207,14 +1207,15 @@
       }
 
       state.drawn.push(card);
-      playChime(); // Seul bip doux conservé
+      playChime();
       renderDrawnCards();
 
-      // Bascule auto vers les Mineurs quand les Majeurs sont finis
-      const { majors } = getCounts();
-      const limits = getWheelLimits();
-      if (card.type === "major" && limits.requireMajorsFirst && majors.length === limits.majorMax) {
-        showToast("Majeurs complets ! Passage automatique aux Arcanes Mineurs.", 3000);
+      if (state.mode !== "libre") {
+        const { majors } = getCounts();
+        const limits = getWheelLimits();
+        if (card.type === "major" && limits.requireMajorsFirst && majors.length === limits.majorMax) {
+          showToast("Majeurs complets ! Passage automatique aux Arcanes Mineurs.", 3000);
+        }
       }
       updateWheelsUI();
     }
@@ -1330,12 +1331,11 @@
       els.geminiBtn.classList.toggle("hidden", !hasCards);
       els.geminiHint.classList.toggle("hidden", !hasCards);
       els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && state.mode !== "croix"));
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && state.mode === "libre" && count < 5));
 
       renderAnalysisSummary();
 
-      const isLibreWithSlots = state.mode === "libre" && LIBRE_PRESETS[state.librePreset]?.slots;
-      if (count === 0 && state.mode !== "croix" && !isLibreWithSlots) {
+      if (count === 0 && state.mode !== "croix") {
         els.emptyDrawState.classList.remove("hidden");
         els.drawnCardsContainer.classList.add("hidden");
         els.drawnCardsContainer.innerHTML = "";
@@ -1403,33 +1403,11 @@
           </div>
         `;
       } else {
-        const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
-        if (preset.slots) {
-          const gridCols = preset.max === 4 ? "sm:grid-cols-2 md:grid-cols-4" : preset.max === 5 ? "sm:grid-cols-3 md:grid-cols-5" : "sm:grid-cols-3";
-          els.drawnCardsContainer.innerHTML = `
-            <div class="grid grid-cols-1 gap-3 ${gridCols}">
-              ${preset.slots.map((slot, idx) => {
-                const card = state.drawn[idx];
-                if (!card) {
-                  return `
-                    <div class="flex h-full min-h-[190px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center">
-                      <span class="text-lg font-bold text-amber-300/60">${idx + 1}</span>
-                      <p class="mt-1 text-xs font-semibold text-slate-300">${slot.label}</p>
-                      <p class="mt-0.5 text-[10px] text-slate-500">${slot.desc}</p>
-                    </div>
-                  `;
-                }
-                return renderCardHTML(card, slot.label, true);
-              }).join("")}
-            </div>
-          `;
-        } else {
-          els.drawnCardsContainer.innerHTML = `
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-              ${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}
-            </div>
-          `;
-        }
+        els.drawnCardsContainer.innerHTML = `
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            ${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}
+          </div>
+        `;
       }
     }
 
@@ -1444,7 +1422,9 @@
       const intro = toneMap[els.geminiToneSelect.value] || toneMap.psychologique;
       const { majors, minors } = getCounts();
       const lines = [intro, ""];
-      if (state.intention) lines.push(`Question / Contexte : ${state.intention}`, "");
+      if (state.mode !== "libre" && state.intention) {
+        lines.push(`Question / Contexte : ${state.intention}`, "");
+      }
 
       if (state.mode === "croix") {
         lines.push("Arcanes Majeurs (structure de la croix) :");
@@ -1461,20 +1441,8 @@
           minors.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
         }
         lines.push("", "Structure ta réponse clairement avec une synthèse, les dynamiques en présence, le lien avec l'imagerie Rider-Waite-Smith et un conseil pratique.");
-        return lines.join("\n");
-      }
-
-      if (state.mode === "libre" && LIBRE_PRESETS[state.librePreset]?.slots) {
-        const preset = LIBRE_PRESETS[state.librePreset];
-        lines.push(`Type de tirage libre : ${preset.label} (${preset.max} cartes)`, "");
-        state.drawn.forEach((c, i) => {
-          const slot = preset.slots[i];
-          const rich = CARD_DETAILS[String(c.id)];
-          const detail = rich && rich.visuel_symboles ? ` | Image : ${rich.visuel_symboles}` : "";
-          lines.push(`- ${slot.label} (${slot.desc}) : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}${detail}`);
-        });
-        lines.push("", "Structure ta réponse clairement en respectant la position de chaque carte, une synthèse globale et un conseil pratique.");
-        return lines.join("\n");
+        return lines.join("
+");
       }
 
       if (majors.length) {
@@ -1492,7 +1460,8 @@
         lines.push("");
       }
       lines.push("Structure ta réponse avec : 1) Un message global, 2) L'éclairage des cartes majeures, 3) Le concret des cartes mineures, 4) Un conseil pratique, 5) La relation avec l'imagerie Rider-Waite-Smith.");
-      return lines.join("\n");
+      return lines.join("
+");
     }
 
     function handleCopyPrompt() {
@@ -1505,21 +1474,10 @@
     }
 
     // ==================== 10. ÉVÉNEMENTS ====================
-    els.tabLibre.addEventListener("click", () => { state.mode = "libre"; updateModeUI(); });
-    els.tabGuide.addEventListener("click", () => { state.mode = "guide"; updateModeUI(); });
+    els.tabLibre.addEventListener("click", () => { state.mode = "libre"; state.drawn = []; updateModeUI(); });
+    els.tabGuide.addEventListener("click", () => { state.mode = "guide"; state.drawn = []; updateModeUI(); });
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
 
-    els.librePresetSelect.addEventListener("change", () => {
-      state.librePreset = els.librePresetSelect.value;
-      const preset = LIBRE_PRESETS[state.librePreset] || LIBRE_PRESETS.total;
-      if (preset.max !== null && state.drawn.length > preset.max) {
-        state.drawn = state.drawn.slice(0, preset.max);
-        showToast(`Ajusté à ${preset.max} cartes pour « ${preset.label} ».`);
-      }
-      updateModeUI();
-    });
-
-    els.dailyCardBtn.addEventListener("click", openDailyCard);
     els.historyBtn.addEventListener("click", () => {
       renderHistory();
       els.historyDrawer.classList.remove("hidden");
@@ -1545,21 +1503,28 @@
     });
 
     els.quickClarifyBtn.addEventListener("click", () => {
+      if (state.drawn.length >= 5) {
+        showToast("Limite de 5 cartes atteinte.");
+        return;
+      }
       const remaining = ALL_CARDS.filter(c => !state.drawn.some(d => d.id === c.id));
       if (!remaining.length) return;
-      const picked = remaining[Math.floor(Math.random() * remaining.length)];
-      addCardToDraw(picked, true);
+      const picked = remaining[cryptoRandomInt(remaining.length)];
+      addCardToDraw(picked);
       showToast(`Carte ajoutée : ${picked.name}`);
     });
 
-    // Boutons titres & boutons centraux des deux roues
+    // Boutons & clics des roues
+    els.triggerAllBtn.addEventListener("click", () => launchWheel("all"));
+    els.allCenterBtn.addEventListener("click", () => launchWheel("all"));
+    els.canvasAll.addEventListener("click", () => launchWheel("all"));
+
     els.triggerMajorBtn.addEventListener("click", () => launchWheel("major"));
     els.majorCenterBtn.addEventListener("click", () => launchWheel("major"));
+    els.canvasMajor.addEventListener("click", () => launchWheel("major"));
+
     els.triggerMinorBtn.addEventListener("click", () => launchWheel("minor"));
     els.minorCenterBtn.addEventListener("click", () => launchWheel("minor"));
-
-    // Clic direct sur les segments de chaque roue
-    els.canvasMajor.addEventListener("click", () => launchWheel("major"));
     els.canvasMinor.addEventListener("click", () => launchWheel("minor"));
 
     els.copyBottomBtn.addEventListener("click", handleCopyPrompt);
