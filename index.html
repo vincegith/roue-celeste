@@ -1412,9 +1412,11 @@
 
     function resetDraw() {
       state.drawn = [];
-      updateWheelsUI();
-      renderDrawnCards();
-      showToast("Tirage réinitialisé.");
+      state.intention = "";
+      state.intentionValidated = false;
+      if (els.intentionInput) els.intentionInput.value = "";
+      updateModeUI();
+      showToast("Tirage et question réinitialisés.");
     }
 
     // ==================== 8. AFFICHAGE & ANALYSE ====================
