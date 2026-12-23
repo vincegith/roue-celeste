@@ -741,15 +741,25 @@
       }, duration);
     }
 
-    function copyTextFallback(text) {
+    async function copyTextReliable(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
       const ta = document.createElement("textarea");
       ta.value = text;
+      ta.setAttribute("readonly", "");
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
+      return ok;
     }
 
     function setRandomIntentionPlaceholder() {
@@ -1236,6 +1246,9 @@
       if (els.toneSelectorWrap) {
         els.toneSelectorWrap.classList.toggle("hidden", isOuinon);
       }
+      if (els.toneBadgeDisplay) {
+        els.toneBadgeDisplay.classList.toggle("hidden", isOuinon);
+      }
       if (isOuinon) {
         els.intentionInput.placeholder = "Ex. : Est-ce le bon moment pour accepter cette proposition / envoyer ce message ?";
       } else if (isGuide || isCroix) {
@@ -1652,13 +1665,13 @@
       return lines.join("\n");
     }
 
-    function handleCopyPrompt() {
+    async function handleCopyPrompt() {
       if (state.drawn.length === 0) {
         showToast("Aucune carte à copier pour le moment.");
         return;
       }
-      copyTextFallback(buildGeminiPrompt());
-      showToast("Prompt complet copié dans le presse-papiers !");
+      const ok = await copyTextReliable(buildGeminiPrompt());
+      showToast(ok ? "Prompt complet copié dans le presse-papiers !" : "Copie bloquée par le navigateur.");
     }
 
     // ==================== 10. ÉVÉNEMENTS ====================
@@ -1750,13 +1763,16 @@
       if (e.target === els.cardModal) closeCardModal();
     });
 
-    els.geminiBtn.addEventListener("click", () => {
+    els.geminiBtn.addEventListener("click", async () => {
       if (state.drawn.length === 0) {
         showToast("Tire au moins une carte avant de lancer l'interprétation Gemini.");
         return;
       }
-      copyTextFallback(buildGeminiPrompt());
-      showToast("Prompt copié ! Fais Ctrl+V dans Gemini.", 4000);
+      const ok = await copyTextReliable(buildGeminiPrompt());
+      showToast(
+        ok ? "Prompt copié ! Fais Ctrl+V dans Gemini." : "Copie bloquée : clique sur « Copier le prompt ».",
+        4000
+      );
       window.open("https://gemini.google.com/app", "_blank", "noopener");
     });
 
