@@ -322,12 +322,23 @@
 
       <div id="drawn-cards-container" class="hidden flex-col gap-5"></div>
 
-      <!-- Bloc d'analyse automatique (Échos & Dominantes) -->
+      <!-- Bloc d'analyse automatique (Échos & Dominantes + Prompt Gemini) -->
       <div id="analysis-summary-box" class="mt-5 hidden rounded-xl border border-amber-300/25 bg-[#090e1a]/80 p-4 text-xs sm:text-sm">
-        <p class="font-serif-title text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">
-          ✦ Échos &amp; dominantes du tirage
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-serif-title text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">
+            ✦ Échos &amp; dominantes du tirage
+          </p>
+          <button id="copy-prompt-box-btn" type="button" class="rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-[11px] font-medium text-amber-200 transition hover:bg-amber-300/20 hover:text-amber-100">
+            Copier le prompt
+          </button>
+        </div>
         <div id="analysis-summary-content" class="mt-2 flex flex-wrap gap-2 text-slate-200"></div>
+        <div id="prompt-preview-wrap" class="mt-3 hidden border-t border-amber-300/15 pt-3">
+          <p class="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            Récapitulatif / prompt envoyé à Gemini :
+          </p>
+          <pre id="prompt-preview-text" class="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-700/70 bg-[#060a14] p-3 font-sans text-[11px] leading-relaxed text-slate-300"></pre>
+        </div>
       </div>
 
       <!-- ==================== SÉLECTEUR DE TONALITÉ + BOUTONS GEMINI EN BAS ==================== -->
@@ -341,9 +352,6 @@
         <div class="flex flex-wrap items-center justify-center gap-3">
           <button id="gemini-btn" type="button" class="btn-gold rounded-full px-6 py-3 text-sm font-semibold transition">
             ✦ Interprétation Gemini
-          </button>
-          <button id="copy-bottom-btn" type="button" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-5 py-3 text-sm font-medium text-slate-100 transition hover:border-amber-300 hover:text-amber-200">
-            Copier le prompt
           </button>
           <button id="save-history-btn" type="button" class="hidden rounded-full border border-emerald-400/50 bg-emerald-400/10 px-5 py-3 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20">
             Sauvegarder au journal
@@ -702,10 +710,12 @@
       drawnCardsContainer: document.getElementById("drawn-cards-container"),
       analysisSummaryBox: document.getElementById("analysis-summary-box"),
       analysisSummaryContent: document.getElementById("analysis-summary-content"),
+      promptPreviewWrap: document.getElementById("prompt-preview-wrap"),
+      promptPreviewText: document.getElementById("prompt-preview-text"),
+      copyPromptBoxBtn: document.getElementById("copy-prompt-box-btn"),
       geminiBtn: document.getElementById("gemini-btn"),
       saveHistoryBtn: document.getElementById("save-history-btn"),
       geminiHint: document.getElementById("gemini-hint"),
-      copyBottomBtn: document.getElementById("copy-bottom-btn"),
       resetBtn: document.getElementById("reset-btn"),
       toast: document.getElementById("toast"),
       cardModal: document.getElementById("card-modal"),
@@ -1409,8 +1419,9 @@
 
     // ==================== 8. AFFICHAGE & ANALYSE ====================
     function renderAnalysisSummary() {
-      if (state.drawn.length < 2) {
+      if (state.drawn.length === 0) {
         els.analysisSummaryBox.classList.add('hidden');
+        if (els.promptPreviewWrap) els.promptPreviewWrap.classList.add('hidden');
         return;
       }
       const { majors } = getCounts();
@@ -1437,6 +1448,10 @@
       });
 
       els.analysisSummaryContent.innerHTML = badges.join('');
+      if (els.promptPreviewWrap && els.promptPreviewText) {
+        els.promptPreviewText.textContent = buildGeminiPrompt();
+        els.promptPreviewWrap.classList.remove('hidden');
+      }
       els.analysisSummaryBox.classList.remove('hidden');
     }
 
@@ -1730,7 +1745,7 @@
     els.minorCenterBtn.addEventListener("click", () => launchWheel("minor"));
     els.canvasMinor.addEventListener("click", () => launchWheel("minor"));
 
-    els.copyBottomBtn.addEventListener("click", handleCopyPrompt);
+    if (els.copyPromptBoxBtn) els.copyPromptBoxBtn.addEventListener("click", handleCopyPrompt);
     els.resetBtn.addEventListener("click", resetDraw);
 
     els.geminiToneSelect.addEventListener("change", updateToneBadge);
