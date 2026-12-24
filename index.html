@@ -131,7 +131,7 @@
       </div>
     </section>
 
-    <!-- BLOC ROUES -->
+    <!-- BLOC ROUE UNIQUE -->
     <section id="wheel-section" class="panel rounded-2xl p-4 sm:p-5">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/15 pb-3">
         <div class="flex items-center gap-2">
@@ -164,61 +164,30 @@
         <span id="tone-info-cards" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"></span>
       </div>
 
-      <!-- ROUE UNIQUE 78 -->
-      <div id="single-wheel-container" class="hidden flex-col items-center">
-        <div class="flex w-full max-w-[340px] flex-col items-center rounded-xl border border-amber-400/30 bg-[#090e1a]/60 p-4 transition">
+      <!-- ROUE UNIQUE (78 en Libre, bascule auto Majeurs -> Mineurs en Guidé / Croix, Majeurs en Oui/Non) -->
+      <div id="single-wheel-container" class="flex flex-col items-center">
+        <div id="wheel-phase-pills" class="mb-3 hidden items-center gap-2 text-[11px] font-medium">
+          <span id="pill-major" class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1 text-amber-200 transition">✦ Majeurs <span id="pill-major-count">0/2</span></span>
+          <span class="text-slate-600">→</span>
+          <span id="pill-minor" class="rounded-full border border-slate-700 bg-[#090e1a]/70 px-3 py-1 text-slate-400 transition">◈ Mineurs <span id="pill-minor-count">0/3</span></span>
+        </div>
+
+        <div id="single-wheel-card" class="flex w-full max-w-[340px] flex-col items-center rounded-xl border border-amber-400/30 bg-[#090e1a]/60 p-4 transition duration-300">
           <button id="trigger-all-btn" type="button" class="mb-3 flex w-full items-center justify-between rounded-full border border-amber-400/45 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-45">
             <span id="all-wheel-title">✦ Les 78 Arcanes (Libre)</span>
             <span id="counter-all-text" class="rounded-full bg-[#090e1a]/70 px-2 py-0.5 text-[11px]">0 / 5</span>
           </button>
           <div id="all-wheel-wrapper" class="relative mx-auto aspect-square w-full max-w-[290px] transition duration-300">
             <div class="pointer-events-none absolute -top-1.5 left-1/2 z-10 -translate-x-1/2">
-              <svg class="h-5 w-5 text-amber-300 drop-shadow-[0_2px_6px_rgba(232,199,102,0.7)]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L4 6h16L12 21z" /></svg>
+              <svg id="wheel-pointer-svg" class="h-5 w-5 text-amber-300 drop-shadow-[0_2px_6px_rgba(232,199,102,0.7)] transition" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L4 6h16L12 21z" /></svg>
             </div>
-            <canvas id="tarot-wheel-all" aria-label="Roue des 78 Arcanes"></canvas>
-            <button id="all-center-btn" type="button" aria-label="Lancer la roue des 78 arcanes" class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-amber-300/80 bg-[#0d1528]/95 text-amber-200 shadow-[0_0_20px_rgba(232,199,102,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40">
+            <canvas id="tarot-wheel-all" aria-label="Roue de Tarot"></canvas>
+            <button id="all-center-btn" type="button" aria-label="Lancer la roue" class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-amber-300/80 bg-[#0d1528]/95 text-amber-200 shadow-[0_0_20px_rgba(232,199,102,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40">
               <span id="all-center-icon" class="text-lg leading-none">▶</span>
               <span id="all-center-label" class="mt-0.5 text-[9px] font-bold uppercase tracking-widest">Play</span>
             </button>
           </div>
           <p id="all-wheel-hint" class="mt-3 text-center text-[11px] text-slate-400">Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.</p>
-        </div>
-      </div>
-
-      <!-- 2 ROUES -->
-      <div id="wheels-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div id="major-wheel-card" class="flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/60 p-3.5 transition">
-          <button id="trigger-major-btn" type="button" class="mb-3 flex w-full items-center justify-between rounded-full border border-amber-400/45 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-45">
-            <span>✦ Arcanes Majeurs (22)</span>
-            <span id="counter-major-text" class="rounded-full bg-[#090e1a]/70 px-2 py-0.5 text-[11px]">0 / 2</span>
-          </button>
-          <div id="major-wheel-wrapper" class="relative mx-auto aspect-square w-full max-w-[270px] transition duration-300">
-            <div class="pointer-events-none absolute -top-1.5 left-1/2 z-10 -translate-x-1/2">
-              <svg class="h-5 w-5 text-amber-300 drop-shadow-[0_2px_6px_rgba(232,199,102,0.7)]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L4 6h16L12 21z" /></svg>
-            </div>
-            <canvas id="tarot-wheel-major" aria-label="Roue des Arcanes Majeurs"></canvas>
-            <button id="major-center-btn" type="button" aria-label="Lancer la roue des Majeurs" class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-amber-300/80 bg-[#0d1528]/95 text-amber-200 shadow-[0_0_20px_rgba(232,199,102,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40">
-              <span id="major-center-icon" class="text-lg leading-none">▶</span>
-              <span id="major-center-label" class="mt-0.5 text-[9px] font-bold uppercase tracking-widest">Play</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="minor-wheel-card" class="flex flex-col items-center rounded-xl border border-sky-400/25 bg-[#090e1a]/60 p-3.5 transition">
-          <button id="trigger-minor-btn" type="button" class="mb-3 flex w-full items-center justify-between rounded-full border border-sky-400/45 bg-sky-400/10 px-4 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-45">
-            <span id="minor-wheel-title">◈ Arcanes Mineurs (56)</span>
-            <span id="counter-minor-text" class="rounded-full bg-[#090e1a]/70 px-2 py-0.5 text-[11px]">0 / 3</span>
-          </button>
-          <div id="minor-wheel-wrapper" class="relative mx-auto aspect-square w-full max-w-[270px] transition duration-300">
-            <div class="pointer-events-none absolute -top-1.5 left-1/2 z-10 -translate-x-1/2">
-              <svg class="h-5 w-5 text-sky-300 drop-shadow-[0_2px_6px_rgba(56,189,248,0.7)]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L4 6h16L12 21z" /></svg>
-            </div>
-            <canvas id="tarot-wheel-minor" aria-label="Roue des Arcanes Mineurs"></canvas>
-            <button id="minor-center-btn" type="button" aria-label="Lancer la roue des Mineurs" class="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-sky-300/80 bg-[#0d1528]/95 text-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.3)] transition hover:scale-105 hover:bg-[#162340] active:scale-95 disabled:opacity-40">
-              <span id="minor-center-icon" class="text-lg leading-none">▶</span>
-              <span id="minor-center-label" class="mt-0.5 text-[9px] font-bold uppercase tracking-widest">Play</span>
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -523,9 +492,7 @@
       intentionValidated: false,
       drawn: [],
       wheels: {
-        all:   { cards: ALL_CARDS,    angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, rafId: null },
-        major: { cards: MAJOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, rafId: null },
-        minor: { cards: MINOR_ARCANA, angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, rafId: null }
+        all: { cards: ALL_CARDS, activeDeck: "all", angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, rafId: null }
       }
     };
 
@@ -536,7 +503,6 @@
       tabOuinon: document.getElementById("tab-ouinon"),
       lockKeyWrap: document.getElementById("lock-key-wrap"),
       lockKeyToggle: document.getElementById("lock-key-toggle"),
-      minorWheelTitle: document.getElementById("minor-wheel-title"),
       ouinonExamples: document.getElementById("ouinon-examples"),
       historyBtn: document.getElementById("history-btn"),
       soundToggleBtn: document.getElementById("sound-toggle-btn"),
@@ -559,7 +525,13 @@
       wheelCompactInfo: document.getElementById("wheel-compact-info"),
       wheelLockNotice: document.getElementById("wheel-lock-notice"),
       singleWheelContainer: document.getElementById("single-wheel-container"),
-      wheelsGrid: document.getElementById("wheels-grid"),
+      wheelPhasePills: document.getElementById("wheel-phase-pills"),
+      pillMajor: document.getElementById("pill-major"),
+      pillMinor: document.getElementById("pill-minor"),
+      pillMajorCount: document.getElementById("pill-major-count"),
+      pillMinorCount: document.getElementById("pill-minor-count"),
+      singleWheelCard: document.getElementById("single-wheel-card"),
+      wheelPointerSvg: document.getElementById("wheel-pointer-svg"),
       triggerAllBtn: document.getElementById("trigger-all-btn"),
       allWheelTitle: document.getElementById("all-wheel-title"),
       allWheelHint: document.getElementById("all-wheel-hint"),
@@ -569,22 +541,6 @@
       allCenterBtn: document.getElementById("all-center-btn"),
       allCenterIcon: document.getElementById("all-center-icon"),
       allCenterLabel: document.getElementById("all-center-label"),
-      majorWheelCard: document.getElementById("major-wheel-card"),
-      minorWheelCard: document.getElementById("minor-wheel-card"),
-      majorWheelWrapper: document.getElementById("major-wheel-wrapper"),
-      minorWheelWrapper: document.getElementById("minor-wheel-wrapper"),
-      triggerMajorBtn: document.getElementById("trigger-major-btn"),
-      triggerMinorBtn: document.getElementById("trigger-minor-btn"),
-      counterMajorText: document.getElementById("counter-major-text"),
-      counterMinorText: document.getElementById("counter-minor-text"),
-      canvasMajor: document.getElementById("tarot-wheel-major"),
-      canvasMinor: document.getElementById("tarot-wheel-minor"),
-      majorCenterBtn: document.getElementById("major-center-btn"),
-      majorCenterIcon: document.getElementById("major-center-icon"),
-      majorCenterLabel: document.getElementById("major-center-label"),
-      minorCenterBtn: document.getElementById("minor-center-btn"),
-      minorCenterIcon: document.getElementById("minor-center-icon"),
-      minorCenterLabel: document.getElementById("minor-center-label"),
       drawStepBadge: document.getElementById("draw-step-badge"),
       quickClarifyBtn: document.getElementById("quick-clarify-btn"),
       drawnCountBadge: document.getElementById("drawn-count-badge"),
@@ -611,8 +567,6 @@
     };
 
     const ctxAll = els.canvasAll.getContext("2d");
-    const ctxMajor = els.canvasMajor.getContext("2d");
-    const ctxMinor = els.canvasMinor.getContext("2d");
     let toastTimer = null;
 
     function updateSoundUI() {
@@ -668,19 +622,37 @@
       return { allMax: getLibreMaxByTone() };
     }
 
-    function isWheelLocked(kind) {
-      if (kind === "all") {
-        const max = getWheelLimits().allMax || 5;
-        return state.drawn.length >= max || state.wheels.all.isSpinning;
+    function getActiveDeck() {
+      if (state.mode === "libre") return "all";
+      if (state.mode === "ouinon") return "major";
+      const { majors } = getCounts();
+      const limits = getWheelLimits();
+      return majors.length < limits.majorMax ? "major" : "minor";
+    }
+
+    function syncWheelDeck() {
+      const deck = getActiveDeck();
+      const wheel = state.wheels.all;
+      if (wheel.activeDeck !== deck) {
+        wheel.activeDeck = deck;
+        wheel.cards = deck === "major" ? MAJOR_ARCANA : (deck === "minor" ? MINOR_ARCANA : ALL_CARDS);
+        wheel.angle = 0;
+        wheel.targetIndex = null;
       }
+      return deck;
+    }
+
+    function isWheelLocked() {
+      if (state.wheels.all.isSpinning) return true;
       const needsQuestion = state.mode === "guide" || state.mode === "croix" || state.mode === "ouinon";
       if (needsQuestion && !state.intentionValidated) return true;
+      if (state.mode === "libre") {
+        return state.drawn.length >= (getWheelLimits().allMax || 5);
+      }
       const { majors, minors } = getCounts();
       const limits = getWheelLimits();
-      const other = kind === "major" ? "minor" : "major";
-      if (state.wheels[other].isSpinning) return true;
-      if (kind === "major") return majors.length >= limits.majorMax;
-      if (limits.requireMajorsFirst && majors.length < limits.majorMax) return true;
+      const deck = getActiveDeck();
+      if (deck === "major") return majors.length >= limits.majorMax;
       return minors.length >= limits.minorMax;
     }
 
@@ -781,14 +753,14 @@
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawSingleWheel(canvas, context, kind);
     }
+
     function resizeAllCanvases() {
       resizeSingleCanvas(els.canvasAll, ctxAll, els.allWheelWrapper, "all");
-      resizeSingleCanvas(els.canvasMajor, ctxMajor, els.majorWheelWrapper, "major");
-      resizeSingleCanvas(els.canvasMinor, ctxMinor, els.minorWheelWrapper, "minor");
     }
 
     function drawSingleWheel(canvas, context, kind) {
       const wheel = state.wheels[kind];
+      const deck = wheel.activeDeck || "all";
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const size = canvas.width / dpr;
       if (!size) return;
@@ -810,7 +782,7 @@
 
         context.beginPath(); context.moveTo(cx, cy); context.arc(cx, cy, outerR, startA, endA); context.closePath();
         context.fillStyle = fill; context.fill();
-        context.strokeStyle = card.type === "major" ? "rgba(232,199,102,0.35)" : (kind === "all" ? "rgba(148,163,184,0.22)" : "rgba(56,189,248,0.22)");
+        context.strokeStyle = deck === "minor" ? "rgba(56,189,248,0.22)" : (card.type === "major" ? "rgba(232,199,102,0.35)" : "rgba(148,163,184,0.22)");
         context.lineWidth = n > 30 ? 0.6 : 1; context.stroke();
 
         context.save(); context.translate(cx, cy); context.rotate(startA + slice / 2);
@@ -822,15 +794,36 @@
       }
 
       context.beginPath(); context.arc(cx, cy, outerR, 0, Math.PI * 2);
-      context.strokeStyle = (kind === "major" || kind === "all") ? "rgba(232,199,102,0.7)" : "rgba(56,189,248,0.65)";
+      context.strokeStyle = deck === "minor" ? "rgba(56,189,248,0.65)" : "rgba(232,199,102,0.7)";
       context.lineWidth = 2; context.stroke();
 
       const grad = context.createRadialGradient(cx, cy, 4, cx, cy, innerR);
       grad.addColorStop(0, "#1c2a4a"); grad.addColorStop(1, "#090e1b");
       context.beginPath(); context.arc(cx, cy, innerR, 0, Math.PI * 2);
       context.fillStyle = grad; context.fill();
-      context.strokeStyle = (kind === "major" || kind === "all") ? "rgba(232,199,102,0.75)" : "rgba(56,189,248,0.7)";
+      context.strokeStyle = deck === "minor" ? "rgba(56,189,248,0.7)" : "rgba(232,199,102,0.75)";
       context.lineWidth = 1.5; context.stroke();
+    }
+
+    function applyWheelTheme(isMinor) {
+      els.singleWheelCard.classList.toggle("border-amber-400/30", !isMinor);
+      els.singleWheelCard.classList.toggle("border-sky-400/35", isMinor);
+      els.triggerAllBtn.classList.toggle("border-amber-400/45", !isMinor);
+      els.triggerAllBtn.classList.toggle("bg-amber-400/10", !isMinor);
+      els.triggerAllBtn.classList.toggle("text-amber-200", !isMinor);
+      els.triggerAllBtn.classList.toggle("hover:bg-amber-400/20", !isMinor);
+      els.triggerAllBtn.classList.toggle("border-sky-400/45", isMinor);
+      els.triggerAllBtn.classList.toggle("bg-sky-400/10", isMinor);
+      els.triggerAllBtn.classList.toggle("text-sky-200", isMinor);
+      els.triggerAllBtn.classList.toggle("hover:bg-sky-400/20", isMinor);
+      els.allCenterBtn.classList.toggle("border-amber-300/80", !isMinor);
+      els.allCenterBtn.classList.toggle("text-amber-200", !isMinor);
+      els.allCenterBtn.classList.toggle("border-sky-300/80", isMinor);
+      els.allCenterBtn.classList.toggle("text-sky-200", isMinor);
+      if (els.wheelPointerSvg) {
+        els.wheelPointerSvg.classList.toggle("text-amber-300", !isMinor);
+        els.wheelPointerSvg.classList.toggle("text-sky-300", isMinor);
+      }
     }
 
     function getTopIndex(kind) {
@@ -884,51 +877,77 @@
     }
 
     function updateWheelsUI() {
+      const deck = syncWheelDeck();
       const { majors, minors } = getCounts();
       const limits = getWheelLimits();
-      if (els.minorWheelTitle) {
-        els.minorWheelTitle.textContent = (state.mode === "croix" && state.lockAndKey)
-          ? "◈ La Clé — Mineurs (56)"
-          : "◈ Arcanes Mineurs (56)";
-      }
+      const locked = isWheelLocked();
+      const isMinor = deck === "minor";
+
+      applyWheelTheme(isMinor);
+
       if (state.mode === "libre") {
-        const maxCards = getLibreMaxByTone();
-        const allLocked = isWheelLocked("all");
+        const maxCards = limits.allMax || 5;
+        els.wheelPhasePills.classList.add("hidden");
+        els.wheelPhasePills.classList.remove("flex");
+        els.allWheelTitle.textContent = "✦ Les 78 Arcanes (Libre)";
         els.counterAllText.textContent = `${state.drawn.length} / ${maxCards}`;
-        els.triggerAllBtn.disabled = allLocked; els.allCenterBtn.disabled = allLocked;
-        els.allWheelWrapper.classList.toggle("opacity-45", state.drawn.length >= maxCards);
-        els.allWheelWrapper.classList.toggle("pointer-events-none", allLocked);
-        els.allCenterIcon.textContent = state.wheels.all.isSpinning ? "…" : "▶";
-        els.allCenterLabel.textContent = state.wheels.all.isSpinning ? "Roue" : "Play";
-        drawSingleWheel(els.canvasAll, ctxAll, "all");
-        return;
-      }
-
-      const majorLocked = isWheelLocked("major"), minorLocked = isWheelLocked("minor");
-      els.counterMajorText.textContent = majors.length >= limits.majorMax ? `✓ ${majors.length} / ${limits.majorMax}` : `${majors.length} / ${limits.majorMax}`;
-      els.counterMinorText.textContent = minors.length >= limits.minorMax ? `✓ ${minors.length} / ${limits.minorMax}` : `${minors.length} / ${limits.minorMax}`;
-      els.triggerMajorBtn.disabled = majorLocked; els.majorCenterBtn.disabled = majorLocked;
-      els.majorWheelWrapper.classList.toggle("opacity-40", majorLocked); els.majorWheelWrapper.classList.toggle("pointer-events-none", majorLocked);
-      els.triggerMinorBtn.disabled = minorLocked; els.minorCenterBtn.disabled = minorLocked;
-      els.minorWheelWrapper.classList.toggle("opacity-40", minorLocked); els.minorWheelWrapper.classList.toggle("pointer-events-none", minorLocked);
-      els.majorCenterIcon.textContent = state.wheels.major.isSpinning ? "…" : "▶"; els.majorCenterLabel.textContent = state.wheels.major.isSpinning ? "Roue" : "Play";
-      els.minorCenterIcon.textContent = state.wheels.minor.isSpinning ? "…" : "▶"; els.minorCenterLabel.textContent = state.wheels.minor.isSpinning ? "Roue" : "Play";
-
-      if (!state.intentionValidated) {
-        els.wheelCompactInfo.textContent = "Posez et validez votre intention ci-dessus pour activer les roues.";
-      } else if (state.mode === "croix") {
-        if (majors.length < 4) els.wheelCompactInfo.textContent = `Étape Majeurs : tirez la carte ${majors.length + 1}/4 (${CROSS_POSITIONS[majors.length].label}).`;
-        else if (state.lockAndKey && minors.length < 1) els.wheelCompactInfo.textContent = "Serrure calculée ! Lancez la roue des Mineurs pour tirer la Clé (1 carte).";
-        else if (!state.lockAndKey && minors.length < 3) els.wheelCompactInfo.textContent = `Majeurs complets ! Bascule auto sur les Mineurs (${minors.length}/3 en option).`;
-        else els.wheelCompactInfo.textContent = "Tirage en croix complet — prêt pour l'analyse Gemini !";
+        els.wheelCompactInfo.textContent = "Cliquez sur la roue ou son bouton pour lancer — arrêt progressif automatique.";
       } else if (state.mode === "ouinon") {
-        els.wheelCompactInfo.textContent = majors.length < 3 ? `Tirage Oui / Non : carte ${majors.length + 1}/3.` : "Tirage Oui / Non complet !";
+        els.wheelPhasePills.classList.add("hidden");
+        els.wheelPhasePills.classList.remove("flex");
+        els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
+        els.counterAllText.textContent = majors.length >= 3 ? `✓ ${majors.length} / 3` : `${majors.length} / 3`;
+        els.wheelCompactInfo.textContent = !state.intentionValidated
+          ? "Posez et validez votre intention ci-dessus pour activer la roue."
+          : (majors.length < 3 ? `Tirage Oui / Non : carte ${majors.length + 1}/3.` : "Tirage Oui / Non complet !");
+        els.allWheelHint.innerHTML = "Tirage en <strong>3 Arcanes Majeurs</strong> : Oui, Non, puis l'Issue.";
       } else {
-        els.wheelCompactInfo.textContent = majors.length < 2 ? `Tirez ${2 - majors.length} majeur(s).` : "Tirez vos mineurs ou lancez l'analyse Gemini.";
+        els.wheelPhasePills.classList.remove("hidden");
+        els.wheelPhasePills.classList.add("flex");
+        els.pillMajorCount.textContent = `${majors.length}/${limits.majorMax}`;
+        els.pillMinorCount.textContent = `${minors.length}/${limits.minorMax}`;
+
+        const majorActive = !isMinor;
+        els.pillMajor.className = majorActive
+          ? "rounded-full border border-amber-300/70 bg-amber-300/20 px-3 py-1 text-amber-200 transition"
+          : "rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-emerald-200 transition";
+        els.pillMinor.className = isMinor
+          ? "rounded-full border border-sky-300/70 bg-sky-400/20 px-3 py-1 text-sky-200 transition"
+          : "rounded-full border border-slate-700 bg-[#090e1a]/70 px-3 py-1 text-slate-400 transition";
+
+        if (majorActive) {
+          els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
+          els.counterAllText.textContent = `${majors.length} / ${limits.majorMax}`;
+          els.allWheelHint.innerHTML = `Tire d'abord les <strong class="text-amber-200">${limits.majorMax} Majeurs</strong> — bascule auto sur les Mineurs ensuite.`;
+        } else {
+          els.allWheelTitle.textContent = (state.mode === "croix" && state.lockAndKey) ? "◈ La Clé — Mineurs (56)" : "◈ Arcanes Mineurs (56)";
+          els.counterAllText.textContent = minors.length >= limits.minorMax ? `✓ ${minors.length} / ${limits.minorMax}` : `${minors.length} / ${limits.minorMax}`;
+          els.allWheelHint.innerHTML = (state.mode === "croix" && state.lockAndKey)
+            ? `Serrure calculée ! Tire <strong class="text-sky-200">1 Mineur</strong> pour la Clé.`
+            : `Majeurs complets ! Tire tes <strong class="text-sky-200">Mineurs de précision</strong> (${minors.length}/${limits.minorMax}).`;
+        }
+
+        if (!state.intentionValidated) {
+          els.wheelCompactInfo.textContent = "Posez et validez votre intention ci-dessus pour activer la roue.";
+        } else if (state.mode === "croix") {
+          if (majors.length < 4) els.wheelCompactInfo.textContent = `Étape Majeurs : tirez la carte ${majors.length + 1}/4 (${CROSS_POSITIONS[majors.length].label}).`;
+          else if (state.lockAndKey && minors.length < 1) els.wheelCompactInfo.textContent = "Serrure calculée ! Lancez la roue des Mineurs pour tirer la Clé (1 carte).";
+          else if (!state.lockAndKey && minors.length < 3) els.wheelCompactInfo.textContent = `Majeurs complets ! La roue a basculé sur les Mineurs (${minors.length}/3 en option).`;
+          else els.wheelCompactInfo.textContent = "Tirage en croix complet — prêt pour l'analyse Gemini !";
+        } else {
+          els.wheelCompactInfo.textContent = majors.length < 2
+            ? `Étape Majeurs : tirez ${2 - majors.length} majeur(s).`
+            : (minors.length < 3 ? `Bascule sur les Mineurs (${minors.length}/3).` : "Tirage guidé complet !");
+        }
       }
 
-      drawSingleWheel(els.canvasMajor, ctxMajor, "major");
-      drawSingleWheel(els.canvasMinor, ctxMinor, "minor");
+      els.triggerAllBtn.disabled = locked;
+      els.allCenterBtn.disabled = locked;
+      els.allWheelWrapper.classList.toggle("opacity-45", locked);
+      els.allWheelWrapper.classList.toggle("pointer-events-none", locked);
+      els.allCenterIcon.textContent = state.wheels.all.isSpinning ? "…" : "▶";
+      els.allCenterLabel.textContent = state.wheels.all.isSpinning ? "Roue" : "Play";
+      drawSingleWheel(els.canvasAll, ctxAll, "all");
     }
 
     function updateModeUI() {
@@ -946,18 +965,14 @@
       els.lockKeyToggle.checked = state.lockAndKey;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
-      els.ouinonExamples.classList.toggle("hidden", !isOuinon); els.ouinonExamples.classList.toggle("flex", isOuinon);
-      els.wheelsGrid.classList.toggle("sm:grid-cols-2", !isOuinon);
-      els.wheelsGrid.classList.toggle("sm:grid-cols-1", isOuinon);
-      els.wheelsGrid.classList.toggle("max-w-sm", isOuinon);
-      els.wheelsGrid.classList.toggle("mx-auto", isOuinon);
+      els.ouinonExamples.classList.toggle("hidden", !isOuinon);
+      els.ouinonExamples.classList.toggle("flex", isOuinon);
       els.toneSelectorWrap.classList.toggle("hidden", isOuinon);
       els.toneBadgeDisplay.classList.toggle("hidden", isOuinon);
-      els.singleWheelContainer.classList.toggle("hidden", !isLibre); els.singleWheelContainer.classList.toggle("flex", isLibre);
-      els.wheelsGrid.classList.toggle("hidden", isLibre);
-      els.minorWheelCard.classList.toggle("hidden", isOuinon);
-      els.wheelStepBadge.classList.toggle("hidden", !needsQuestion); els.wheelStepBadge.classList.toggle("flex", needsQuestion);
-      els.drawStepBadge.classList.toggle("hidden", !needsQuestion); els.drawStepBadge.classList.toggle("flex", needsQuestion);
+      els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
+      els.wheelStepBadge.classList.toggle("flex", needsQuestion);
+      els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
+      els.drawStepBadge.classList.toggle("flex", needsQuestion);
       els.wheelLockNotice.classList.toggle("hidden", !(needsQuestion && !state.intentionValidated));
 
       if (needsQuestion) {
@@ -965,13 +980,11 @@
         els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
         els.intentionDisplay.textContent = state.intention;
       }
-      updateToneBadge(); resizeAllCanvases(); updateWheelsUI(); renderDrawnCards();
-    }
-
-    function getWheelCanvasAndCtx(kind) {
-      if (kind === "all") return { canvas: els.canvasAll, ctx: ctxAll };
-      if (kind === "major") return { canvas: els.canvasMajor, ctx: ctxMajor };
-      return { canvas: els.canvasMinor, ctx: ctxMinor };
+      syncWheelDeck();
+      updateToneBadge();
+      resizeAllCanvases();
+      updateWheelsUI();
+      renderDrawnCards();
     }
 
     function animateWheel(kind) {
@@ -988,15 +1001,15 @@
           updateWheelsUI(); return;
         }
       }
-      const { canvas, ctx } = getWheelCanvasAndCtx(kind);
-      drawSingleWheel(canvas, ctx, kind);
+      drawSingleWheel(els.canvasAll, ctxAll, kind);
       wheel.rafId = requestAnimationFrame(() => animateWheel(kind));
     }
 
-    function launchWheel(kind) {
+    function launchWheel() {
       ensureAudio();
-      if (isWheelLocked(kind)) return;
-      const wheel = state.wheels[kind];
+      if (isWheelLocked()) return;
+      syncWheelDeck();
+      const wheel = state.wheels.all;
       if (wheel.isSpinning) return;
       const availableIndices = [];
       for (let i = 0; i < wheel.cards.length; i++) {
@@ -1013,7 +1026,7 @@
       let delta = targetMod - currentMod; if (delta <= 0) delta += Math.PI * 2;
       wheel.isSpinning = true; wheel.isSlowingDown = true;
       wheel.velocity = (turns * Math.PI * 2 + delta) * (1 - 0.945);
-      updateWheelsUI(); animateWheel(kind);
+      updateWheelsUI(); animateWheel("all");
     }
 
     function addCardToDraw(card) {
@@ -1026,8 +1039,13 @@
         if (card.type === "minor" && minors.length >= limits.minorMax) return;
       }
       state.drawn.push(card); playChime(); renderDrawnCards();
-      if (state.mode === "croix" && state.lockAndKey && card.type === "major" && getCounts().majors.length === 4) {
-        showToast("Serrure calculée ! Tirez maintenant la Clé sur la roue des Mineurs.", 3200);
+      const { majors } = getCounts();
+      if (state.mode === "croix" && card.type === "major" && majors.length === 4) {
+        showToast(state.lockAndKey
+          ? "Serrure calculée ! La roue passe sur les Mineurs pour tirer la Clé."
+          : "4 Majeurs tirés ! La roue passe sur les Mineurs (précisions).", 3200);
+      } else if (state.mode === "guide" && card.type === "major" && majors.length === 2) {
+        showToast("2 Majeurs tirés ! La roue passe maintenant sur les Mineurs.", 3000);
       }
       updateWheelsUI();
     }
@@ -1138,7 +1156,7 @@
             `;
           }
         } else if (minors.length > 0 || majors.length >= 4) {
-          html += `<div class="border-t border-slate-700/60 pt-4"><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions complémentaires (${minors.length} / 3 mineures)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${minors.length ? minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("") : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400 sm:col-span-3">Lancez la roue des Arcanes Mineurs (à droite) pour ajouter une précision.</div>`}</div></div>`;
+          html += `<div class="border-t border-slate-700/60 pt-4"><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions complémentaires (${minors.length} / 3 mineures)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${minors.length ? minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("") : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400 sm:col-span-3">Lancez la roue (passée sur les Mineurs) pour ajouter une précision.</div>`}</div></div>`;
         }
         els.drawnCardsContainer.innerHTML = html;
         return;
@@ -1182,11 +1200,13 @@
             if (minors.length) minors.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`));
           }
         }
+        lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
         return lines.join("\n");
       }
       if (majors.length) { lines.push("Arcanes Majeurs :"); majors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword})`)); lines.push(""); }
       if (minors.length) { lines.push("Arcanes Mineurs :"); minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`)); lines.push(""); }
       lines.push(meta.structure);
+      lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
       return lines.join("\n");
     }
 
@@ -1216,15 +1236,9 @@
       addCardToDraw(remaining[cryptoRandomInt(remaining.length)]);
     });
 
-    els.triggerAllBtn.addEventListener("click", () => launchWheel("all"));
-    els.allCenterBtn.addEventListener("click", () => launchWheel("all"));
-    els.canvasAll.addEventListener("click", () => launchWheel("all"));
-    els.triggerMajorBtn.addEventListener("click", () => launchWheel("major"));
-    els.majorCenterBtn.addEventListener("click", () => launchWheel("major"));
-    els.canvasMajor.addEventListener("click", () => launchWheel("major"));
-    els.triggerMinorBtn.addEventListener("click", () => launchWheel("minor"));
-    els.minorCenterBtn.addEventListener("click", () => launchWheel("minor"));
-    els.canvasMinor.addEventListener("click", () => launchWheel("minor"));
+    els.triggerAllBtn.addEventListener("click", () => launchWheel());
+    els.allCenterBtn.addEventListener("click", () => launchWheel());
+    els.canvasAll.addEventListener("click", () => launchWheel());
 
     if (els.copyPromptBoxBtn) els.copyPromptBoxBtn.addEventListener("click", handleCopyPrompt);
     els.resetBtn.addEventListener("click", resetDraw);
