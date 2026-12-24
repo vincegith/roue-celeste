@@ -1341,15 +1341,13 @@
           }
         }
         lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
-        return lines.join("
-");
+        return lines.join("\n");
       }
       if (majors.length) { lines.push("Arcanes Majeurs :"); majors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword})`)); lines.push(""); }
       if (minors.length) { lines.push("Arcanes Mineurs :"); minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`)); lines.push(""); }
       lines.push(meta.structure);
       lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
-      return lines.join("
-");
+      return lines.join("\n");
     }
 
     async function handleCopyPrompt() {
