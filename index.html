@@ -45,6 +45,22 @@
       to { opacity: 1; transform: translate(-50%, 0); }
     }
     .toast-anim { animation: fadeSlideUp 0.25s ease-out forwards; }
+    .card-back {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(232, 199, 102, 0.22) 0%, transparent 55%),
+        linear-gradient(145deg, #162244 0%, #0b1224 100%);
+      border: 1px solid rgba(232, 199, 102, 0.55);
+      box-shadow: inset 0 0 0 2px rgba(232, 199, 102, 0.14), 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+    .card-back:hover:not(:disabled) {
+      border-color: #f3d982;
+      box-shadow: 0 0 14px rgba(232, 199, 102, 0.55), inset 0 0 0 2px rgba(232, 199, 102, 0.35);
+    }
+    .card-back:disabled {
+      opacity: 0.18;
+      cursor: default;
+      filter: grayscale(0.8);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
@@ -162,6 +178,36 @@
       <div id="tone-info-banner" class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/20 bg-amber-300/5 px-3.5 py-2 text-xs text-slate-200">
         <span id="tone-info-desc" class="text-slate-300"></span>
         <span id="tone-info-cards" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"></span>
+      </div>
+
+      <!-- Interrupteur Roue / Choisir (dos) — affiché uniquement en mode Oui / Non -->
+      <div id="ouinon-picker-toggle" class="mb-4 hidden justify-center">
+        <div class="inline-flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1 text-xs font-medium">
+          <button id="btn-ouinon-wheel" type="button" class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition">Roue</button>
+          <button id="btn-ouinon-cards" type="button" class="rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200">Choisir (dos de cartes)</button>
+        </div>
+      </div>
+
+      <!-- Sélecteur de dos de cartes (22 Majeurs) — affiché uniquement en Oui / Non + mode Choisir -->
+      <div id="ouinon-cards-picker" class="hidden flex-col items-center">
+        <p class="mb-3 text-center text-xs text-slate-300">Respire, pense à ta question, puis touche <strong class="text-amber-200">3 cartes face cachée</strong> (<span id="ouinon-pick-count">0 / 3</span>).</p>
+
+        <!-- Version PC : cercle de 22 cartes -->
+        <div id="ouinon-circle-wrap" class="relative hidden h-[390px] w-[390px] items-center justify-center sm:flex">
+          <div class="pointer-events-none absolute inset-0 rounded-full border border-amber-300/15"></div>
+          <div class="pointer-events-none absolute inset-8 rounded-full border border-dashed border-amber-300/20"></div>
+          <div class="pointer-events-none flex flex-col items-center justify-center text-center">
+            <svg class="h-14 w-14 text-amber-300/75 drop-shadow-[0_0_12px_rgba(232,199,102,0.35)]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1l2.2 7.8L22 12l-7.8 3.2L12 23l-2.2-7.8L2 12l7.8-3.2L12 1z" />
+            </svg>
+            <span id="ouinon-circle-counter" class="mt-2 font-serif-title text-lg font-semibold text-amber-200">0 / 3</span>
+            <span class="text-[10px] uppercase tracking-[0.2em] text-slate-400">Sélection</span>
+          </div>
+          <div id="ouinon-circle-cards" class="absolute inset-0"></div>
+        </div>
+
+        <!-- Version Mobile : grille tactile 6 colonnes -->
+        <div id="ouinon-mobile-grid" class="grid w-full max-w-[340px] grid-cols-6 gap-2 sm:hidden"></div>
       </div>
 
       <!-- ROUE UNIQUE (78 en Libre, bascule auto Majeurs -> Mineurs en Guidé / Croix, Majeurs en Oui/Non) -->
@@ -487,6 +533,8 @@
 
     const state = {
       mode: "libre",
+      ouinonInput: "wheel", // "wheel" ou "cards"
+      ouinonShuffledMajors: [],
       lockAndKey: false,
       intention: "",
       intentionValidated: false,
@@ -501,6 +549,14 @@
       tabGuide: document.getElementById("tab-guide"),
       tabCroix: document.getElementById("tab-croix"),
       tabOuinon: document.getElementById("tab-ouinon"),
+      ouinonPickerToggle: document.getElementById("ouinon-picker-toggle"),
+      btnOuinonWheel: document.getElementById("btn-ouinon-wheel"),
+      btnOuinonCards: document.getElementById("btn-ouinon-cards"),
+      ouinonCardsPicker: document.getElementById("ouinon-cards-picker"),
+      ouinonPickCount: document.getElementById("ouinon-pick-count"),
+      ouinonCircleCounter: document.getElementById("ouinon-circle-counter"),
+      ouinonCircleCards: document.getElementById("ouinon-circle-cards"),
+      ouinonMobileGrid: document.getElementById("ouinon-mobile-grid"),
       lockKeyWrap: document.getElementById("lock-key-wrap"),
       lockKeyToggle: document.getElementById("lock-key-toggle"),
       ouinonExamples: document.getElementById("ouinon-examples"),
@@ -628,6 +684,67 @@
       const { majors } = getCounts();
       const limits = getWheelLimits();
       return majors.length < limits.majorMax ? "major" : "minor";
+    }
+
+    function shuffleOuinonMajors() {
+      const arr = [...MAJOR_ARCANA];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = cryptoRandomInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.ouinonShuffledMajors = arr;
+    }
+
+    function pickOuinonCard(cardId) {
+      if (!state.intentionValidated) {
+        showToast("Pose et valide d'abord ta question ci-dessus.");
+        return;
+      }
+      if (state.drawn.length >= 3) return;
+      if (state.drawn.some(c => c.id === cardId)) return;
+      const card = MAJOR_ARCANA.find(c => c.id === cardId);
+      if (!card) return;
+      addCardToDraw(card);
+      renderOuinonCardsPicker();
+    }
+
+    function renderOuinonCardsPicker() {
+      if (!state.ouinonShuffledMajors.length) shuffleOuinonMajors();
+      const count = state.drawn.length;
+      const locked = !state.intentionValidated || count >= 3;
+      if (els.ouinonPickCount) els.ouinonPickCount.textContent = `${count} / 3`;
+      if (els.ouinonCircleCounter) els.ouinonCircleCounter.textContent = `${count} / 3`;
+
+      // Cercle PC (22 cartes)
+      const radius = 152;
+      const cx = 195, cy = 195;
+      els.ouinonCircleCards.innerHTML = state.ouinonShuffledMajors.map((card, i) => {
+        const angle = (i / 22) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        const deg = (angle * 180 / Math.PI) + 90;
+        const isPicked = state.drawn.some(d => d.id === card.id);
+        return `<button type="button"
+          onclick="pickOuinonCard(${card.id})"
+          ${locked || isPicked ? "disabled" : ""}
+          aria-label="Choisir une carte face cachée"
+          style="left:${x}px; top:${y}px; transform:translate(-50%,-50%) rotate(${deg}deg);"
+          class="card-back absolute flex h-[54px] w-[34px] items-center justify-center rounded-md transition duration-200 hover:z-20 hover:scale-110">
+          <span class="text-[11px] text-amber-300/80">✦</span>
+        </button>`;
+      }).join("");
+
+      // Grille mobile (6 colonnes)
+      els.ouinonMobileGrid.innerHTML = state.ouinonShuffledMajors.map(card => {
+        const isPicked = state.drawn.some(d => d.id === card.id);
+        return `<button type="button"
+          onclick="pickOuinonCard(${card.id})"
+          ${locked || isPicked ? "disabled" : ""}
+          aria-label="Choisir une carte face cachée"
+          class="card-back flex aspect-[3/5] w-full items-center justify-center rounded-md transition active:scale-95">
+          <span class="text-xs text-amber-300/80">✦</span>
+        </button>`;
+      }).join("");
     }
 
     function syncWheelDeck() {
@@ -898,7 +1015,7 @@
         els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
         els.counterAllText.textContent = majors.length >= 3 ? `✓ ${majors.length} / 3` : `${majors.length} / 3`;
         els.wheelCompactInfo.textContent = !state.intentionValidated
-          ? "Posez et validez votre intention ci-dessus pour activer la roue."
+          ? "Posez et validez votre intention ci-dessus pour activer le tirage."
           : (majors.length < 3 ? `Tirage Oui / Non : carte ${majors.length + 1}/3.` : "Tirage Oui / Non complet !");
         els.allWheelHint.innerHTML = "Tirage en <strong>3 Arcanes Majeurs</strong> : Oui, Non, puis l'Issue.";
       } else {
@@ -980,6 +1097,21 @@
         els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
         els.intentionDisplay.textContent = state.intention;
       }
+
+      const showOuinonCards = isOuinon && state.ouinonInput === "cards";
+      els.ouinonPickerToggle.classList.toggle("hidden", !isOuinon);
+      els.ouinonPickerToggle.classList.toggle("flex", isOuinon);
+      els.singleWheelContainer.classList.toggle("hidden", showOuinonCards);
+      els.singleWheelContainer.classList.toggle("flex", !showOuinonCards);
+      els.ouinonCardsPicker.classList.toggle("hidden", !showOuinonCards);
+      els.ouinonCardsPicker.classList.toggle("flex", showOuinonCards);
+
+      const pillOn = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition";
+      const pillOff = "rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200";
+      els.btnOuinonWheel.className = state.ouinonInput === "wheel" ? pillOn : pillOff;
+      els.btnOuinonCards.className = state.ouinonInput === "cards" ? pillOn : pillOff;
+      if (showOuinonCards) renderOuinonCardsPicker();
+
       syncWheelDeck();
       updateToneBadge();
       resizeAllCanvases();
@@ -1050,12 +1182,20 @@
       updateWheelsUI();
     }
 
-    function removeCard(id) { state.drawn = state.drawn.filter(c => c.id !== id); updateWheelsUI(); renderDrawnCards(); }
+    function removeCard(id) {
+      state.drawn = state.drawn.filter(c => c.id !== id);
+      updateWheelsUI();
+      renderDrawnCards();
+      if (state.mode === "ouinon" && state.ouinonInput === "cards") renderOuinonCardsPicker();
+    }
 
     function resetDraw() {
       state.drawn = []; state.intention = ""; state.intentionValidated = false;
       if (els.intentionInput) els.intentionInput.value = "";
-      updateModeUI(); showToast("Tirage et question réinitialisés.");
+      shuffleOuinonMajors();
+      updateModeUI();
+      if (state.mode === "ouinon" && state.ouinonInput === "cards") renderOuinonCardsPicker();
+      showToast("Tirage et question réinitialisés.");
     }
 
     function renderAnalysisSummary() {
@@ -1201,13 +1341,15 @@
           }
         }
         lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
-        return lines.join("\n");
+        return lines.join("
+");
       }
       if (majors.length) { lines.push("Arcanes Majeurs :"); majors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword})`)); lines.push(""); }
       if (minors.length) { lines.push("Arcanes Mineurs :"); minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`)); lines.push(""); }
       lines.push(meta.structure);
       lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
-      return lines.join("\n");
+      return lines.join("
+");
     }
 
     async function handleCopyPrompt() {
@@ -1221,6 +1363,16 @@
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
     els.tabOuinon.addEventListener("click", () => { state.mode = "ouinon"; state.drawn = []; updateModeUI(); });
     els.lockKeyToggle.addEventListener("change", () => { state.lockAndKey = els.lockKeyToggle.checked; updateModeUI(); });
+
+    els.btnOuinonWheel.addEventListener("click", () => {
+      state.ouinonInput = "wheel";
+      updateModeUI();
+    });
+    els.btnOuinonCards.addEventListener("click", () => {
+      state.ouinonInput = "cards";
+      shuffleOuinonMajors();
+      updateModeUI();
+    });
 
     els.historyBtn.addEventListener("click", () => { renderHistory(); els.historyDrawer.classList.remove("hidden"); els.historyDrawer.classList.add("flex"); });
     els.closeHistoryBtn.addEventListener("click", () => { els.historyDrawer.classList.add("hidden"); els.historyDrawer.classList.remove("flex"); });
@@ -1248,7 +1400,9 @@
       const val = els.intentionInput.value.trim();
       if (!val) { showToast("Écrivez d'abord une question ou une intention."); els.intentionInput.focus(); return; }
       state.intention = val; state.intentionValidated = true; updateModeUI();
-      showToast("Intention validée ! Lance la roue des Majeurs.");
+      showToast(state.mode === "ouinon" && state.ouinonInput === "cards"
+        ? "Intention validée ! Choisis 3 cartes face cachée."
+        : "Intention validée ! Lance la roue.");
     });
     els.intentionInput.addEventListener("keydown", e => { if (e.key === "Enter") els.validateIntentionBtn.click(); });
     els.editIntentionBtn.addEventListener("click", () => { state.intentionValidated = false; updateModeUI(); els.intentionInput.focus(); });
