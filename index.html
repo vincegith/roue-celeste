@@ -85,6 +85,7 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <nav class="flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1" aria-label="Mode de tirage">
+          <button id="tab-jour" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">Jour</button>
           <button id="tab-libre" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">Libre</button>
           <button id="tab-guide" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">Guidé</button>
           <button id="tab-croix" type="button" class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-3.5 sm:text-sm">En croix</button>
@@ -100,6 +101,31 @@
   </header>
 
   <main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+
+    <!-- BLOC CARTE DU JOUR -->
+    <section id="jour-section" class="panel hidden rounded-2xl p-6 sm:p-8">
+      <div class="mx-auto flex max-w-xl flex-col items-center text-center">
+        <p id="jour-date-label" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90"></p>
+        <h2 class="mt-1 font-serif-title text-xl font-semibold text-amber-200 sm:text-2xl">Carte du jour</h2>
+
+        <button id="jour-card-btn" type="button" class="group mt-6 overflow-hidden rounded-xl border border-amber-300/35 bg-[#090e1a] shadow-[0_12px_35px_rgba(0,0,0,0.55)] transition hover:scale-[1.02] hover:border-amber-300/70">
+          <img id="jour-card-img" src="" alt="" class="h-64 w-auto object-cover sm:h-72" />
+        </button>
+
+        <p id="jour-card-title" class="mt-4 font-serif-title text-lg font-semibold text-amber-100"></p>
+        <p id="jour-card-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-slate-400">Arcane Majeur</p>
+
+        <div class="mt-6 w-full rounded-xl border border-amber-300/20 bg-[#090e1a]/80 p-5 text-left">
+          <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Message du jour</p>
+          <p id="jour-card-message" class="mt-2.5 text-sm leading-relaxed text-slate-200"></p>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button id="jour-gemini-btn" type="button" class="btn-gold rounded-full px-6 py-2.5 text-sm font-semibold transition">✦ Approfondir avec Gemini</button>
+          <button id="jour-details-btn" type="button" class="rounded-full border border-slate-600/70 px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200">Fiche complète</button>
+        </div>
+      </div>
+    </section>
 
     <!-- BLOC QUESTION -->
     <section id="guided-question-section" class="panel hidden rounded-2xl p-4 sm:p-5">
@@ -180,15 +206,15 @@
         <span id="tone-info-cards" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"></span>
       </div>
 
-      <!-- Interrupteur Roue / Choisir (dos) — affiché uniquement en mode Oui / Non -->
+      <!-- Interrupteur Roue / Carte — affiché uniquement en mode Oui / Non -->
       <div id="ouinon-picker-toggle" class="mb-4 hidden justify-center">
         <div class="inline-flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1 text-xs font-medium">
-          <button id="btn-ouinon-wheel" type="button" class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition">Roue</button>
-          <button id="btn-ouinon-cards" type="button" class="rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200">Choisir (dos de cartes)</button>
+          <button id="btn-ouinon-wheel" type="button" class="rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200">Roue</button>
+          <button id="btn-ouinon-cards" type="button" class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition">Carte</button>
         </div>
       </div>
 
-      <!-- Sélecteur de dos de cartes (22 Majeurs) — affiché uniquement en Oui / Non + mode Choisir -->
+      <!-- Sélecteur de dos de cartes (22 Majeurs) — affiché uniquement en Oui / Non + mode Carte -->
       <div id="ouinon-cards-picker" class="hidden flex-col items-center">
         <p class="mb-3 text-center text-xs text-slate-300">Respire, pense à ta question, puis touche <strong class="text-amber-200">3 cartes face cachée</strong> (<span id="ouinon-pick-count">0 / 3</span>).</p>
 
@@ -239,7 +265,7 @@
     </section>
 
     <!-- TIRAGE EN COURS -->
-    <section class="panel rounded-2xl p-5 sm:p-6">
+    <section id="draw-section" class="panel rounded-2xl p-5 sm:p-6">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span id="draw-step-badge" class="hidden h-6 w-6 items-center justify-center rounded-full bg-amber-300/20 text-xs font-bold text-amber-300">3</span>
@@ -399,6 +425,31 @@
       { id: 21, file: "21.avif", name: "Le Monde", keyword: "Accomplissement, intégration, expansion. Fin heureuse, maîtrise, passage réussi." }
     ].map(c => ({ ...c, type: "major", suit: "Majeur", suitLabel: "MAJEUR", symbol: "✦", color: "#e8c766" }));
 
+    const DAILY_MESSAGES = {
+      0: "Sur l'image de Pamela Colman Smith, le voyageur s'avance d'un pas léger au bord de la falaise, un petit chien à ses pieds. La tendance du jour est à la fraîcheur d'esprit et à la spontanéité. Accorde-toi le droit de commencer quelque chose sans avoir toutes les réponses : fais un pas simple et observe ce qui s'ouvre.",
+      1: "Le Magicien lève sa baguette vers le ciel et pointe l'autre main vers la terre, avec les quatre symboles posés devant lui sur la table. Tout est déjà réuni pour passer à l'action aujourd'hui. Choisis une seule idée concrète et lance-la sans attendre la perfection.",
+      2: "Assise entre deux colonnes, la Grande Prêtresse garde le livre entrouvert sur ses genoux, protégée par le voile. Aujourd'hui, la tendance invite à ralentir et à observer avant de trancher. Écoute ce qui ne se dit pas tout haut : une réponse mûrit tranquillement en toi.",
+      3: "Entourée d'un jardin abondant et d'un champ de blé mûr, l'Impératrice rayonne de calme et de fécondité. C'est une journée propice aux idées, aux échanges chaleureux et à la créativité. Prends soin de ce que tu fais pousser, avec douceur et constance.",
+      4: "Assis sur son trône de pierre devant des montagnes solides, l'Empereur tient le sceptre et le globe avec assurance. La tendance du jour appelle à structurer, poser un cadre clair et simplifier tes priorités. Une décision nette ou un rangement concret t'apportera de la sérénité.",
+      5: "Le Hiérophante bénit deux disciples attentifs dans un lieu de savoir et de transmission. Aujourd'hui, appuie-toi sur ce qui fait sens pour toi, ou demande conseil à une personne de confiance. La justesse se trouve dans la cohérence avec tes valeurs.",
+      6: "Sous la lumière du soleil, deux êtres se font face dans un jardin fleuri, reliés par un choix du cœur. La journée met en lumière un lien, une envie ou un alignement personnel. Demande-toi ce que tu choisis vraiment, plutôt que ce que tu fais par automatisme.",
+      7: "Le conducteur du Chariot tient ferme les rênes des deux sphinx opposés, prêt à avancer. La tendance est au mouvement et à la direction claire. Canalise ton énergie dans une seule direction aujourd'hui : ta volonté fait la différence.",
+      8: "Avec calme, la femme de la Force referme doucement la gueule du lion, le symbole de l'infini au-dessus de sa tête. Aujourd'hui, la vraie force est dans la patience et la maîtrise de soi, pas dans l'effort brutal. Apprivoise ce qui te bouscule avec douceur.",
+      9: "Seul sur son sommet enneigé, l'Ermite éclaire juste le pas suivant grâce à sa lanterne. La journée favorise le recul, la simplicité et l'écoute intérieure. Ne cherche pas à voir tout le chemin d'un coup : occupe-toi seulement de la prochaine étape.",
+      10: "La grande Roue tourne au milieu des nuages, rappelant que chaque phase passe et se transforme. Aujourd'hui, un imprévu ou une occasion peut modifier ton rythme. Reste souple : accompagne le mouvement au lieu d'y résister.",
+      11: "Droite sur son siège, la Justice tient l'épée levée et la balance parfaitement équilibrée. La tendance du jour est à la lucidité, à l'équité et aux mises au clair. Regarde les faits tels qu'ils sont et agis de façon honnête envers toi-même comme envers les autres.",
+      12: "Suspendu par un pied, le Pendu garde un visage paisible, une auréole dorée autour de la tête. Aujourd'hui, forcer ne sert à rien : une pause ou un changement de point de vue te fera gagner beaucoup de temps. Accepte de regarder la situation sous un autre angle.",
+      13: "Sur le champ, le squelette à cheval avance tandis que le soleil se lève déjà à l'horizon. Une page se tourne doucement pour laisser place à plus léger. Observe ce qui est arrivé au bout de son cycle et laisse-le partir sans t'y accrocher.",
+      14: "Un pied dans l'eau, un pied sur la terre, l'ange de Tempérance fait circuler le fluide d'une coupe à l'autre. La journée invite à la mesure, à l'apaisement et aux ajustements progressifs. Cherche le point d'équilibre plutôt que l'excès.",
+      15: "Sur l'image de Pamela Colman Smith, deux personnages sont enchaînés au socle, mais leurs liens sont lâches : ils pourraient les retirer. La tendance du jour invite à remarquer ce qui te retient par habitude, envie pressante ou confort. Tu as peut-être plus de marge de manœuvre que tu ne le penses.",
+      16: "L'éclair frappe la couronne de la Tour et fait tomber ce qui était bâti de façon fragile. Aujourd'hui, une prise de conscience brusque ou un contretemps peut venir bousculer un plan. Accueille ce qui s'ouvre : ce qui tombe laisse souvent place à plus vrai.",
+      17: "Agenouillée sous un ciel étoilé, la jeune femme verse l'eau dans le lac et sur la terre avec simplicité. La tendance du jour est à l'espoir tranquille, à la récupération et à la confiance. Reviens à l'essentiel et accorde-toi un moment qui te ressource vraiment.",
+      18: "Sous la Lune, le chemin serpente entre deux tours pendant que l'eau reflète des formes changeantes. Aujourd'hui, tes ressentis peuvent être plus vifs ou plus flous que d'habitude. Ne tire pas de conclusions hâtives : laisse passer la marée émotionnelle avant de décider.",
+      19: "Un enfant joyeux avance à cheval sous un grand Soleil éclatant, devant un mur fleuri de tournesols. La journée porte une énergie franche, chaleureuse et claire. Profite de ce qui est simple, partage un bon moment et avance à visage découvert.",
+      20: "L'ange sonne la trompette dans le ciel et les silhouettes se lèvent pour répondre à l'appel. La tendance du jour marque un réveil, une nouvelle ou une décision qui te remet en mouvement. Écoute ce qui résonne juste pour la suite.",
+      21: "Entourée d'une couronne de laurier, la figure du Monde danse au centre des quatre éléments réunis. Aujourd'hui, une boucle se referme avec satisfaction. Reconnais le chemin parcouru, savoure le moment et ouvre-toi tranquillement à la suite."
+    };
+
     const MINOR_DATA = {
       wands: {
         suit: "Bâtons", label: "BÂTONS", symbol: "⚚", color: "#f59e0b",
@@ -533,7 +584,7 @@
 
     const state = {
       mode: "libre",
-      ouinonInput: "wheel", // "wheel" ou "cards"
+      ouinonInput: "cards", // "wheel" ou "cards"
       ouinonShuffledMajors: [],
       lockAndKey: false,
       intention: "",
@@ -545,10 +596,21 @@
     };
 
     const els = {
+      tabJour: document.getElementById("tab-jour"),
       tabLibre: document.getElementById("tab-libre"),
       tabGuide: document.getElementById("tab-guide"),
       tabCroix: document.getElementById("tab-croix"),
       tabOuinon: document.getElementById("tab-ouinon"),
+      jourSection: document.getElementById("jour-section"),
+      jourDateLabel: document.getElementById("jour-date-label"),
+      jourCardBtn: document.getElementById("jour-card-btn"),
+      jourCardImg: document.getElementById("jour-card-img"),
+      jourCardTitle: document.getElementById("jour-card-title"),
+      jourCardMessage: document.getElementById("jour-card-message"),
+      jourGeminiBtn: document.getElementById("jour-gemini-btn"),
+      jourDetailsBtn: document.getElementById("jour-details-btn"),
+      wheelSection: document.getElementById("wheel-section"),
+      drawSection: document.getElementById("draw-section"),
       ouinonPickerToggle: document.getElementById("ouinon-picker-toggle"),
       btnOuinonWheel: document.getElementById("btn-ouinon-wheel"),
       btnOuinonCards: document.getElementById("btn-ouinon-cards"),
@@ -653,6 +715,48 @@
 
     function setRandomIntentionPlaceholder() {
       els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[cryptoRandomInt(INTENTION_PLACEHOLDERS.length)];
+    }
+
+    // --- CARTE DU JOUR (22 Majeurs, fixe pour toute la journée) ---
+    function getDailyCard() {
+      const now = new Date();
+      const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      try {
+        const saved = JSON.parse(localStorage.getItem('tarot_daily_card') || 'null');
+        if (saved && saved.date === dateKey && typeof saved.cardId === 'number') {
+          const found = MAJOR_ARCANA.find(c => c.id === saved.cardId);
+          if (found) return { card: found, dateKey };
+        }
+      } catch (e) {}
+      // Tirage aléatoire mémorisé pour la journée
+      const picked = MAJOR_ARCANA[cryptoRandomInt(MAJOR_ARCANA.length)];
+      try {
+        localStorage.setItem('tarot_daily_card', JSON.stringify({ date: dateKey, cardId: picked.id }));
+      } catch (e) {}
+      return { card: picked, dateKey };
+    }
+
+    function renderDailyCard() {
+      const { card } = getDailyCard();
+      const dateLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      els.jourDateLabel.textContent = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
+      els.jourCardImg.src = `./cartes/${card.file}`;
+      els.jourCardImg.alt = card.name;
+      els.jourCardTitle.textContent = `${card.id} — ${card.name}`;
+      els.jourCardMessage.textContent = DAILY_MESSAGES[card.id] || card.keyword;
+      els.jourCardBtn.onclick = () => openCardModal(card.id, "Carte du jour");
+      els.jourDetailsBtn.onclick = () => openCardModal(card.id, "Carte du jour");
+      els.jourGeminiBtn.onclick = async () => {
+        const prompt = [
+          "Agis comme un praticien du tarot Rider-Waite-Smith formé à la psychologie jungienne.",
+          `Ma carte du jour est : ${card.id} — ${card.name}.`,
+          "",
+          "Fais-moi une lecture courte, empathique et concrète pour ma journée : 1) Le thème central, 2) Ce que montre l'image Rider-Waite-Smith, 3) Un petit pas ou une attitude juste à adopter aujourd'hui."
+        ].join("\n");
+        const ok = await copyTextReliable(prompt);
+        showToast(ok ? "Prompt du jour copié ! Fais Ctrl+V dans Gemini." : "Copie bloquée.", 4000);
+        window.open("https://gemini.google.com/app", "_blank", "noopener");
+      };
     }
 
     function getCounts() {
@@ -1068,14 +1172,25 @@
     }
 
     function updateModeUI() {
-      const isLibre = state.mode === "libre", isGuide = state.mode === "guide", isCroix = state.mode === "croix", isOuinon = state.mode === "ouinon";
+      const isJour = state.mode === "jour", isLibre = state.mode === "libre", isGuide = state.mode === "guide", isCroix = state.mode === "croix", isOuinon = state.mode === "ouinon";
       const needsQuestion = isGuide || isCroix || isOuinon;
       const activeTab = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1.5 text-xs font-semibold text-amber-200 transition sm:px-3.5 sm:text-sm";
       const idleTab = "rounded-full border border-transparent px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:px-3.5 sm:text-sm";
+      els.tabJour.className = isJour ? activeTab : idleTab;
       els.tabLibre.className = isLibre ? activeTab : idleTab;
       els.tabGuide.className = isGuide ? activeTab : idleTab;
       els.tabCroix.className = isCroix ? activeTab : idleTab;
       els.tabOuinon.className = isOuinon ? activeTab : idleTab;
+
+      els.jourSection.classList.toggle("hidden", !isJour);
+      els.wheelSection.classList.toggle("hidden", isJour);
+      els.drawSection.classList.toggle("hidden", isJour);
+
+      if (isJour) {
+        els.guidedQuestionSection.classList.add("hidden");
+        renderDailyCard();
+        return;
+      }
 
       els.lockKeyWrap.classList.toggle("hidden", !isCroix);
       els.lockKeyWrap.classList.toggle("flex", isCroix);
@@ -1356,6 +1471,7 @@
       showToast(ok ? "Prompt complet copié dans le presse-papiers !" : "Copie bloquée.");
     }
 
+    els.tabJour.addEventListener("click", () => { state.mode = "jour"; updateModeUI(); });
     els.tabLibre.addEventListener("click", () => { state.mode = "libre"; state.drawn = []; updateModeUI(); });
     els.tabGuide.addEventListener("click", () => { state.mode = "guide"; state.drawn = []; updateModeUI(); });
     els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
