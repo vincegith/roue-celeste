@@ -61,6 +61,22 @@
       cursor: default;
       filter: grayscale(0.8);
     }
+
+    /* Retournement 3D de la carte du jour */
+    .flip-scene { perspective: 1000px; }
+    .flip-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-front { transform: rotateY(180deg); }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
@@ -108,21 +124,39 @@
         <p id="jour-date-label" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90"></p>
         <h2 class="mt-1 font-serif-title text-xl font-semibold text-amber-200 sm:text-2xl">Carte du jour</h2>
 
-        <button id="jour-card-btn" type="button" class="group mt-6 overflow-hidden rounded-xl border border-amber-300/35 bg-[#090e1a] shadow-[0_12px_35px_rgba(0,0,0,0.55)] transition hover:scale-[1.02] hover:border-amber-300/70">
-          <img id="jour-card-img" src="" alt="" class="h-64 w-auto object-cover sm:h-72" />
+        <!-- Carte retournable au clic -->
+        <button id="jour-card-btn" type="button" class="flip-scene group mt-6 h-64 w-40 cursor-pointer border-0 bg-transparent p-0 sm:h-72 sm:w-44" aria-label="Retourner la carte du jour">
+          <div id="jour-flip-inner" class="flip-card h-full w-full">
+            <!-- Dos de carte (face cachée par défaut) -->
+            <div class="flip-face card-back flex flex-col items-center justify-center rounded-xl transition group-hover:scale-[1.03]">
+              <svg class="h-10 w-10 text-amber-300/85 drop-shadow-[0_0_12px_rgba(232,199,102,0.45)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1l2.2 7.8L22 12l-7.8 3.2L12 23l-2.2-7.8L2 12l7.8-3.2L12 1z" />
+              </svg>
+              <span class="mt-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200/85">Touche pour révéler</span>
+            </div>
+            <!-- Face avant (carte tirée) -->
+            <div class="flip-face flip-front overflow-hidden rounded-xl border border-amber-300/45 bg-[#090e1a] shadow-[0_12px_35px_rgba(0,0,0,0.55)]">
+              <img id="jour-card-img" src="" alt="" class="h-full w-full object-cover" />
+            </div>
+          </div>
         </button>
 
-        <p id="jour-card-title" class="mt-4 font-serif-title text-lg font-semibold text-amber-100"></p>
-        <p id="jour-card-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-slate-400">Arcane Majeur</p>
+        <p id="jour-tap-hint" class="mt-4 text-xs text-slate-400">Clique sur la carte face cachée pour découvrir la tendance du jour.</p>
 
-        <div class="mt-6 w-full rounded-xl border border-amber-300/20 bg-[#090e1a]/80 p-5 text-left">
-          <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Message du jour</p>
-          <p id="jour-card-message" class="mt-2.5 text-sm leading-relaxed text-slate-200"></p>
-        </div>
+        <!-- Contenu révélé après le clic -->
+        <div id="jour-revealed-content" class="hidden w-full flex-col items-center">
+          <p id="jour-card-title" class="mt-4 font-serif-title text-lg font-semibold text-amber-100"></p>
+          <p id="jour-card-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-slate-400">Arcane Majeur</p>
 
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <button id="jour-gemini-btn" type="button" class="btn-gold rounded-full px-6 py-2.5 text-sm font-semibold transition">✦ Approfondir avec Gemini</button>
-          <button id="jour-details-btn" type="button" class="rounded-full border border-slate-600/70 px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200">Fiche complète</button>
+          <div class="mt-6 w-full rounded-xl border border-amber-300/20 bg-[#090e1a]/80 p-5 text-left">
+            <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Message du jour</p>
+            <p id="jour-card-message" class="mt-2.5 text-sm leading-relaxed text-slate-200"></p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button id="jour-gemini-btn" type="button" class="btn-gold rounded-full px-6 py-2.5 text-sm font-semibold transition">✦ Approfondir avec Gemini</button>
+            <button id="jour-details-btn" type="button" class="rounded-full border border-slate-600/70 px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200">Fiche complète</button>
+          </div>
         </div>
       </div>
     </section>
@@ -389,7 +423,7 @@
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now + i * 0.05); osc.stop(now + i * 0.05 + 0.5);
         });
-      } catch (e) { console.warn("cartes_rws.json non chargé :", e); }
+      } catch (e) { console.warn("Audio non disponible :", e); }
     }
 
     let CARD_DETAILS = {};
@@ -584,7 +618,7 @@
 
     const state = {
       mode: "libre",
-      ouinonInput: "cards", // "wheel" ou "cards"
+      ouinonInput: "cards",
       ouinonShuffledMajors: [],
       lockAndKey: false,
       intention: "",
@@ -604,6 +638,9 @@
       jourSection: document.getElementById("jour-section"),
       jourDateLabel: document.getElementById("jour-date-label"),
       jourCardBtn: document.getElementById("jour-card-btn"),
+      jourFlipInner: document.getElementById("jour-flip-inner"),
+      jourTapHint: document.getElementById("jour-tap-hint"),
+      jourRevealedContent: document.getElementById("jour-revealed-content"),
       jourCardImg: document.getElementById("jour-card-img"),
       jourCardTitle: document.getElementById("jour-card-title"),
       jourCardMessage: document.getElementById("jour-card-message"),
@@ -717,7 +754,7 @@
       els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[cryptoRandomInt(INTENTION_PLACEHOLDERS.length)];
     }
 
-    // --- CARTE DU JOUR (22 Majeurs, fixe pour toute la journée) ---
+    // --- CARTE DU JOUR (22 Majeurs, face cachée puis révélée au clic, fixe pour la journée) ---
     function getDailyCard() {
       const now = new Date();
       const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -725,26 +762,46 @@
         const saved = JSON.parse(localStorage.getItem('tarot_daily_card') || 'null');
         if (saved && saved.date === dateKey && typeof saved.cardId === 'number') {
           const found = MAJOR_ARCANA.find(c => c.id === saved.cardId);
-          if (found) return { card: found, dateKey };
+          if (found) return { card: found, dateKey, revealed: Boolean(saved.revealed) };
         }
       } catch (e) {}
-      // Tirage aléatoire mémorisé pour la journée
       const picked = MAJOR_ARCANA[cryptoRandomInt(MAJOR_ARCANA.length)];
       try {
-        localStorage.setItem('tarot_daily_card', JSON.stringify({ date: dateKey, cardId: picked.id }));
+        localStorage.setItem('tarot_daily_card', JSON.stringify({ date: dateKey, cardId: picked.id, revealed: false }));
       } catch (e) {}
-      return { card: picked, dateKey };
+      return { card: picked, dateKey, revealed: false };
+    }
+
+    function applyDailyRevealState(isRevealed) {
+      els.jourFlipInner.classList.toggle("is-flipped", isRevealed);
+      els.jourTapHint.classList.toggle("hidden", isRevealed);
+      els.jourRevealedContent.classList.toggle("hidden", !isRevealed);
+      els.jourRevealedContent.classList.toggle("flex", isRevealed);
     }
 
     function renderDailyCard() {
-      const { card } = getDailyCard();
+      const { card, dateKey, revealed } = getDailyCard();
       const dateLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       els.jourDateLabel.textContent = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
       els.jourCardImg.src = `./cartes/${card.file}`;
       els.jourCardImg.alt = card.name;
       els.jourCardTitle.textContent = `${card.id} — ${card.name}`;
       els.jourCardMessage.textContent = DAILY_MESSAGES[card.id] || card.keyword;
-      els.jourCardBtn.onclick = () => openCardModal(card.id, "Carte du jour");
+
+      applyDailyRevealState(revealed);
+
+      els.jourCardBtn.onclick = () => {
+        if (!els.jourFlipInner.classList.contains("is-flipped")) {
+          playChime();
+          applyDailyRevealState(true);
+          try {
+            localStorage.setItem('tarot_daily_card', JSON.stringify({ date: dateKey, cardId: card.id, revealed: true }));
+          } catch (e) {}
+        } else {
+          openCardModal(card.id, "Carte du jour");
+        }
+      };
+
       els.jourDetailsBtn.onclick = () => openCardModal(card.id, "Carte du jour");
       els.jourGeminiBtn.onclick = async () => {
         const prompt = [
@@ -819,7 +876,6 @@
       if (els.ouinonPickCount) els.ouinonPickCount.textContent = `${count} / 3`;
       if (els.ouinonCircleCounter) els.ouinonCircleCounter.textContent = `${count} / 3`;
 
-      // Cercle PC (22 cartes)
       const radius = 152;
       const cx = 195, cy = 195;
       els.ouinonCircleCards.innerHTML = state.ouinonShuffledMajors.map((card, i) => {
@@ -838,7 +894,6 @@
         </button>`;
       }).join("");
 
-      // Grille mobile (6 colonnes)
       els.ouinonMobileGrid.innerHTML = state.ouinonShuffledMajors.map(card => {
         const isPicked = state.drawn.some(d => d.id === card.id);
         return `<button type="button"
