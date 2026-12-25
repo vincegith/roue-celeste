@@ -144,7 +144,7 @@
         </button>
       </div>
       <p class="mt-2 text-[11px] text-rose-200/55">
-        Astuce : les 55 cartes de l'oracle sont préchargées dans l'auto-complétion. Tu peux aussi taper librement un autre nom.
+        Astuce : les 55 cartes (textes + images dans <code class="text-amber-200/80">flammes/</code>) sont préchargées dans l'auto-complétion.
       </p>
     </section>
 
@@ -209,61 +209,61 @@
 
   <script>
     const CARTES_FLAMMES = [
-      { nom: "Acceptation", resume: "Faire face à ce qui est sans chercher à tout contrôler. Tolérer l'inconfort ouvre la porte à la transformation et au lâcher-prise face à la peur de perdre l'amour." },
-      { nom: "Accueil", resume: "S'accueillir et être pleinement présent à ce qui vient, sans jugement. Observer ses ressentis pour reconnaître les synchronicités et les signes dans un mouvement d'unité." },
-      { nom: "Affliction", resume: "Traverser une épreuve ou un chagrin profond. Au-delà de la douleur, cette carte invite à cultiver la patience et à mobiliser ses ressources intérieures pour en tirer une leçon." },
-      { nom: "Amour et joie", resume: "Bonheur, épanouissement et liberté d'être soi sans culpabilité. L'amour de soi et la bienveillance envers soi-même sont le socle pour aimer l'autre." },
-      { nom: "Amour infini", resume: "Amour inconditionnel, connexion hors du temps et intense désir de fusion. Invite à unifier des émotions parfois contradictoires pour retrouver la paix intérieure." },
-      { nom: "Blessures d'enfant", resume: "Rejet, abandon, humiliation, trahison, injustice : des mémoires passées influencent encore le présent. Invite au dialogue, à la patience et à la douceur envers son enfant intérieur." },
-      { nom: "Calme", resume: "Se libérer des pensées qui font souffrir en revenant au silence intérieur, à la respiration, à la méditation et à des routines apaisantes." },
-      { nom: "Coin noir", resume: "Période de désolation, de vide ou de perte de sens. Signe que la part d'ombre émerge pour être reconnue et réintégrée comme une force." },
-      { nom: "Communication", resume: "Un échange clair, fluide et non violent est nécessaire ou à venir (y compris à distance ou sur un plan subtil). Commencer par communiquer avec soi-même." },
-      { nom: "Confiance", resume: "Avancer aligné avec ses propres valeurs sans certitude du résultat. Lever les croyances limitantes et croire en sa force, sa ténacité et sa résilience." },
-      { nom: "Contrat", resume: "Lien et scénarios d'âme choisis pour apprendre des leçons précises. Comprendre l'enseignement caché derrière la relation pour s'en libérer ou évoluer." },
-      { nom: "Contrôle", resume: "Mécanisme de défense face aux peurs qui peut devenir rigide et figer le mouvement. Invite à distinguer le cadre structurant du contrôle excessif de l'ego." },
-      { nom: "Décentrage", resume: "Prendre de la hauteur face à l'ego et changer de perspective. Se relier à une conscience plus large, empathique et harmonieuse envers soi et l'autre." },
-      { nom: "Délivrance", resume: "Besoin conscient ou inconscient de se libérer de ce qui oppresse (blocages, peurs, inhibitions) pour retrouver sa liberté et préparer la réunion avec soi-même." },
-      { nom: "Destinée", resume: "Rencontres ou événements marquants qui orientent le chemin. Invite à choisir entre subir ou agir avec liberté en écoutant son cœur." },
-      { nom: "Distance", resume: "Éloignement vécu ou nécessaire pour prendre du recul, sortir des jeux de pouvoir et observer la situation avec calme et lucidité." },
-      { nom: "Divine guidance", resume: "Se connecter à sa petite voix intérieure, son intuition et les signes qui servent de boussole pour prendre les bonnes décisions." },
-      { nom: "Élixir de paix", resume: "Lâcher les blocages et les craintes pour laisser la fluidité, l'harmonie et la paix intérieure s'installer durablement en soi." },
-      { nom: "Évolution", resume: "Cycles d'éveil et de maturation demandant temps, discernement et prise en compte de ses besoins fondamentaux pour déployer son potentiel." },
-      { nom: "Expansion", resume: "Ouverture de conscience pour dénouer les blocages anciens, élargir ses perceptions et dépasser les limites habituelles de l'ego." },
-      { nom: "Fantasme", resume: "Désirs imaginaires, amoureux ou narcissiques, révélateurs de besoins inconscients. Invite à observer ce qu'ils disent de soi sans rester bloqué dans l'illusion." },
-      { nom: "Flamme dansante", resume: "Unité et complémentarité : cesser de chercher à combler un vide par l'extérieur pour revenir à sa propre danse intérieure et à l'harmonie." },
-      { nom: "Force", resume: "Talents, courage et capacité à transformer les échecs en apprentissages. La vraie force passe aussi par l'acceptation de sa vulnérabilité." },
-      { nom: "Fusion", resume: "Harmonisation des polarités masculine et féminine (mariage alchimique intérieur). Attention à ne pas se sacrifier ou s'oublier dans la fusion avec l'autre." },
-      { nom: "Inquiétude", resume: "Anticipation anxieuse nourrie par les peurs de l'inconnu. Invite à clarifier ce que l'on veut vraiment plutôt que de se focaliser sur ce que l'on redoute." },
-      { nom: "Introspection", resume: "Faire une pause honnête avec soi-même pour examiner ses pensées, ses émotions, ses choix et ses croyances, même face à la résistance de l'ego." },
-      { nom: "Libération", resume: "Prendre ses responsabilités pour reconnaître les pactes et schémas répétitifs inconscients et reprendre le pouvoir sur sa propre vie." },
-      { nom: "Lumière", resume: "Renaissance, clarté et intuition qui éclairent l'ombre. Inviter le rayonnement intérieur et le discernement dans ce que l'on traverse." },
-      { nom: "Manifestation", resume: "Apaiser d'abord ses blessures pour aligner ses intentions avec l'abondance et voir ses aspirations se concrétiser dans le réel." },
-      { nom: "Médiumnité", resume: "Capacité extrasensorielle et intuitive présente en chacun : empathie, pressentiments et rêves significatifs à développer avec la pratique." },
-      { nom: "Méfiance", resume: "Autoprotection face à la peur du mensonge ou de la trahison, souvent héritée du passé. Invite à observer les murs érigés autour de soi." },
-      { nom: "Message", resume: "Une nouvelle, une réponse, un signe ou une opportunité arrive (via la communication concrète ou subtile) et peut éclairer la situation." },
-      { nom: "Nécessité énergétique", resume: "Prendre soin de son énergie vitale, se ressourcer au contact de la nature et veiller à l'équilibre entre le corps et l'esprit." },
-      { nom: "Nettoyage", resume: "Faire le tri et purifier les pensées, émotions lourdes (colère, culpabilité, rancœur) et liens toxiques pour retrouver légèreté et paix." },
-      { nom: "Partage", resume: "Renforcer la cohésion et la convivialité en prenant sa place tout en respectant les désirs et émotions de l'autre." },
-      { nom: "Patience", resume: "Ralentir, accueillir le temps présent à son rythme et apaiser le désir d'aller trop vite, souvent dicté par l'impatience et les peurs." },
-      { nom: "Progression", resume: "Mouvement en avant non linéaire, étape par étape. Apprendre à tolérer l'incertitude et à parcourir le chemin plutôt que de le subir." },
-      { nom: "Projection", resume: "Attribuer à l'autre ses propres émotions ou parts rejetées. Invite à observer l'autre tel qu'il est et à reconnaître son propre miroir." },
-      { nom: "Rééquilibrage", resume: "Simplifier sa vie, se délester de ce qui pèse et harmoniser le corps, l'âme et l'esprit avec indulgence envers soi-même." },
-      { nom: "Regard espion", resume: "Observer l'autre de loin (ou sur les réseaux) dans l'attente d'un signe. Cela entretient l'illusion de contrôle ; invite à revenir à soi." },
-      { nom: "Rejet", resume: "Blessure émotionnelle liée au fait de se sentir exclu ou mis à l'écart, parfois source d'autosabotage. Transformer la blessure en expérience." },
-      { nom: "Renaissance", resume: "Laisser tomber les masques et les vieilles habitudes pour laisser entrer le mouvement et revenir à son identité authentique." },
-      { nom: "Réunion", resume: "Complétude avec soi-même et ouverture du cœur à l'autre dans l'humilité, la vérité et la vulnérabilité." },
-      { nom: "Rêves", resume: "Les rêves jouent le rôle de thérapie nocturne pour réguler les émotions et révéler des désirs ou messages de l'inconscient." },
-      { nom: "Scepticisme", resume: "Le doute systématique bloque l'élan et la connexion à soi. Trouver la voie du milieu entre doute mesuré et confiance." },
-      { nom: "Sciences", resume: "Utiliser le savoir et l'esprit d'analyse avec discernement, tout en sachant que la conscience et le cœur dépassent la seule logique." },
-      { nom: "Solitude", resume: "Distinguer la solitude subie de la solitude choisie, précieuse pour entrer en intimité avec soi-même et gagner en autonomie." },
-      { nom: "Stabilité", resume: "Maintenir son équilibre intérieur dans les changements en s'appuyant sur la détente, le calme et l'observation de ses émotions." },
-      { nom: "Trahison", resume: "Peur d'être trompé ou abandonné qui pousse au contrôle. Invite aussi à regarder où l'on risque de se trahir soi-même." },
-      { nom: "Transformation", resume: "Processus profond d'éveil et de congruence pour évoluer vers plus d'authenticité et aligner sa vie avec ce que l'on est vraiment." },
-      { nom: "Travail", resume: "Remise en question régulière et recentrage quotidien : la vraie richesse est le travail intérieur accompli sur soi." },
-      { nom: "Travail de l'ombre", resume: "Réintégrer consciemment les parts cachées de soi et reconnaître ses projections pour libérer l'énergie qu'elles contiennent." },
-      { nom: "Triangulaire", resume: "Influence d'un tiers, confusion, options ou peines de cœur passées qui bloquent la fluidité. Invite à lâcher ce qui n'est pas clair." },
-      { nom: "Tristesse", resume: "Émotion liée à la fin d'un cycle ou à un besoin non comblé. Invite à prendre du recul, se consoler et accueillir un renouveau." },
-      { nom: "Univers", resume: "Faire confiance à la sagesse spirituelle au-delà du mental et de l'ego, et rester attentif aux signes et opportunités." }
+      { nom: "Acceptation", img: "flammes/acceptation.jpg", resume: "Faire face à ce qui est sans chercher à tout contrôler. Tolérer l'inconfort ouvre la porte à la transformation et au lâcher-prise face à la peur de perdre l'amour." },
+      { nom: "Accueil", img: "flammes/accueil.jpg", resume: "S'accueillir et être pleinement présent à ce qui vient, sans jugement. Observer ses ressentis pour reconnaître les synchronicités et les signes dans un mouvement d'unité." },
+      { nom: "Affliction", img: "flammes/affliction.jpg", resume: "Traverser une épreuve ou un chagrin profond. Au-delà de la douleur, cette carte invite à cultiver la patience et à mobiliser ses ressources intérieures pour en tirer une leçon." },
+      { nom: "Amour et joie", img: "flammes/amour et joie.jpg", resume: "Bonheur, épanouissement et liberté d'être soi sans culpabilité. L'amour de soi et la bienveillance envers soi-même sont le socle pour aimer l'autre." },
+      { nom: "Amour infini", img: "flammes/amour infinie.jpg", resume: "Amour inconditionnel, connexion hors du temps et intense désir de fusion. Invite à unifier des émotions parfois contradictoires pour retrouver la paix intérieure." },
+      { nom: "Blessures d'enfant", img: "flammes/blessures d'enfant.jpg", resume: "Rejet, abandon, humiliation, trahison, injustice : des mémoires passées influencent encore le présent. Invite au dialogue, à la patience et à la douceur envers son enfant intérieur." },
+      { nom: "Calme", img: "flammes/calme.jpg", resume: "Se libérer des pensées qui font souffrir en revenant au silence intérieur, à la respiration, à la méditation et à des routines apaisantes." },
+      { nom: "Coin noir", img: "flammes/coin noir.jpg", resume: "Période de désolation, de vide ou de perte de sens. Signe que la part d'ombre émerge pour être reconnue et réintégrée comme une force." },
+      { nom: "Communication", img: "flammes/communication.jpg", resume: "Un échange clair, fluide et non violent est nécessaire ou à venir (y compris à distance ou sur un plan subtil). Commencer par communiquer avec soi-même." },
+      { nom: "Confiance", img: "flammes/confiance.jpg", resume: "Avancer aligné avec ses propres valeurs sans certitude du résultat. Lever les croyances limitantes et croire en sa force, sa ténacité et sa résilience." },
+      { nom: "Contrat", img: "flammes/contrat.jpg", resume: "Lien et scénarios d'âme choisis pour apprendre des leçons précises. Comprendre l'enseignement caché derrière la relation pour s'en libérer ou évoluer." },
+      { nom: "Contrôle", img: "flammes/controle.jpg", resume: "Mécanisme de défense face aux peurs qui peut devenir rigide et figer le mouvement. Invite à distinguer le cadre structurant du contrôle excessif de l'ego." },
+      { nom: "Décentrage", img: "flammes/décentrage.jpg", resume: "Prendre de la hauteur face à l'ego et changer de perspective. Se relier à une conscience plus large, empathique et harmonieuse envers soi et l'autre." },
+      { nom: "Délivrance", img: "flammes/délivrance.jpg", resume: "Besoin conscient ou inconscient de se libérer de ce qui oppresse (blocages, peurs, inhibitions) pour retrouver sa liberté et préparer la réunion avec soi-même." },
+      { nom: "Destinée", img: "flammes/destinée.jpg", resume: "Rencontres ou événements marquants qui orientent le chemin. Invite à choisir entre subir ou agir avec liberté en écoutant son cœur." },
+      { nom: "Distance", img: "flammes/distance.jpg", resume: "Éloignement vécu ou nécessaire pour prendre du recul, sortir des jeux de pouvoir et observer la situation avec calme et lucidité." },
+      { nom: "Divine guidance", img: "flammes/divine guidance.jpg", resume: "Se connecter à sa petite voix intérieure, son intuition et les signes qui servent de boussole pour prendre les bonnes décisions." },
+      { nom: "Élixir de paix", img: "flammes/elixir de paix.jpg", resume: "Lâcher les blocages et les craintes pour laisser la fluidité, l'harmonie et la paix intérieure s'installer durablement en soi." },
+      { nom: "Évolution", img: "flammes/evolution.jpg", resume: "Cycles d'éveil et de maturation demandant temps, discernement et prise en compte de ses besoins fondamentaux pour déployer son potentiel." },
+      { nom: "Expansion", img: "flammes/expansion.jpg", resume: "Ouverture de conscience pour dénouer les blocages anciens, élargir ses perceptions et dépasser les limites habituelles de l'ego." },
+      { nom: "Fantasme", img: "flammes/fantasme.jpg", resume: "Désirs imaginaires, amoureux ou narcissiques, révélateurs de besoins inconscients. Invite à observer ce qu'ils disent de soi sans rester bloqué dans l'illusion." },
+      { nom: "Flamme dansante", img: "flammes/flamme dansante.jpg", resume: "Unité et complémentarité : cesser de chercher à combler un vide par l'extérieur pour revenir à sa propre danse intérieure et à l'harmonie." },
+      { nom: "Force", img: "flammes/force.jpg", resume: "Talents, courage et capacité à transformer les échecs en apprentissages. La vraie force passe aussi par l'acceptation de sa vulnérabilité." },
+      { nom: "Fusion", img: "flammes/fusion.jpg", resume: "Harmonisation des polarités masculine et féminine (mariage alchimique intérieur). Attention à ne pas se sacrifier ou s'oublier dans la fusion avec l'autre." },
+      { nom: "Inquiétude", img: "flammes/inquietude.jpg", resume: "Anticipation anxieuse nourrie par les peurs de l'inconnu. Invite à clarifier ce que l'on veut vraiment plutôt que de se focaliser sur ce que l'on redoute." },
+      { nom: "Introspection", img: "flammes/introspection.jpg", resume: "Faire une pause honnête avec soi-même pour examiner ses pensées, ses émotions, ses choix et ses croyances, même face à la résistance de l'ego." },
+      { nom: "Libération", img: "flammes/liberation.jpg", resume: "Prendre ses responsabilités pour reconnaître les pactes et schémas répétitifs inconscients et reprendre le pouvoir sur sa propre vie." },
+      { nom: "Lumière", img: "flammes/lumière.jpg", resume: "Renaissance, clarté et intuition qui éclairent l'ombre. Inviter le rayonnement intérieur et le discernement dans ce que l'on traverse." },
+      { nom: "Manifestation", img: "flammes/manifestation.jpg", resume: "Apaiser d'abord ses blessures pour aligner ses intentions avec l'abondance et voir ses aspirations se concrétiser dans le réel." },
+      { nom: "Médiumnité", img: "flammes/médiumnité.jpg", resume: "Capacité extrasensorielle et intuitive présente en chacun : empathie, pressentiments et rêves significatifs à développer avec la pratique." },
+      { nom: "Méfiance", img: "flammes/méfiance.jpg", resume: "Autoprotection face à la peur du mensonge ou de la trahison, souvent héritée du passé. Invite à observer les murs érigés autour de soi." },
+      { nom: "Message", img: "flammes/message.jpg", resume: "Une nouvelle, une réponse, un signe ou une opportunité arrive (via la communication concrète ou subtile) et peut éclairer la situation." },
+      { nom: "Nécessité énergétique", img: "flammes/nécessité énergétique.jpg", resume: "Prendre soin de son énergie vitale, se ressourcer au contact de la nature et veiller à l'équilibre entre le corps et l'esprit." },
+      { nom: "Nettoyage", img: "flammes/nettoyage.jpg", resume: "Faire le tri et purifier les pensées, émotions lourdes (colère, culpabilité, rancœur) et liens toxiques pour retrouver légèreté et paix." },
+      { nom: "Partage", img: "flammes/partage.jpg", resume: "Renforcer la cohésion et la convivialité en prenant sa place tout en respectant les désirs et émotions de l'autre." },
+      { nom: "Patience", img: "flammes/patience.jpg", resume: "Ralentir, accueillir le temps présent à son rythme et apaiser le désir d'aller trop vite, souvent dicté par l'impatience et les peurs." },
+      { nom: "Progression", img: "flammes/progression.jpg", resume: "Mouvement en avant non linéaire, étape par étape. Apprendre à tolérer l'incertitude et à parcourir le chemin plutôt que de le subir." },
+      { nom: "Protection", img: "flammes/protection.jpg", resume: "Se préserver des énergies ou situations intrusives en posant des limites saines, sans pour autant s'enfermer derrière des murs." },
+      { nom: "Rééquilibrage", img: "flammes/rééquilibrage.jpg", resume: "Simplifier sa vie, se délester de ce qui pèse et harmoniser le corps, l'âme et l'esprit avec indulgence envers soi-même." },
+      { nom: "Regard espion", img: "flammes/regard espion.jpg", resume: "Observer l'autre de loin (ou sur les réseaux) dans l'attente d'un signe. Cela entretient l'illusion de contrôle ; invite à revenir à soi." },
+      { nom: "Rejet", img: "flammes/rejet.jpg", resume: "Blessure émotionnelle liée au fait de se sentir exclu ou mis à l'écart, parfois source d'autosabotage. Transformer la blessure en expérience." },
+      { nom: "Renaissance", img: "flammes/renaissance.jpg", resume: "Laisser tomber les masques et les vieilles habitudes pour laisser entrer le mouvement et revenir à son identité authentique." },
+      { nom: "Réunion", img: "flammes/réunion.jpg", resume: "Complétude avec soi-même et ouverture du cœur à l'autre dans l'humilité, la vérité et la vulnérabilité." },
+      { nom: "Rêves", img: "flammes/rêves.jpg", resume: "Les rêves jouent le rôle de thérapie nocturne pour réguler les émotions et révéler des désirs ou messages de l'inconscient." },
+      { nom: "Scepticisme", img: "flammes/scepticisme.jpg", resume: "Le doute systématique bloque l'élan et la connexion à soi. Trouver la voie du milieu entre doute mesuré et confiance." },
+      { nom: "Sciences", img: "flammes/sciences.jpg", resume: "Utiliser le savoir et l'esprit d'analyse avec discernement, tout en sachant que la conscience et le cœur dépassent la seule logique." },
+      { nom: "Solitude", img: "flammes/solitude.jpg", resume: "Distinguer la solitude subie de la solitude choisie, précieuse pour entrer en intimité avec soi-même et gagner en autonomie." },
+      { nom: "Stabilité", img: "flammes/stabilité.jpg", resume: "Maintenir son équilibre intérieur dans les changements en s'appuyant sur la détente, le calme et l'observation de ses émotions." },
+      { nom: "Trahison", img: "flammes/trahison.jpg", resume: "Peur d'être trompé ou abandonné qui pousse au contrôle. Invite aussi à regarder où l'on risque de se trahir soi-même." },
+      { nom: "Transformation", img: "flammes/transformation.jpg", resume: "Processus profond d'éveil et de congruence pour évoluer vers plus d'authenticité et aligner sa vie avec ce que l'on est vraiment." },
+      { nom: "Travail", img: "flammes/travail.jpg", resume: "Remise en question régulière et recentrage quotidien : la vraie richesse est le travail intérieur accompli sur soi." },
+      { nom: "Travail de l'ombre", img: "flammes/travail de l'ombre.jpg", resume: "Réintégrer consciemment les parts cachées de soi et reconnaître ses projections pour libérer l'énergie qu'elles contiennent." },
+      { nom: "Triangulaire", img: "flammes/triangulaire.jpg", resume: "Influence d'un tiers, confusion, options ou peines de cœur passées qui bloquent la fluidité. Invite à lâcher ce qui n'est pas clair." },
+      { nom: "Tristesse", img: "flammes/tristesse.jpg", resume: "Émotion liée à la fin d'un cycle ou à un besoin non comblé. Invite à prendre du recul, se consoler et accueillir un renouveau." },
+      { nom: "Univers", img: "flammes/univers.jpg", resume: "Faire confiance à la sagesse spirituelle au-delà du mental et de l'ego, et rester attentif aux signes et opportunités." }
     ];
 
     const SPREADS = [
@@ -470,17 +470,22 @@
       const val = state.slots[idx];
       const isActive = idx === state.activeIndex;
       if (val) {
+        const info = trouverCarte(val);
+        const imgHtml = info && info.img
+          ? `<img src="${info.img}" alt="${val}" class="mt-2 mb-2 h-28 w-auto rounded-lg border border-amber-300/30 object-cover shadow-md" onerror="this.style.display='none'" />`
+          : "";
         return `
-          <div onclick="selectSlot(${idx})" class="relative flex min-h-[108px] cursor-pointer flex-col items-center justify-center rounded-xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center transition hover:border-amber-300/70">
+          <div onclick="selectSlot(${idx})" class="relative flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center transition hover:border-amber-300/70">
             <span class="absolute left-2 top-2 rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">${idx + 1}</span>
             <button type="button" onclick="clearSlot(${idx}, event)" title="Retirer" class="absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-xs text-rose-200/60 hover:text-rose-200">✕</button>
-            <p class="mt-3 font-serif-title text-sm font-semibold text-amber-100">${val}</p>
+            ${imgHtml}
+            <p class="font-serif-title text-sm font-semibold text-amber-100">${val}</p>
             <p class="mt-1 text-[10px] uppercase tracking-wider text-rose-200/65">${label}</p>
           </div>
         `;
       }
       return `
-        <div onclick="selectSlot(${idx})" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative flex min-h-[108px] cursor-pointer flex-col items-center justify-center rounded-xl border p-3 text-center transition">
+        <div onclick="selectSlot(${idx})" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border p-3 text-center transition">
           <span class="text-base font-bold ${isActive ? 'text-amber-300' : 'text-rose-200/50'}">${idx + 1}</span>
           <p class="mt-1 text-xs font-medium ${isActive ? 'text-amber-100' : 'text-rose-100/70'}">${label}</p>
           <p class="mt-0.5 text-[10px] ${isActive ? 'text-amber-200/80' : 'text-rose-200/40'}">${isActive ? 'À saisir maintenant' : 'Cliquer pour poser'}</p>
@@ -517,11 +522,17 @@
         if (!nom) return "";
         const info = trouverCarte(nom);
         const texte = info ? info.resume : "Carte saisie librement (non présente dans les 55 résumés du livret).";
+        const thumb = info && info.img
+          ? `<img src="${info.img}" alt="${nom}" class="h-24 w-auto shrink-0 rounded-lg border border-amber-300/25 object-cover shadow" onerror="this.style.display='none'" />`
+          : "";
         return `
-          <div class="rounded-xl border border-rose-400/20 bg-black/30 p-3.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-300/85">${i + 1}. ${pos}</div>
-            <div class="mt-0.5 font-serif-title text-sm font-semibold text-amber-200">${nom}</div>
-            <p class="mt-1.5 text-xs leading-relaxed text-rose-50/90">${texte}</p>
+          <div class="flex items-start gap-3.5 rounded-xl border border-rose-400/20 bg-black/30 p-3.5">
+            ${thumb}
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-300/85">${i + 1}. ${pos}</div>
+              <div class="mt-0.5 font-serif-title text-sm font-semibold text-amber-200">${nom}</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-rose-50/90">${texte}</p>
+            </div>
           </div>
         `;
       }).join("");
