@@ -144,7 +144,7 @@
         </button>
       </div>
       <p class="mt-2 text-[11px] text-rose-200/55">
-        Astuce : tu peux aussi taper librement le nom exact d'une carte de ton jeu même s'il n'est pas encore dans la liste d'auto-complétion.
+        Astuce : les 55 cartes de l'oracle sont préchargées dans l'auto-complétion. Tu peux aussi taper librement un autre nom.
       </p>
     </section>
 
@@ -164,8 +164,11 @@
       <!-- Actions finales -->
       <div class="mt-6 flex flex-col items-center gap-3 border-t border-rose-400/20 pt-5">
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <button id="copy-prompt-btn" type="button" class="rounded-full border border-amber-300/45 bg-amber-300/10 px-5 py-2.5 text-sm font-medium text-amber-200 transition hover:bg-amber-300/20 disabled:opacity-40">
-            Copier le prompt
+          <button id="read-draw-btn" type="button" class="rounded-full border border-amber-300/45 bg-amber-300/15 px-5 py-2.5 text-sm font-medium text-amber-200 transition hover:bg-amber-300/25 disabled:opacity-40">
+            📖 Lire le tirage
+          </button>
+          <button id="copy-prompt-btn" type="button" class="rounded-full border border-rose-400/45 bg-rose-400/15 px-5 py-2.5 text-sm font-medium text-rose-200 transition hover:bg-rose-400/25 disabled:opacity-40">
+            📋 copy for IA
           </button>
           <button id="gemini-btn" type="button" class="btn-flame rounded-full px-6 py-2.5 text-sm font-semibold transition">
             ✦ Interprétation Gemini
@@ -174,8 +177,13 @@
             Sauvegarder au journal
           </button>
         </div>
+
+        <!-- Zone d'interprétation locale (sans Gemini) -->
+        <div id="zone-interpretation" class="mt-3 hidden w-full text-left"></div>
+
+        <!-- Aperçu du prompt généré -->
         <div id="prompt-preview-wrap" class="mt-2 hidden w-full rounded-xl border border-rose-400/20 bg-[#12080d]/90 p-3 text-left">
-          <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-rose-200/60">Aperçu du prompt généré :</p>
+          <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-rose-200/60">Aperçu du prompt généré (pour copy for IA) :</p>
           <pre id="prompt-preview-text" class="max-h-44 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-rose-100/85"></pre>
         </div>
       </div>
@@ -200,11 +208,62 @@
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden max-w-[92vw] -translate-x-1/2 rounded-xl border border-amber-300/50 bg-[#1d0e16]/95 px-5 py-3 text-center text-xs font-medium text-amber-100 shadow-2xl sm:text-sm"></div>
 
   <script>
-    const KNOWN_CARDS = [
-      "Acceptation", "Accueil", "Affliction", "Amour et joie", "Amour infini",
-      "Blessures d'enfant", "Calme", "Coin noir", "Communication", "Confiance",
-      "Contrat", "Contrôle", "Décentrage", "Délivrance", "Destinée",
-      "Distance", "Divine guidance", "Élixir de paix", "Évolution", "Expansion"
+    const CARTES_FLAMMES = [
+      { nom: "Acceptation", resume: "Faire face à ce qui est sans chercher à tout contrôler. Tolérer l'inconfort ouvre la porte à la transformation et au lâcher-prise face à la peur de perdre l'amour." },
+      { nom: "Accueil", resume: "S'accueillir et être pleinement présent à ce qui vient, sans jugement. Observer ses ressentis pour reconnaître les synchronicités et les signes dans un mouvement d'unité." },
+      { nom: "Affliction", resume: "Traverser une épreuve ou un chagrin profond. Au-delà de la douleur, cette carte invite à cultiver la patience et à mobiliser ses ressources intérieures pour en tirer une leçon." },
+      { nom: "Amour et joie", resume: "Bonheur, épanouissement et liberté d'être soi sans culpabilité. L'amour de soi et la bienveillance envers soi-même sont le socle pour aimer l'autre." },
+      { nom: "Amour infini", resume: "Amour inconditionnel, connexion hors du temps et intense désir de fusion. Invite à unifier des émotions parfois contradictoires pour retrouver la paix intérieure." },
+      { nom: "Blessures d'enfant", resume: "Rejet, abandon, humiliation, trahison, injustice : des mémoires passées influencent encore le présent. Invite au dialogue, à la patience et à la douceur envers son enfant intérieur." },
+      { nom: "Calme", resume: "Se libérer des pensées qui font souffrir en revenant au silence intérieur, à la respiration, à la méditation et à des routines apaisantes." },
+      { nom: "Coin noir", resume: "Période de désolation, de vide ou de perte de sens. Signe que la part d'ombre émerge pour être reconnue et réintégrée comme une force." },
+      { nom: "Communication", resume: "Un échange clair, fluide et non violent est nécessaire ou à venir (y compris à distance ou sur un plan subtil). Commencer par communiquer avec soi-même." },
+      { nom: "Confiance", resume: "Avancer aligné avec ses propres valeurs sans certitude du résultat. Lever les croyances limitantes et croire en sa force, sa ténacité et sa résilience." },
+      { nom: "Contrat", resume: "Lien et scénarios d'âme choisis pour apprendre des leçons précises. Comprendre l'enseignement caché derrière la relation pour s'en libérer ou évoluer." },
+      { nom: "Contrôle", resume: "Mécanisme de défense face aux peurs qui peut devenir rigide et figer le mouvement. Invite à distinguer le cadre structurant du contrôle excessif de l'ego." },
+      { nom: "Décentrage", resume: "Prendre de la hauteur face à l'ego et changer de perspective. Se relier à une conscience plus large, empathique et harmonieuse envers soi et l'autre." },
+      { nom: "Délivrance", resume: "Besoin conscient ou inconscient de se libérer de ce qui oppresse (blocages, peurs, inhibitions) pour retrouver sa liberté et préparer la réunion avec soi-même." },
+      { nom: "Destinée", resume: "Rencontres ou événements marquants qui orientent le chemin. Invite à choisir entre subir ou agir avec liberté en écoutant son cœur." },
+      { nom: "Distance", resume: "Éloignement vécu ou nécessaire pour prendre du recul, sortir des jeux de pouvoir et observer la situation avec calme et lucidité." },
+      { nom: "Divine guidance", resume: "Se connecter à sa petite voix intérieure, son intuition et les signes qui servent de boussole pour prendre les bonnes décisions." },
+      { nom: "Élixir de paix", resume: "Lâcher les blocages et les craintes pour laisser la fluidité, l'harmonie et la paix intérieure s'installer durablement en soi." },
+      { nom: "Évolution", resume: "Cycles d'éveil et de maturation demandant temps, discernement et prise en compte de ses besoins fondamentaux pour déployer son potentiel." },
+      { nom: "Expansion", resume: "Ouverture de conscience pour dénouer les blocages anciens, élargir ses perceptions et dépasser les limites habituelles de l'ego." },
+      { nom: "Fantasme", resume: "Désirs imaginaires, amoureux ou narcissiques, révélateurs de besoins inconscients. Invite à observer ce qu'ils disent de soi sans rester bloqué dans l'illusion." },
+      { nom: "Flamme dansante", resume: "Unité et complémentarité : cesser de chercher à combler un vide par l'extérieur pour revenir à sa propre danse intérieure et à l'harmonie." },
+      { nom: "Force", resume: "Talents, courage et capacité à transformer les échecs en apprentissages. La vraie force passe aussi par l'acceptation de sa vulnérabilité." },
+      { nom: "Fusion", resume: "Harmonisation des polarités masculine et féminine (mariage alchimique intérieur). Attention à ne pas se sacrifier ou s'oublier dans la fusion avec l'autre." },
+      { nom: "Inquiétude", resume: "Anticipation anxieuse nourrie par les peurs de l'inconnu. Invite à clarifier ce que l'on veut vraiment plutôt que de se focaliser sur ce que l'on redoute." },
+      { nom: "Introspection", resume: "Faire une pause honnête avec soi-même pour examiner ses pensées, ses émotions, ses choix et ses croyances, même face à la résistance de l'ego." },
+      { nom: "Libération", resume: "Prendre ses responsabilités pour reconnaître les pactes et schémas répétitifs inconscients et reprendre le pouvoir sur sa propre vie." },
+      { nom: "Lumière", resume: "Renaissance, clarté et intuition qui éclairent l'ombre. Inviter le rayonnement intérieur et le discernement dans ce que l'on traverse." },
+      { nom: "Manifestation", resume: "Apaiser d'abord ses blessures pour aligner ses intentions avec l'abondance et voir ses aspirations se concrétiser dans le réel." },
+      { nom: "Médiumnité", resume: "Capacité extrasensorielle et intuitive présente en chacun : empathie, pressentiments et rêves significatifs à développer avec la pratique." },
+      { nom: "Méfiance", resume: "Autoprotection face à la peur du mensonge ou de la trahison, souvent héritée du passé. Invite à observer les murs érigés autour de soi." },
+      { nom: "Message", resume: "Une nouvelle, une réponse, un signe ou une opportunité arrive (via la communication concrète ou subtile) et peut éclairer la situation." },
+      { nom: "Nécessité énergétique", resume: "Prendre soin de son énergie vitale, se ressourcer au contact de la nature et veiller à l'équilibre entre le corps et l'esprit." },
+      { nom: "Nettoyage", resume: "Faire le tri et purifier les pensées, émotions lourdes (colère, culpabilité, rancœur) et liens toxiques pour retrouver légèreté et paix." },
+      { nom: "Partage", resume: "Renforcer la cohésion et la convivialité en prenant sa place tout en respectant les désirs et émotions de l'autre." },
+      { nom: "Patience", resume: "Ralentir, accueillir le temps présent à son rythme et apaiser le désir d'aller trop vite, souvent dicté par l'impatience et les peurs." },
+      { nom: "Progression", resume: "Mouvement en avant non linéaire, étape par étape. Apprendre à tolérer l'incertitude et à parcourir le chemin plutôt que de le subir." },
+      { nom: "Projection", resume: "Attribuer à l'autre ses propres émotions ou parts rejetées. Invite à observer l'autre tel qu'il est et à reconnaître son propre miroir." },
+      { nom: "Rééquilibrage", resume: "Simplifier sa vie, se délester de ce qui pèse et harmoniser le corps, l'âme et l'esprit avec indulgence envers soi-même." },
+      { nom: "Regard espion", resume: "Observer l'autre de loin (ou sur les réseaux) dans l'attente d'un signe. Cela entretient l'illusion de contrôle ; invite à revenir à soi." },
+      { nom: "Rejet", resume: "Blessure émotionnelle liée au fait de se sentir exclu ou mis à l'écart, parfois source d'autosabotage. Transformer la blessure en expérience." },
+      { nom: "Renaissance", resume: "Laisser tomber les masques et les vieilles habitudes pour laisser entrer le mouvement et revenir à son identité authentique." },
+      { nom: "Réunion", resume: "Complétude avec soi-même et ouverture du cœur à l'autre dans l'humilité, la vérité et la vulnérabilité." },
+      { nom: "Rêves", resume: "Les rêves jouent le rôle de thérapie nocturne pour réguler les émotions et révéler des désirs ou messages de l'inconscient." },
+      { nom: "Scepticisme", resume: "Le doute systématique bloque l'élan et la connexion à soi. Trouver la voie du milieu entre doute mesuré et confiance." },
+      { nom: "Sciences", resume: "Utiliser le savoir et l'esprit d'analyse avec discernement, tout en sachant que la conscience et le cœur dépassent la seule logique." },
+      { nom: "Solitude", resume: "Distinguer la solitude subie de la solitude choisie, précieuse pour entrer en intimité avec soi-même et gagner en autonomie." },
+      { nom: "Stabilité", resume: "Maintenir son équilibre intérieur dans les changements en s'appuyant sur la détente, le calme et l'observation de ses émotions." },
+      { nom: "Trahison", resume: "Peur d'être trompé ou abandonné qui pousse au contrôle. Invite aussi à regarder où l'on risque de se trahir soi-même." },
+      { nom: "Transformation", resume: "Processus profond d'éveil et de congruence pour évoluer vers plus d'authenticité et aligner sa vie avec ce que l'on est vraiment." },
+      { nom: "Travail", resume: "Remise en question régulière et recentrage quotidien : la vraie richesse est le travail intérieur accompli sur soi." },
+      { nom: "Travail de l'ombre", resume: "Réintégrer consciemment les parts cachées de soi et reconnaître ses projections pour libérer l'énergie qu'elles contiennent." },
+      { nom: "Triangulaire", resume: "Influence d'un tiers, confusion, options ou peines de cœur passées qui bloquent la fluidité. Invite à lâcher ce qui n'est pas clair." },
+      { nom: "Tristesse", resume: "Émotion liée à la fin d'un cycle ou à un besoin non comblé. Invite à prendre du recul, se consoler et accueillir un renouveau." },
+      { nom: "Univers", resume: "Faire confiance à la sagesse spirituelle au-delà du mental et de l'ego, et rester attentif aux signes et opportunités." }
     ];
 
     const SPREADS = [
@@ -302,275 +361,3 @@
           "Mois 9", "Mois 10", "Mois 11", "Mois 12",
           "Thème majeur de l'année"
         ]
-      }
-    ];
-
-    const state = {
-      spreadId: "elle-lui",
-      activeIndex: 0,
-      slots: [],
-      question: ""
-    };
-
-    const els = {
-      spreadSelect: document.getElementById("spread-select"),
-      spreadCountBadge: document.getElementById("spread-count-badge"),
-      spreadGoalText: document.getElementById("spread-goal-text"),
-      questionInput: document.getElementById("question-input"),
-      activeSlotLabel: document.getElementById("active-slot-label"),
-      cardSearchInput: document.getElementById("card-search-input"),
-      datalist: document.getElementById("flammes-cards-datalist"),
-      addCardBtn: document.getElementById("add-card-btn"),
-      resetDrawBtn: document.getElementById("reset-draw-btn"),
-      progressBadge: document.getElementById("progress-badge"),
-      tableBoard: document.getElementById("table-board"),
-      copyPromptBtn: document.getElementById("copy-prompt-btn"),
-      geminiBtn: document.getElementById("gemini-btn"),
-      saveHistoryBtn: document.getElementById("save-history-btn"),
-      promptPreviewWrap: document.getElementById("prompt-preview-wrap"),
-      promptPreviewText: document.getElementById("prompt-preview-text"),
-      historyBtn: document.getElementById("history-btn"),
-      historyDrawer: document.getElementById("history-drawer"),
-      closeHistoryBtn: document.getElementById("close-history-btn"),
-      historyList: document.getElementById("history-list"),
-      toast: document.getElementById("toast")
-    };
-
-    let toastTimer = null;
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.classList.remove("hidden");
-      els.toast.classList.add("toast-anim");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        els.toast.classList.add("hidden");
-        els.toast.classList.remove("toast-anim");
-      }, 2600);
-    }
-
-    function getCurrentSpread() {
-      return SPREADS.find(s => s.id === state.spreadId) || SPREADS[0];
-    }
-
-    function initSpread(spreadId) {
-      state.spreadId = spreadId;
-      const spread = getCurrentSpread();
-      state.slots = Array(spread.positions.length).fill("");
-      state.activeIndex = 0;
-      renderAll();
-    }
-
-    function selectSlot(idx) {
-      state.activeIndex = idx;
-      renderAll();
-      els.cardSearchInput.value = state.slots[idx] || "";
-      els.cardSearchInput.focus();
-    }
-
-    function clearSlot(idx, event) {
-      if (event) event.stopPropagation();
-      state.slots[idx] = "";
-      state.activeIndex = idx;
-      renderAll();
-      els.cardSearchInput.focus();
-    }
-
-    function placeCard() {
-      const val = els.cardSearchInput.value.trim();
-      if (!val) {
-        showToast("Entre d'abord le nom de la carte tirée.");
-        els.cardSearchInput.focus();
-        return;
-      }
-      state.slots[state.activeIndex] = val;
-      els.cardSearchInput.value = "";
-      const nextEmpty = state.slots.findIndex((s, i) => i > state.activeIndex && !s);
-      if (nextEmpty !== -1) {
-        state.activeIndex = nextEmpty;
-      } else {
-        const firstEmpty = state.slots.findIndex(s => !s);
-        if (firstEmpty !== -1) state.activeIndex = firstEmpty;
-      }
-      renderAll();
-      els.cardSearchInput.focus();
-    }
-
-    function renderSlotCard(idx, label) {
-      const val = state.slots[idx];
-      const isActive = idx === state.activeIndex;
-      if (val) {
-        return `
-          <div onclick="selectSlot(${idx})" class="relative flex min-h-[108px] cursor-pointer flex-col items-center justify-center rounded-xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center transition hover:border-amber-300/70">
-            <span class="absolute left-2 top-2 rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">${idx + 1}</span>
-            <button type="button" onclick="clearSlot(${idx}, event)" title="Retirer" class="absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-xs text-rose-200/60 hover:text-rose-200">✕</button>
-            <p class="mt-3 font-serif-title text-sm font-semibold text-amber-100">${val}</p>
-            <p class="mt-1 text-[10px] uppercase tracking-wider text-rose-200/65">${label}</p>
-          </div>
-        `;
-      }
-      return `
-        <div onclick="selectSlot(${idx})" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative flex min-h-[108px] cursor-pointer flex-col items-center justify-center rounded-xl border p-3 text-center transition">
-          <span class="text-base font-bold ${isActive ? 'text-amber-300' : 'text-rose-200/50'}">${idx + 1}</span>
-          <p class="mt-1 text-xs font-medium ${isActive ? 'text-amber-100' : 'text-rose-100/70'}">${label}</p>
-          <p class="mt-0.5 text-[10px] ${isActive ? 'text-amber-200/80' : 'text-rose-200/40'}">${isActive ? 'À saisir maintenant' : 'Cliquer pour poser'}</p>
-        </div>
-      `;
-    }
-
-    function buildPrompt() {
-      const spread = getCurrentSpread();
-      const lines = [
-        "Agis comme un lecteur intuitif et bienveillant de l'oracle « Flammes Jumelles, Flammes dansantes » (Coralie Savoïa), avec une approche psychologique, lucide et ancrée dans la réalité.",
-        "",
-        `Planche de tirage : ${spread.nom} (${spread.positions.length} carte${spread.positions.length > 1 ? 's' : ''})`,
-        `But du tirage : ${spread.goal}`
-      ];
-      const q = els.questionInput.value.trim();
-      if (q) lines.push(`Question / Contexte : ${q}`);
-      lines.push("", "Cartes tirées à la main (dans l'ordre) :");
-      spread.positions.forEach((pos, i) => {
-        lines.push(`${i + 1}. ${pos} : ${state.slots[i] || "(non renseignée)"}`);
-      });
-      lines.push("", "Fais-moi une lecture claire, empathique et concrète : 1) L'énergie globale du tirage, 2) L'éclairage de chaque position, 3) Un conseil concret et apaisant pour avancer.");
-      return lines.join("\n");
-    }
-
-    function renderAll() {
-      const spread = getCurrentSpread();
-      const filled = state.slots.filter(Boolean).length;
-      const total = spread.positions.length;
-
-      els.spreadCountBadge.textContent = `${total} carte${total > 1 ? 's' : ''}`;
-      els.spreadGoalText.textContent = spread.goal;
-      els.progressBadge.textContent = `${filled} / ${total} posée${filled > 1 ? 's' : ''}`;
-      els.activeSlotLabel.innerHTML = filled === total
-        ? `<span class="text-emerald-300">✓ Toutes les cartes sont posées ! Tu peux copier le prompt ou lancer Gemini.</span>`
-        : `Emplacement actif : <strong class="text-amber-200">${state.activeIndex + 1} • ${spread.positions[state.activeIndex]}</strong>`;
-
-      if (spread.layout === "mirror") {
-        els.tableBoard.innerHTML = `
-          <div class="mx-auto grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
-            <div class="space-y-3">
-              <p class="text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-300/80">L'autre</p>
-              ${renderSlotCard(0, spread.positions[0])}
-              ${renderSlotCard(1, spread.positions[1])}
-              ${renderSlotCard(2, spread.positions[2])}
-            </div>
-            <div class="space-y-3">
-              <p class="text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/80">Moi</p>
-              ${renderSlotCard(3, spread.positions[3])}
-              ${renderSlotCard(4, spread.positions[4])}
-              ${renderSlotCard(5, spread.positions[5])}
-            </div>
-            <div class="sm:col-span-2 sm:mx-auto sm:w-2/3 pt-1">
-              <p class="mb-2 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/80">Le lien</p>
-              ${renderSlotCard(6, spread.positions[6])}
-            </div>
-          </div>
-        `;
-      } else {
-        const cols = total === 1 ? "max-w-sm mx-auto grid-cols-1" : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3";
-        els.tableBoard.innerHTML = `<div class="grid gap-3 ${cols}">${spread.positions.map((pos, i) => renderSlotCard(i, pos)).join("")}</div>`;
-      }
-
-      const hasAny = filled > 0;
-      els.copyPromptBtn.disabled = !hasAny;
-      els.saveHistoryBtn.disabled = !hasAny;
-      els.promptPreviewWrap.classList.toggle("hidden", !hasAny);
-      if (hasAny) els.promptPreviewText.textContent = buildPrompt();
-    }
-
-    async function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) {}
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem("flammes_history") || "[]"); } catch (e) { return []; }
-    }
-
-    function saveHistory() {
-      if (state.slots.filter(Boolean).length === 0) return;
-      const spread = getCurrentSpread();
-      const history = getHistory();
-      history.unshift({
-        id: Date.now(),
-        date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }),
-        spreadId: spread.id,
-        spreadName: spread.nom,
-        question: els.questionInput.value.trim(),
-        slots: [...state.slots]
-      });
-      localStorage.setItem("flammes_history", JSON.stringify(history.slice(0, 50)));
-      showToast("Tirage enregistré dans le journal Flammes !");
-      renderHistory();
-    }
-
-    function deleteHistory(id) {
-      localStorage.setItem("flammes_history", JSON.stringify(getHistory().filter(h => h.id !== id)));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const history = getHistory();
-      if (!history.length) {
-        els.historyList.innerHTML = `<p class="rounded-xl border border-dashed border-rose-300/25 p-6 text-center text-xs text-rose-200/50">Aucun tirage Flammes sauvegardé pour l'instant.</p>`;
-        return;
-      }
-      els.historyList.innerHTML = history.map(h => `
-        <div class="rounded-xl border border-rose-300/20 bg-[#12080d]/90 p-3 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-amber-200">${h.date} • ${h.spreadName}</span>
-            <button type="button" onclick="deleteHistory(${h.id})" class="rounded border border-rose-400/30 px-2 py-0.5 text-[10px] text-rose-300 hover:bg-rose-500/15">Suppr.</button>
-          </div>
-          ${h.question ? `<p class="mt-1 italic text-rose-100/85">« ${h.question} »</p>` : ""}
-          <p class="mt-1.5 text-[11px] text-rose-200/70">${h.slots.filter(Boolean).join(" • ")}</p>
-        </div>
-      `).join("");
-    }
-
-    // Initialisation
-    els.spreadSelect.innerHTML = SPREADS.map(s => `<option value="${s.id}">${s.nom} (${s.positions.length} carte${s.positions.length > 1 ? 's' : ''})</option>`).join("");
-    els.datalist.innerHTML = KNOWN_CARDS.map(c => `<option value="${c}"></option>`).join("");
-
-    els.spreadSelect.addEventListener("change", () => initSpread(els.spreadSelect.value));
-    els.addCardBtn.addEventListener("click", placeCard);
-    els.cardSearchInput.addEventListener("keydown", e => { if (e.key === "Enter") placeCard(); });
-    els.questionInput.addEventListener("input", renderAll);
-    els.resetDrawBtn.addEventListener("click", () => { initSpread(state.spreadId); showToast("Table réinitialisée."); });
-
-    els.copyPromptBtn.addEventListener("click", async () => {
-      const ok = await copyText(buildPrompt());
-      showToast(ok ? "Prompt copié dans le presse-papiers !" : "Copie bloquée.");
-    });
-
-    els.geminiBtn.addEventListener("click", async () => {
-      if (state.slots.filter(Boolean).length === 0) {
-        showToast("Pose au moins une carte avant de lancer Gemini.");
-        return;
-      }
-      const ok = await copyText(buildPrompt());
-      showToast(ok ? "Prompt copié ! Fais Ctrl+V dans Gemini." : "Copie bloquée.");
-      window.open("https://gemini.google.com/app", "_blank", "noopener");
-    });
-
-    els.saveHistoryBtn.addEventListener("click", saveHistory);
-    els.historyBtn.addEventListener("click", () => { renderHistory(); els.historyDrawer.classList.remove("hidden"); els.historyDrawer.classList.add("flex"); });
-    els.closeHistoryBtn.addEventListener("click", () => { els.historyDrawer.classList.add("hidden"); els.historyDrawer.classList.remove("flex"); });
-    els.historyDrawer.addEventListener("click", e => { if (e.target === els.historyDrawer) { els.historyDrawer.classList.add("hidden"); els.historyDrawer.classList.remove("flex"); } });
-
-    initSpread("elle-lui");
-  </script>
-</body>
-</html>
