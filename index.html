@@ -93,9 +93,6 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .precision-anim { animation: precisionFadeIn 0.35s ease-out forwards; }
-    /* Secours minimal si le CDN Tailwind est lent ou indisponible */
-    .hidden { display: none !important; }
-    #jour-card-btn svg { max-width: 48px; max-height: 48px; }
   </style>
   <!-- Script de suivi GoatCounter -->
   <script data-goatcounter="https://vincegith.goatcounter.com/count"
@@ -140,7 +137,7 @@
 
   <main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
 
-    <!-- BLOC CARTE DU JOUR (100 % autonome, 78 arcanes) -->
+    <!-- BLOC CARTE DU JOUR -->
     <section id="jour-section" class="panel hidden rounded-2xl p-6 sm:p-8">
       <div class="mx-auto flex max-w-xl flex-col items-center text-center">
         <p id="jour-date-label" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90"></p>
@@ -163,60 +160,25 @@
           </div>
         </button>
 
-        <p id="jour-tap-hint" class="mt-4 text-xs text-slate-400">Clique sur la carte face cachée pour découvrir la tendance du jour parmi les 78 arcanes.</p>
+        <p id="jour-tap-hint" class="mt-4 text-xs text-slate-400">Clique sur la carte face cachée pour découvrir la tendance du jour.</p>
 
         <!-- Contenu révélé après le clic -->
         <div id="jour-revealed-content" class="hidden w-full flex-col items-center">
           <p id="jour-card-title" class="mt-4 font-serif-title text-lg font-semibold text-amber-100"></p>
-          <p id="jour-card-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-slate-400"></p>
-          <span id="jour-mood-badge" class="mt-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-0.5 text-[11px] font-medium text-amber-200"></span>
+          <p id="jour-card-subtitle" class="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-slate-400">Arcane Majeur</p>
 
-          <div class="mt-6 w-full space-y-3 text-left">
-            <div class="rounded-xl border border-amber-300/20 bg-[#090e1a]/80 p-5">
-              <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Message du jour</p>
-              <p id="jour-card-message" class="mt-2 text-sm leading-relaxed text-slate-200"></p>
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="rounded-xl border border-sky-400/20 bg-sky-400/5 p-4">
-                <p class="font-serif-title text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300">→ Petit pas du jour</p>
-                <p id="jour-card-step" class="mt-1.5 text-xs leading-relaxed text-slate-200"></p>
-              </div>
-              <div class="rounded-xl border border-amber-300/20 bg-amber-300/5 p-4">
-                <p class="font-serif-title text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200">? Question miroir</p>
-                <p id="jour-card-question" class="mt-1.5 text-xs italic leading-relaxed text-slate-200"></p>
-              </div>
-            </div>
+          <div class="mt-6 w-full rounded-xl border border-amber-300/20 bg-[#090e1a]/80 p-5 text-left">
+            <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Message du jour</p>
+            <p id="jour-card-message" class="mt-2.5 text-sm leading-relaxed text-slate-200"></p>
           </div>
 
           <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button id="jour-details-btn" type="button" class="btn-gold rounded-full px-6 py-2.5 text-sm font-semibold transition">Fiche complète</button>
-            <button id="jour-extra-btn" type="button" class="rounded-full border border-sky-400/50 bg-sky-400/10 px-5 py-2.5 text-sm font-medium text-sky-200 transition hover:border-amber-300/60 hover:text-amber-100">+ Carte complémentaire</button>
+            <button id="jour-gemini-btn" type="button" class="btn-gold rounded-full px-6 py-2.5 text-sm font-semibold transition">✦ Approfondir avec Gemini</button>
+            <button id="jour-details-btn" type="button" class="rounded-full border border-slate-600/70 px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-amber-300/60 hover:text-amber-200">Fiche complète</button>
           </div>
 
-          <div id="jour-extra-card" class="mt-5 hidden w-full rounded-xl border border-sky-400/25 bg-[#090e1a]/75 p-4 text-left">
-            <div class="flex items-start gap-3.5">
-              <button id="jour-extra-img-btn" type="button" class="w-16 shrink-0 overflow-hidden rounded-lg border border-amber-300/30">
-                <img id="jour-extra-img" src="" alt="" class="aspect-[3/5] w-full object-cover" />
-              </button>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-300">◈ Éclairage complémentaire</p>
-                  <button id="jour-extra-clear-btn" type="button" class="text-[11px] text-slate-400 hover:text-rose-300">Retirer</button>
-                </div>
-                <p id="jour-extra-title" class="mt-0.5 font-serif-title text-sm font-semibold text-amber-100"></p>
-                <p id="jour-extra-keyword" class="mt-1 text-xs leading-relaxed text-slate-300"></p>
-              </div>
-            </div>
-          </div>
-
-          <div id="jour-extra-apport" class="mt-3 hidden w-full rounded-xl border border-amber-300/25 bg-amber-300/5 px-4 py-3 text-left">
-            <p class="font-serif-title text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Ce qu'elle apporte</p>
-            <p id="jour-extra-apport-text" class="mt-1 text-xs leading-relaxed text-slate-200"></p>
-          </div>
-
-          <p id="jour-collection-count" class="mt-5 text-[11px] font-medium text-amber-200/80"></p>
-          <p class="mt-1 text-[11px] text-slate-400">
-            Une seule carte par jour parmi les 78 arcanes : elle reste affichée toute la journée et se renouvellera demain dès minuit.
+          <p class="mt-5 text-[11px] text-slate-400">
+            Une seule carte par jour : elle reste affichée toute la journée et se renouvellera demain dès minuit.
           </p>
         </div>
       </div>
@@ -247,6 +209,7 @@
           <button id="validate-intention-btn" type="button" class="btn-gold rounded-xl px-5 py-2.5 text-sm font-semibold transition">Valider</button>
         </div>
         <div id="guide-themes-wrap" class="mt-3 hidden flex-wrap gap-2"></div>
+
       </div>
 
       <div id="question-banner-view" class="hidden rounded-xl border border-amber-300/35 bg-amber-300/5 px-4 py-2.5">
@@ -335,7 +298,7 @@
         <div id="ouinon-mobile-grid" class="grid w-full max-w-[340px] grid-cols-6 gap-2 sm:hidden"></div>
       </div>
 
-      <!-- ROUE UNIQUE -->
+      <!-- ROUE UNIQUE (78 en Libre, bascule auto Majeurs -> Mineurs en Guidé / Croix, Majeurs en Oui/Non) -->
       <div id="single-wheel-container" class="flex flex-col items-center">
         <div id="wheel-phase-pills" class="mb-3 hidden items-center gap-2 text-[11px] font-medium">
           <span id="pill-major" class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1 text-amber-200 transition">✦ Majeurs <span id="pill-major-count">0/2</span></span>
@@ -382,7 +345,7 @@
 
       <div id="drawn-cards-container" class="hidden flex-col gap-5"></div>
 
-      <!-- Touche Précision en bas -->
+      <!-- Touche Précision en bas (affichage direct d'Arcanes Mineurs supplémentaires) -->
       <div id="precision-bottom-wrap" class="mt-5 hidden flex-col items-center gap-2 border-t border-dashed border-sky-400/25 pt-4 text-center">
         <button id="precision-bottom-btn" type="button" class="inline-flex items-center gap-2 rounded-full border border-sky-400/50 bg-sky-400/10 px-5 py-2 text-xs font-semibold text-sky-200 transition hover:border-amber-300/60 hover:bg-sky-400/20 hover:text-amber-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm">
           <span>✨ Précision</span>
@@ -688,6 +651,12 @@
       return { label: "Oui mais / Nuance", border: "border-amber-300/50", badge: "bg-amber-300/15 text-amber-200 ring-amber-300/40" };
     }
 
+    function setIntentionExample(text) {
+      els.intentionInput.value = text;
+      updateClearIntentionBtn();
+      els.intentionInput.focus();
+    }
+
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
       "Ex. : Comment aborder mon prochain projet professionnel ?",
@@ -765,7 +734,7 @@
     const state = {
       mode: "libre",
       guideTheme: "general",
-      libreDeck: "all",
+      libreDeck: "all", // "all" | "major" | "minor"
       ouinonInput: "cards",
       ouinonShuffledMajors: [],
       lockAndKey: false,
@@ -797,13 +766,9 @@
       jourRevealedContent: document.getElementById("jour-revealed-content"),
       jourCardImg: document.getElementById("jour-card-img"),
       jourCardTitle: document.getElementById("jour-card-title"),
-      jourCardSubtitle: document.getElementById("jour-card-subtitle"),
-      jourMoodBadge: document.getElementById("jour-mood-badge"),
       jourCardMessage: document.getElementById("jour-card-message"),
-      jourCardStep: document.getElementById("jour-card-step"),
-      jourCardQuestion: document.getElementById("jour-card-question"),
+      jourGeminiBtn: document.getElementById("jour-gemini-btn"),
       jourDetailsBtn: document.getElementById("jour-details-btn"),
-      jourCollectionCount: document.getElementById("jour-collection-count"),
       wheelSection: document.getElementById("wheel-section"),
       drawSection: document.getElementById("draw-section"),
       libreDeckToggle: document.getElementById("libre-deck-toggle"),
@@ -959,68 +924,18 @@
       }).join("");
     }
 
-    // --- CARTE DU JOUR (78 arcanes, sans répétition, 100 % autonome) ---
-    const DAILY_SUIT_META = {
-      "Majeur": {
-        mood: "✦ Posture intérieure",
-        step: "Prends 5 minutes au calme pour observer comment cette énergie résonne dans ta journée.",
-        question: "Quelle attitude juste ai-je envie de cultiver aujourd'hui ?"
-      },
-      "Bâtons": {
-        mood: "⚚ Élan & Action",
-        step: "Fais un pas concret sur une envie ou un projet, même tout petit, sans attendre le moment parfait.",
-        question: "Qu'est-ce qui mérite vraiment mon énergie et mon enthousiasme aujourd'hui ?"
-      },
-      "Coupes": {
-        mood: "∇ Émotion & Lien",
-        step: "Accorde un vrai moment d'écoute — à toi-même ou à une personne qui compte pour toi.",
-        question: "De quoi mon cœur ou mes relations ont-ils besoin en ce moment ?"
-      },
-      "Épées": {
-        mood: "Δ Clarté & Parole",
-        step: "Pose une idée, un choix ou une limite en une phrase simple et honnête.",
-        question: "Quelle vérité ou clarification m'aiderait à alléger mon esprit aujourd'hui ?"
-      },
-      "Deniers": {
-        mood: "◇ Ancrage & Concret",
-        step: "Occupe-toi d'un détail pratique, d'un rangement ou d'un geste qui prend soin de ton quotidien.",
-        question: "Qu'est-ce qui me permet de me sentir plus solide et en sécurité aujourd'hui ?"
-      }
-    };
-
-    function getSeenDailyIds() {
-      try { return JSON.parse(localStorage.getItem('tarot_daily_seen') || '[]'); } catch (e) { return []; }
-    }
-
-    function markDailySeen(cardId) {
-      const seen = getSeenDailyIds();
-      if (!seen.includes(cardId)) {
-        seen.push(cardId);
-        try { localStorage.setItem('tarot_daily_seen', JSON.stringify(seen)); } catch (e) {}
-      }
-      return seen;
-    }
-
+    // --- CARTE DU JOUR (22 Majeurs, face cachée puis révélée au clic, fixe pour la journée) ---
     function getDailyCard() {
       const now = new Date();
       const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       try {
         const saved = JSON.parse(localStorage.getItem('tarot_daily_card') || 'null');
         if (saved && saved.date === dateKey && typeof saved.cardId === 'number') {
-          const found = ALL_CARDS.find(c => c.id === saved.cardId);
+          const found = MAJOR_ARCANA.find(c => c.id === saved.cardId);
           if (found) return { card: found, dateKey, revealed: Boolean(saved.revealed) };
         }
       } catch (e) {}
-
-      let seen = getSeenDailyIds();
-      let pool = ALL_CARDS.filter(c => !seen.includes(c.id));
-      if (!pool.length) {
-        seen = [];
-        try { localStorage.setItem('tarot_daily_seen', '[]'); } catch (e) {}
-        pool = ALL_CARDS;
-      }
-
-      const picked = pool[cryptoRandomInt(pool.length)];
+      const picked = MAJOR_ARCANA[cryptoRandomInt(MAJOR_ARCANA.length)];
       try {
         localStorage.setItem('tarot_daily_card', JSON.stringify({ date: dateKey, cardId: picked.id, revealed: false }));
       } catch (e) {}
@@ -1041,16 +956,7 @@
       els.jourCardImg.src = `./cartes/${card.file}`;
       els.jourCardImg.alt = card.name;
       els.jourCardTitle.textContent = `${card.id} — ${card.name}`;
-      els.jourCardSubtitle.textContent = card.type === "major" ? "Arcane Majeur" : `Arcane Mineur • ${card.suit}`;
-
-      const meta = DAILY_SUIT_META[card.suit] || DAILY_SUIT_META["Majeur"];
-      els.jourMoodBadge.textContent = meta.mood;
       els.jourCardMessage.textContent = DAILY_MESSAGES[card.id] || card.keyword;
-      els.jourCardStep.textContent = meta.step;
-      els.jourCardQuestion.textContent = meta.question;
-
-      const seenCount = revealed ? markDailySeen(card.id).length : getSeenDailyIds().length;
-      els.jourCollectionCount.textContent = `✦ ${seenCount} / 78 arcanes découverts`;
 
       applyDailyRevealState(revealed);
 
@@ -1058,8 +964,6 @@
         if (!els.jourFlipInner.classList.contains("is-flipped")) {
           playChime();
           applyDailyRevealState(true);
-          const count = markDailySeen(card.id).length;
-          els.jourCollectionCount.textContent = `✦ ${count} / 78 arcanes découverts`;
           try {
             localStorage.setItem('tarot_daily_card', JSON.stringify({ date: dateKey, cardId: card.id, revealed: true }));
           } catch (e) {}
@@ -1069,97 +973,16 @@
       };
 
       els.jourDetailsBtn.onclick = () => openCardModal(card.id, "Carte du jour");
-
-      const extraBtn = document.getElementById("jour-extra-btn");
-      const extraBox = document.getElementById("jour-extra-card");
-      const extraImg = document.getElementById("jour-extra-img");
-      const extraImgBtn = document.getElementById("jour-extra-img-btn");
-      const extraTitle = document.getElementById("jour-extra-title");
-      const extraKeyword = document.getElementById("jour-extra-keyword");
-      const extraClearBtn = document.getElementById("jour-extra-clear-btn");
-      const extraApportBox = document.getElementById("jour-extra-apport");
-      const extraApportText = document.getElementById("jour-extra-apport-text");
-
-      const EXTRA_SUIT_APPORT = {
-        "Majeur": "elle élève l'enjeu : un repère symbolique ou un tournant intérieur à garder en tête.",
-        "Bâtons": "elle apporte l'élan : où mettre le mouvement ou l'initiative concrète aujourd'hui.",
-        "Coupes": "elle apporte la nuance du cœur : ce qui se joue côté émotions, lien ou intuition.",
-        "Épées": "elle apporte la lucidité : le tri, la parole juste ou le cadre mental à poser.",
-        "Deniers": "elle apporte l'ancrage : le geste pratique, le rythme ou la réalité matérielle à soigner."
-      };
-
-      const SAME_SUIT_NOTE = {
-        "Majeur": " Double Arcane Majeur : la journée compte particulièrement, prends le temps d'écouter le fond.",
-        "Bâtons": " Double Bâtons : journée très dynamique, garde un petit temps de pause pour ne pas t'épuiser.",
-        "Coupes": " Double Coupes : sensibilité élevée, protège ton espace émotionnel.",
-        "Épées": " Double Épées : beaucoup de mental, évite de suranalyser avant de décider.",
-        "Deniers": " Double Deniers : cap très concret, avance étape par étape."
-      };
-
-      function buildExtraApportText(mainCard, extraCard) {
-        const base = EXTRA_SUIT_APPORT[extraCard.suit] || EXTRA_SUIT_APPORT["Majeur"];
-        let prefix = `En écho à ${mainCard.name}, `;
-        if (mainCard.type === "major" && extraCard.type === "minor") {
-          prefix = `Elle ancre ${mainCard.name} dans le réel : `;
-        } else if (mainCard.type === "minor" && extraCard.type === "major") {
-          prefix = `Elle donne du recul à ${mainCard.name} : `;
-        }
-        const sameSuitNote = mainCard.suit === extraCard.suit ? (SAME_SUIT_NOTE[extraCard.suit] || "") : "";
-        return `${prefix}${base}${sameSuitNote}`;
-      }
-
-      function loadSavedDailyObj() {
-        try { return JSON.parse(localStorage.getItem('tarot_daily_card') || 'null') || {}; } catch (e) { return {}; }
-      }
-
-      function renderExtraDailyCard(extraId) {
-        const extra = typeof extraId === 'number' ? ALL_CARDS.find(c => c.id === extraId) : null;
-        if (!extra) {
-          extraBox.classList.add("hidden");
-          extraApportBox.classList.add("hidden");
-          extraBtn.textContent = "+ Carte complémentaire";
-          extraBtn.onclick = () => pickExtraDailyCard();
-          return;
-        }
-        extraBox.classList.remove("hidden");
-        extraImg.src = `./cartes/${extra.file}`;
-        extraImg.alt = extra.name;
-        extraTitle.textContent = `${extra.id} — ${extra.name} (${extra.suit})`;
-        extraKeyword.textContent = extra.keyword;
-        extraImgBtn.onclick = () => openCardModal(extra.id, "Complément du jour");
-        extraApportText.textContent = buildExtraApportText(card, extra);
-        extraApportBox.classList.remove("hidden");
-        extraBtn.textContent = "Fiche 2e carte";
-        extraBtn.onclick = () => openCardModal(extra.id, "Complément du jour");
-      }
-
-      function pickExtraDailyCard() {
-        const current = loadSavedDailyObj();
-        const pool = ALL_CARDS.filter(c => c.id !== card.id);
-        const picked = pool[cryptoRandomInt(pool.length)];
-        playChime();
-        const seenCount = markDailySeen(picked.id).length;
-        els.jourCollectionCount.textContent = `✦ ${seenCount} / 78 arcanes découverts`;
-        try {
-          localStorage.setItem('tarot_daily_card', JSON.stringify({
-            ...current,
-            date: dateKey,
-            cardId: card.id,
-            revealed: true,
-            extraCardId: picked.id
-          }));
-        } catch (e) {}
-        renderExtraDailyCard(picked.id);
-      }
-
-      const savedDaily = loadSavedDailyObj();
-      renderExtraDailyCard(savedDaily.date === dateKey ? savedDaily.extraCardId : null);
-
-      extraClearBtn.onclick = () => {
-        const current = loadSavedDailyObj();
-        delete current.extraCardId;
-        try { localStorage.setItem('tarot_daily_card', JSON.stringify(current)); } catch (e) {}
-        renderExtraDailyCard(null);
+      els.jourGeminiBtn.onclick = async () => {
+        const prompt = [
+          "Agis comme un praticien du tarot Rider-Waite-Smith formé à la psychologie jungienne.",
+          `Ma carte du jour est : ${card.id} — ${card.name}.`,
+          "",
+          "Fais-moi une lecture courte, empathique et concrète pour ma journée : 1) Le thème central, 2) Ce que montre l'image Rider-Waite-Smith, 3) Un petit pas ou une attitude juste à adopter aujourd'hui."
+        ].join("\n");
+        const ok = await copyTextReliable(prompt);
+        showToast(ok ? "Prompt du jour copié ! Fais Ctrl+V dans Gemini." : "Copie bloquée.", 4000);
+        window.open("https://gemini.google.com/app", "_blank", "noopener");
       };
     }
 
@@ -1504,6 +1327,7 @@
     function updateWheelsUI() {
       const deck = syncWheelDeck();
       const { majors, minors } = getCounts();
+      const limits = getWheelLimits();
       const locked = isWheelLocked();
       const isMinor = deck === "minor";
 
@@ -1548,8 +1372,8 @@
       } else {
         els.wheelPhasePills.classList.add("hidden");
         els.wheelPhasePills.classList.remove("flex");
-        const majorActive = !isMinor;
         els.wheelCompactInfo.textContent = "";
+        const majorActive = !isMinor;
         const GUIDE_MINOR_STEPS = [
           { num: 3, label: "3/5 • Arcane Mineur (1/3)", desc: "Ce qui se passe concrètement" },
           { num: 4, label: "4/5 • Arcane Mineur (2/3)", desc: "Le conseil ou le levier" },
@@ -1715,9 +1539,11 @@
       } else if (state.mode === "ouinon") {
         const { majors } = getCounts();
         if (card.type === "major" && majors.length >= 3) return;
+        // En Oui / Non, les Mineurs sont autorisés via "+ Préciser"
       } else if (state.mode === "guide") {
         const { majors } = getCounts();
         if (card.type === "major" && majors.length >= 2) return;
+        // En Guidé, les Mineurs supplémentaires sont autorisés via la touche "Précision"
       } else {
         const { majors, minors } = getCounts(), limits = getWheelLimits();
         if (card.type === "major" && majors.length >= limits.majorMax) return;
@@ -1801,6 +1627,10 @@
           badges.push(`<span class="rounded-full border ${strong} px-3 py-1 text-xs">${info.icon} ${count} ${suit} (${info.theme})</span>`);
         }
       });
+      const synth = computeCrossSynthesis();
+      if (false) {
+        badges.push(`<span class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1 text-xs text-amber-100">🔐 Serrure : ${synth.lockCard.id} — ${synth.lockCard.name}</span>`);
+      }
       els.analysisSummaryContent.innerHTML = badges.length ? badges.join('') : '<span class="text-xs text-slate-400">En attente du tirage…</span>';
       if (els.promptPreviewWrap && els.promptPreviewText) {
         els.promptPreviewText.textContent = state.drawn.length > 0 ? buildGeminiPrompt() : 'Tire au moins une carte pour générer le prompt Gemini.';
@@ -1862,6 +1692,7 @@
       const { majors: drawnMajors, minors: drawnMinors } = getCounts();
       const canClarifyGuide = state.mode === "guide" && drawnMajors.length >= 2 && drawnMinors.length >= 3;
 
+      // Le bouton "+ Préciser" en haut reste disponible en Libre / Oui-Non ; en Guidé on met la belle touche "Précision" en bas
       els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors))));
 
       if (els.precisionBottomWrap) {
@@ -2120,7 +1951,7 @@
     els.lockKeyToggle.addEventListener("change", () => { state.lockAndKey = els.lockKeyToggle.checked; updateModeUI(); });
 
     function setLibreDeck(deck) {
-      state.libreDeck = deck;
+      state.libreDeck = deck; // Ne vide JAMAIS state.drawn
       updateModeUI();
     }
     if (els.btnLibreAll) els.btnLibreAll.addEventListener("click", () => setLibreDeck("all"));
