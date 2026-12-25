@@ -1284,7 +1284,7 @@
       els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre);
       els.toneBadgeDisplay.classList.toggle("hidden", isOuinon || isLibre);
       const toneBanner = document.getElementById("tone-info-banner");
-      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre);
+      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre || isOuinon);
       els.libreDeckToggle.classList.toggle("hidden", !isLibre);
       els.libreDeckToggle.classList.toggle("flex", isLibre);
       const librePillOn = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition";
@@ -1496,6 +1496,7 @@
       els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
       const hasCards = count > 0;
       const isLibre = state.mode === "libre";
+      const isOuinon = state.mode === "ouinon";
       const hideGemini = isLibre || isOuinon;
       els.geminiBtn.classList.toggle("hidden", hideGemini);
       els.geminiBtn.disabled = !hasCards;
@@ -1505,7 +1506,6 @@
         els.copyLibreBtn.classList.toggle("hidden", !hideGemini);
         els.copyLibreBtn.disabled = !hasCards;
       }
-      const isOuinon = state.mode === "ouinon";
       const hasRemainingMinors = MINOR_ARCANA.some(c => !state.drawn.some(d => d.id === c.id));
       els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors))));
       if (isLibre || isOuinon) {
