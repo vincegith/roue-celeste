@@ -1,3 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flammes Jumelles — Oracle Manuel</title>
+  <meta name="theme-color" content="#12080d" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #12080d;
+      --bg-card: #1d0e16;
+      --flame: #f59e0b;
+      --rose: #fb7185;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(251, 113, 133, 0.14), transparent 46%),
+        radial-gradient(circle at 82% 100%, rgba(245, 158, 11, 0.12), transparent 46%),
+        linear-gradient(180deg, #12080d 0%, #1a0b13 100%);
+      color: #f8e8ee;
+      min-height: 100vh;
+    }
+    .font-serif-title { font-family: 'Cinzel', serif; }
+    .panel {
+      background: rgba(29, 14, 22, 0.86);
+      border: 1px solid rgba(251, 113, 133, 0.24);
+      backdrop-filter: blur(8px);
+    }
+    .btn-flame {
+      background: linear-gradient(135deg, #fbbf24 0%, #f43f5e 100%);
+      color: #1a0b13;
+      box-shadow: 0 6px 24px rgba(244, 63, 94, 0.28);
+    }
+    .btn-flame:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-flame:disabled { opacity: 0.45; cursor: not-allowed; }
+    @keyframes pulseSlot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); border-color: rgba(251, 191, 36, 0.85); }
+      50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); border-color: rgba(251, 113, 133, 0.9); }
+    }
+    .slot-active { animation: pulseSlot 1.8s ease-in-out infinite; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: fadeSlideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-400/30 selection:text-rose-100">
+
+  <header class="sticky top-0 z-30 border-b border-rose-400/20 bg-[#12080d]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full border border-rose-400/45 bg-gradient-to-br from-amber-400/20 to-rose-500/20 text-lg">
+          🔥
+        </div>
+        <div>
+          <h1 class="font-serif-title text-lg font-semibold tracking-wide text-amber-200 sm:text-xl">
+            Flammes Jumelles
+          </h1>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-rose-200/65">
+            Flammes dansantes • Tirage manuel
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="rounded-full border border-amber-300/35 bg-amber-300/10 px-3.5 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-300/20">
+          ← Roue Céleste
+        </a>
+        <button id="history-btn" type="button" class="rounded-full border border-rose-300/35 bg-[#1d0e16] px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:border-amber-300/60 hover:text-amber-200">
+          📖 Journal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+
+    <!-- 1. CHOIX DE LA PLANCHE + OBJECTIF -->
+    <section class="panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex-1">
+          <label for="spread-select" class="block font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+            1 • Choisis ta planche de tirage
+          </label>
+          <select id="spread-select" class="mt-2 w-full rounded-xl border border-rose-400/35 bg-[#12080d] px-4 py-2.5 text-sm font-medium text-rose-50 outline-none focus:border-amber-300">
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="spread-count-badge" class="rounded-full border border-amber-300/40 bg-amber-300/10 px-3.5 py-2 text-xs font-semibold text-amber-200">
+            7 cartes
+          </span>
+        </div>
+      </div>
+
+      <!-- Bandeau d'objectif dynamique -->
+      <div class="mt-4 rounded-xl border border-amber-300/25 bg-gradient-to-r from-rose-500/10 to-amber-500/10 p-4">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">✦ But de ce tirage</p>
+        <p id="spread-goal-text" class="mt-1 text-sm leading-relaxed text-rose-50"></p>
+      </div>
+
+      <!-- Question / Contexte optionnel -->
+      <div class="mt-4">
+        <label for="question-input" class="block text-xs font-medium text-rose-200/80">
+          Question ou contexte <span class="text-rose-200/45">(facultatif — ex. prénom, situation du moment)</span>
+        </label>
+        <input id="question-input" type="text" maxlength="240" placeholder="Ex. : Quel éclairage pour notre lien avec ... en ce moment ?" class="mt-1.5 w-full rounded-xl border border-rose-400/30 bg-[#12080d]/90 px-4 py-2.5 text-sm text-rose-50 placeholder-rose-200/35 outline-none focus:border-amber-300" />
+      </div>
+    </section>
+
+    <!-- 2. SAISIE RAPIDE DANS L'ORDRE -->
+    <section class="panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+            2 • Saisis la carte tirée à la main
+          </p>
+          <p id="active-slot-label" class="mt-1 text-xs text-rose-200/80"></p>
+        </div>
+        <button id="reset-draw-btn" type="button" class="rounded-full border border-rose-300/30 px-3 py-1 text-xs text-rose-200/80 transition hover:border-rose-400 hover:text-rose-200">
+          Réinitialiser
+        </button>
+      </div>
+
+      <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
+        <div class="relative flex-1">
+          <input
+            id="card-search-input"
+            type="text"
+            list="flammes-cards-datalist"
+            placeholder="Tape le nom de la carte (ex. Communication, Confiance...)"
+            autocomplete="off"
+            class="w-full rounded-xl border border-amber-300/45 bg-[#12080d] px-4 py-2.5 text-sm text-rose-50 placeholder-rose-200/40 outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
+          />
+          <datalist id="flammes-cards-datalist"></datalist>
+        </div>
+        <button id="add-card-btn" type="button" class="btn-flame rounded-xl px-5 py-2.5 text-sm font-semibold transition">
+          Poser la carte
+        </button>
+      </div>
+      <p class="mt-2 text-[11px] text-rose-200/55">
+        Astuce : les 55 cartes de l'oracle sont préchargées dans l'auto-complétion. Tu peux aussi taper librement un autre nom.
+      </p>
+    </section>
+
+    <!-- 3. TAPIS / SCHÉMA DE LA TABLE -->
+    <section class="panel rounded-2xl p-4 sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-serif-title text-sm font-semibold uppercase tracking-[0.16em] text-amber-200">
+          3 • Table de tirage
+        </h2>
+        <span id="progress-badge" class="rounded-full border border-rose-300/30 bg-[#12080d] px-3 py-1 text-xs text-rose-200">
+          0 / 7 posées
+        </span>
+      </div>
+
+      <div id="table-board" class="mx-auto w-full"></div>
+
+      <!-- Actions finales -->
+      <div class="mt-6 flex flex-col items-center gap-3 border-t border-rose-400/20 pt-5">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="read-draw-btn" type="button" class="rounded-full border border-amber-300/45 bg-amber-300/15 px-5 py-2.5 text-sm font-medium text-amber-200 transition hover:bg-amber-300/25 disabled:opacity-40">
+            📖 Lire le tirage
+          </button>
+          <button id="copy-prompt-btn" type="button" class="rounded-full border border-rose-400/45 bg-rose-400/15 px-5 py-2.5 text-sm font-medium text-rose-200 transition hover:bg-rose-400/25 disabled:opacity-40">
+            📋 copy for IA
+          </button>
+          <button id="gemini-btn" type="button" class="btn-flame rounded-full px-6 py-2.5 text-sm font-semibold transition">
+            ✦ Interprétation Gemini
+          </button>
+          <button id="save-history-btn" type="button" class="rounded-full border border-emerald-400/45 bg-emerald-400/10 px-5 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20 disabled:opacity-40">
+            Sauvegarder au journal
+          </button>
+        </div>
+
+        <!-- Zone d'interprétation locale (sans Gemini) -->
+        <div id="zone-interpretation" class="mt-3 hidden w-full text-left"></div>
+
+        <!-- Aperçu du prompt généré -->
+        <div id="prompt-preview-wrap" class="mt-2 hidden w-full rounded-xl border border-rose-400/20 bg-[#12080d]/90 p-3 text-left">
+          <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-rose-200/60">Aperçu du prompt généré (pour copy for IA) :</p>
+          <pre id="prompt-preview-text" class="max-h-44 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-rose-100/85"></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Tiroir Journal (indépendant : localStorage 'flammes_history') -->
+  <div id="history-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/70 backdrop-blur-sm">
+    <div class="flex h-full w-full max-w-md flex-col border-l border-rose-400/30 bg-[#1a0b13] p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-rose-400/20 pb-3">
+        <div>
+          <h3 class="font-serif-title text-base font-semibold text-amber-200">Journal Flammes</h3>
+          <p class="text-[11px] text-rose-200/60">100 % indépendant de la Roue Céleste</p>
+        </div>
+        <button id="close-history-btn" type="button" class="rounded-full bg-rose-950/70 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/30">✕</button>
+      </div>
+      <div id="history-list" class="mt-4 flex-1 space-y-3 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden max-w-[92vw] -translate-x-1/2 rounded-xl border border-amber-300/50 bg-[#1d0e16]/95 px-5 py-3 text-center text-xs font-medium text-amber-100 shadow-2xl sm:text-sm"></div>
+
+  <script>
+    const CARTES_FLAMMES = [
+      { nom: "Acceptation", resume: "Faire face à ce qui est sans chercher à tout contrôler. Tolérer l'inconfort ouvre la porte à la transformation et au lâcher-prise face à la peur de perdre l'amour." },
+      { nom: "Accueil", resume: "S'accueillir et être pleinement présent à ce qui vient, sans jugement. Observer ses ressentis pour reconnaître les synchronicités et les signes dans un mouvement d'unité." },
+      { nom: "Affliction", resume: "Traverser une épreuve ou un chagrin profond. Au-delà de la douleur, cette carte invite à cultiver la patience et à mobiliser ses ressources intérieures pour en tirer une leçon." },
+      { nom: "Amour et joie", resume: "Bonheur, épanouissement et liberté d'être soi sans culpabilité. L'amour de soi et la bienveillance envers soi-même sont le socle pour aimer l'autre." },
+      { nom: "Amour infini", resume: "Amour inconditionnel, connexion hors du temps et intense désir de fusion. Invite à unifier des émotions parfois contradictoires pour retrouver la paix intérieure." },
+      { nom: "Blessures d'enfant", resume: "Rejet, abandon, humiliation, trahison, injustice : des mémoires passées influencent encore le présent. Invite au dialogue, à la patience et à la douceur envers son enfant intérieur." },
+      { nom: "Calme", resume: "Se libérer des pensées qui font souffrir en revenant au silence intérieur, à la respiration, à la méditation et à des routines apaisantes." },
+      { nom: "Coin noir", resume: "Période de désolation, de vide ou de perte de sens. Signe que la part d'ombre émerge pour être reconnue et réintégrée comme une force." },
+      { nom: "Communication", resume: "Un échange clair, fluide et non violent est nécessaire ou à venir (y compris à distance ou sur un plan subtil). Commencer par communiquer avec soi-même." },
+      { nom: "Confiance", resume: "Avancer aligné avec ses propres valeurs sans certitude du résultat. Lever les croyances limitantes et croire en sa force, sa ténacité et sa résilience." },
+      { nom: "Contrat", resume: "Lien et scénarios d'âme choisis pour apprendre des leçons précises. Comprendre l'enseignement caché derrière la relation pour s'en libérer ou évoluer." },
+      { nom: "Contrôle", resume: "Mécanisme de défense face aux peurs qui peut devenir rigide et figer le mouvement. Invite à distinguer le cadre structurant du contrôle excessif de l'ego." },
+      { nom: "Décentrage", resume: "Prendre de la hauteur face à l'ego et changer de perspective. Se relier à une conscience plus large, empathique et harmonieuse envers soi et l'autre." },
+      { nom: "Délivrance", resume: "Besoin conscient ou inconscient de se libérer de ce qui oppresse (blocages, peurs, inhibitions) pour retrouver sa liberté et préparer la réunion avec soi-même." },
+      { nom: "Destinée", resume: "Rencontres ou événements marquants qui orientent le chemin. Invite à choisir entre subir ou agir avec liberté en écoutant son cœur." },
+      { nom: "Distance", resume: "Éloignement vécu ou nécessaire pour prendre du recul, sortir des jeux de pouvoir et observer la situation avec calme et lucidité." },
+      { nom: "Divine guidance", resume: "Se connecter à sa petite voix intérieure, son intuition et les signes qui servent de boussole pour prendre les bonnes décisions." },
+      { nom: "Élixir de paix", resume: "Lâcher les blocages et les craintes pour laisser la fluidité, l'harmonie et la paix intérieure s'installer durablement en soi." },
+      { nom: "Évolution", resume: "Cycles d'éveil et de maturation demandant temps, discernement et prise en compte de ses besoins fondamentaux pour déployer son potentiel." },
+      { nom: "Expansion", resume: "Ouverture de conscience pour dénouer les blocages anciens, élargir ses perceptions et dépasser les limites habituelles de l'ego." },
+      { nom: "Fantasme", resume: "Désirs imaginaires, amoureux ou narcissiques, révélateurs de besoins inconscients. Invite à observer ce qu'ils disent de soi sans rester bloqué dans l'illusion." },
+      { nom: "Flamme dansante", resume: "Unité et complémentarité : cesser de chercher à combler un vide par l'extérieur pour revenir à sa propre danse intérieure et à l'harmonie." },
+      { nom: "Force", resume: "Talents, courage et capacité à transformer les échecs en apprentissages. La vraie force passe aussi par l'acceptation de sa vulnérabilité." },
+      { nom: "Fusion", resume: "Harmonisation des polarités masculine et féminine (mariage alchimique intérieur). Attention à ne pas se sacrifier ou s'oublier dans la fusion avec l'autre." },
+      { nom: "Inquiétude", resume: "Anticipation anxieuse nourrie par les peurs de l'inconnu. Invite à clarifier ce que l'on veut vraiment plutôt que de se focaliser sur ce que l'on redoute." },
+      { nom: "Introspection", resume: "Faire une pause honnête avec soi-même pour examiner ses pensées, ses émotions, ses choix et ses croyances, même face à la résistance de l'ego." },
+      { nom: "Libération", resume: "Prendre ses responsabilités pour reconnaître les pactes et schémas répétitifs inconscients et reprendre le pouvoir sur sa propre vie." },
+      { nom: "Lumière", resume: "Renaissance, clarté et intuition qui éclairent l'ombre. Inviter le rayonnement intérieur et le discernement dans ce que l'on traverse." },
+      { nom: "Manifestation", resume: "Apaiser d'abord ses blessures pour aligner ses intentions avec l'abondance et voir ses aspirations se concrétiser dans le réel." },
+      { nom: "Médiumnité", resume: "Capacité extrasensorielle et intuitive présente en chacun : empathie, pressentiments et rêves significatifs à développer avec la pratique." },
+      { nom: "Méfiance", resume: "Autoprotection face à la peur du mensonge ou de la trahison, souvent héritée du passé. Invite à observer les murs érigés autour de soi." },
+      { nom: "Message", resume: "Une nouvelle, une réponse, un signe ou une opportunité arrive (via la communication concrète ou subtile) et peut éclairer la situation." },
+      { nom: "Nécessité énergétique", resume: "Prendre soin de son énergie vitale, se ressourcer au contact de la nature et veiller à l'équilibre entre le corps et l'esprit." },
+      { nom: "Nettoyage", resume: "Faire le tri et purifier les pensées, émotions lourdes (colère, culpabilité, rancœur) et liens toxiques pour retrouver légèreté et paix." },
+      { nom: "Partage", resume: "Renforcer la cohésion et la convivialité en prenant sa place tout en respectant les désirs et émotions de l'autre." },
+      { nom: "Patience", resume: "Ralentir, accueillir le temps présent à son rythme et apaiser le désir d'aller trop vite, souvent dicté par l'impatience et les peurs." },
+      { nom: "Progression", resume: "Mouvement en avant non linéaire, étape par étape. Apprendre à tolérer l'incertitude et à parcourir le chemin plutôt que de le subir." },
+      { nom: "Projection", resume: "Attribuer à l'autre ses propres émotions ou parts rejetées. Invite à observer l'autre tel qu'il est et à reconnaître son propre miroir." },
+      { nom: "Rééquilibrage", resume: "Simplifier sa vie, se délester de ce qui pèse et harmoniser le corps, l'âme et l'esprit avec indulgence envers soi-même." },
+      { nom: "Regard espion", resume: "Observer l'autre de loin (ou sur les réseaux) dans l'attente d'un signe. Cela entretient l'illusion de contrôle ; invite à revenir à soi." },
+      { nom: "Rejet", resume: "Blessure émotionnelle liée au fait de se sentir exclu ou mis à l'écart, parfois source d'autosabotage. Transformer la blessure en expérience." },
+      { nom: "Renaissance", resume: "Laisser tomber les masques et les vieilles habitudes pour laisser entrer le mouvement et revenir à son identité authentique." },
+      { nom: "Réunion", resume: "Complétude avec soi-même et ouverture du cœur à l'autre dans l'humilité, la vérité et la vulnérabilité." },
+      { nom: "Rêves", resume: "Les rêves jouent le rôle de thérapie nocturne pour réguler les émotions et révéler des désirs ou messages de l'inconscient." },
+      { nom: "Scepticisme", resume: "Le doute systématique bloque l'élan et la connexion à soi. Trouver la voie du milieu entre doute mesuré et confiance." },
+      { nom: "Sciences", resume: "Utiliser le savoir et l'esprit d'analyse avec discernement, tout en sachant que la conscience et le cœur dépassent la seule logique." },
+      { nom: "Solitude", resume: "Distinguer la solitude subie de la solitude choisie, précieuse pour entrer en intimité avec soi-même et gagner en autonomie." },
+      { nom: "Stabilité", resume: "Maintenir son équilibre intérieur dans les changements en s'appuyant sur la détente, le calme et l'observation de ses émotions." },
+      { nom: "Trahison", resume: "Peur d'être trompé ou abandonné qui pousse au contrôle. Invite aussi à regarder où l'on risque de se trahir soi-même." },
+      { nom: "Transformation", resume: "Processus profond d'éveil et de congruence pour évoluer vers plus d'authenticité et aligner sa vie avec ce que l'on est vraiment." },
+      { nom: "Travail", resume: "Remise en question régulière et recentrage quotidien : la vraie richesse est le travail intérieur accompli sur soi." },
+      { nom: "Travail de l'ombre", resume: "Réintégrer consciemment les parts cachées de soi et reconnaître ses projections pour libérer l'énergie qu'elles contiennent." },
+      { nom: "Triangulaire", resume: "Influence d'un tiers, confusion, options ou peines de cœur passées qui bloquent la fluidité. Invite à lâcher ce qui n'est pas clair." },
+      { nom: "Tristesse", resume: "Émotion liée à la fin d'un cycle ou à un besoin non comblé. Invite à prendre du recul, se consoler et accueillir un renouveau." },
+      { nom: "Univers", resume: "Faire confiance à la sagesse spirituelle au-delà du mental et de l'ego, et rester attentif aux signes et opportunités." }
+    ];
+
+    const SPREADS = [
+      {
+        id: "elle-lui",
+        nom: "Elle – Lui",
+        goal: "Explorer la dynamique du duo en miroir : la manière dont chacun vit la relation, ses désirs d'évolution, ses obstacles, et un conseil pour avancer ensemble.",
+        layout: "mirror",
+        positions: [
+          "Sa manière de vivre la relation",
+          "Ses désirs d'évolution",
+          "Ses obstacles",
+          "Ma manière de vivre la relation",
+          "Mes désirs d'évolution",
+          "Mes obstacles",
+          "Conseil pour le duo"
+        ]
+      },
+      {
+        id: "libre-1",
+        nom: "Tirage libre (1 carte)",
+        goal: "Recevoir un éclairage immédiat, un message du jour ou un axe de réflexion simple sur la situation présente.",
+        layout: "grid",
+        positions: ["Message / Éclairage du moment"]
+      },
+      {
+        id: "entretien-oracle",
+        nom: "Entretien avec mon oracle",
+        goal: "Ouvrir un dialogue direct avec son intuition pour faire le point sur son alignement actuel et ce que la situation invite à comprendre.",
+        layout: "grid",
+        positions: [
+          "Mon énergie actuelle",
+          "Ce que je dois comprendre",
+          "Ce qui m'aide / ma ressource",
+          "Ce qui me freine",
+          "Le conseil de l'oracle",
+          "La piste d'évolution"
+        ]
+      },
+      {
+        id: "entretien-ego",
+        nom: "Entretien avec mon ego",
+        goal: "Mettre en lumière les peurs, résistances et mécanismes de contrôle pour distinguer la voix de l'ego de celle du cœur et lâcher prise.",
+        layout: "grid",
+        positions: [
+          "Ce que mon ego cherche à contrôler",
+          "La peur cachée derrière",
+          "La blessure réactivée",
+          "Ce que je projette sur l'autre",
+          "La vérité de mon cœur",
+          "Ce que je dois lâcher",
+          "La posture juste à adopter",
+          "L'apaisement possible"
+        ]
+      },
+      {
+        id: "roue-ame",
+        nom: "La Roue de l'âme",
+        goal: "Observer son cheminement intérieur, les leçons de vie en cours et ce que l'âme cherche à intégrer dans cette période.",
+        layout: "grid",
+        positions: [
+          "Où en est mon âme aujourd'hui",
+          "La leçon actuelle",
+          "Le don / la force à réveiller",
+          "Le défi principal",
+          "Ce qui se transforme en moi",
+          "L'aide subtile / guidance",
+          "Vers quoi je m'ouvre"
+        ]
+      },
+      {
+        id: "subconscient",
+        nom: "Explorer mon subconscient",
+        goal: "Mettre en conscience ce qui agit en arrière-plan (croyances, blocages enfouis, élans cachés) pour retrouver de la clarté.",
+        layout: "grid",
+        positions: [
+          "Ce qui est en surface",
+          "Ce qui reste caché en profondeur",
+          "Une croyance limitante active",
+          "L'origine émotionnelle",
+          "Un désir refoulé ou non assumé",
+          "Ce qui cherche à émerger",
+          "Le levier de libération",
+          "La nouvelle conscience"
+        ]
+      },
+      {
+        id: "roue-annee",
+        nom: "La Roue de l'année",
+        goal: "Avoir une vue d'ensemble des énergies à venir mois par mois, autour d'un thème majeur pour tout le cycle.",
+        layout: "grid",
+        positions: [
+          "Mois 1", "Mois 2", "Mois 3", "Mois 4",
+          "Mois 5", "Mois 6", "Mois 7", "Mois 8",
+          "Mois 9", "Mois 10", "Mois 11", "Mois 12",
+          "Thème majeur de l'année"
         ]
       }
     ];
