@@ -198,15 +198,7 @@
           />
           <button id="validate-intention-btn" type="button" class="btn-gold rounded-xl px-5 py-2.5 text-sm font-semibold transition">Valider</button>
         </div>
-        <div id="ouinon-examples" class="mt-2.5 hidden flex-wrap gap-2 text-[11px] text-slate-400">
-          <span class="text-amber-200/80">Exemples :</span>
-          <button type="button" onclick="setIntentionExample('Est-ce le bon moment pour lancer ce projet / lui envoyer ce message ?')" class="rounded-full border border-slate-700/80 bg-[#090e1a]/70 px-2.5 py-0.5 transition hover:border-amber-300/50 hover:text-amber-200">
-            « Est-ce le bon moment pour lancer ce projet / lui envoyer ce message ? »
-          </button>
-          <button type="button" onclick="setIntentionExample('Cette décision est-elle alignée avec ce que je cherche vraiment ?')" class="rounded-full border border-slate-700/80 bg-[#090e1a]/70 px-2.5 py-0.5 transition hover:border-amber-300/50 hover:text-amber-200">
-            « Cette décision est-elle alignée avec ce que je cherche vraiment ? »
-          </button>
-        </div>
+
       </div>
 
       <div id="question-banner-view" class="hidden rounded-xl border border-amber-300/35 bg-amber-300/5 px-4 py-2.5">
@@ -1210,8 +1202,8 @@
         els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
         els.counterAllText.textContent = majors.length >= 3 ? `✓ ${majors.length} / 3` : `${majors.length} / 3`;
         els.wheelCompactInfo.textContent = !state.intentionValidated
-          ? "Posez et validez votre intention ci-dessus pour activer le tirage."
-          : (majors.length < 3 ? `Tirage Oui / Non : carte ${majors.length + 1}/3.` : "Tirage Oui / Non complet !");
+          ? ""
+          : (majors.length < 3 ? `Tirage Oui / Non : carte ${majors.length + 1}/3.` : "Tirage Oui / Non complet — ajoute une précision mineure si besoin.");
         els.allWheelHint.innerHTML = "Tirage en <strong>3 Arcanes Majeurs</strong> : Oui, Non, puis l'Issue.";
       } else {
         els.wheelPhasePills.classList.remove("hidden");
@@ -1288,8 +1280,7 @@
       els.lockKeyToggle.checked = state.lockAndKey;
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
-      els.ouinonExamples.classList.toggle("hidden", !isOuinon);
-      els.ouinonExamples.classList.toggle("flex", isOuinon);
+      if (els.ouinonExamples) { els.ouinonExamples.classList.add("hidden"); els.ouinonExamples.classList.remove("flex"); }
       els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre);
       els.toneBadgeDisplay.classList.toggle("hidden", isOuinon || isLibre);
       const toneBanner = document.getElementById("tone-info-banner");
@@ -1380,6 +1371,10 @@
       if (state.drawn.some(c => c.id === card.id)) { showToast(`La carte ${card.id} (${card.name}) est déjà tirée — relance !`); return; }
       if (state.mode === "libre") {
         // Aucune limite de cartes en mode Libre
+      } else if (state.mode === "ouinon") {
+        const { majors } = getCounts();
+        if (card.type === "major" && majors.length >= 3) return;
+        // En Oui / Non, les Mineurs sont autorisés via "+ Préciser"
       } else {
         const { majors, minors } = getCounts(), limits = getWheelLimits();
         if (card.type === "major" && majors.length >= limits.majorMax) return;
@@ -1501,16 +1496,19 @@
       els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
       const hasCards = count > 0;
       const isLibre = state.mode === "libre";
-      els.geminiBtn.classList.toggle("hidden", isLibre);
+      const hideGemini = isLibre || isOuinon;
+      els.geminiBtn.classList.toggle("hidden", hideGemini);
       els.geminiBtn.disabled = !hasCards;
-      els.geminiHint.classList.toggle("hidden", isLibre || !hasCards);
+      els.geminiHint.classList.toggle("hidden", hideGemini || !hasCards);
       els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
       if (els.copyLibreBtn) {
-        els.copyLibreBtn.classList.toggle("hidden", !isLibre);
+        els.copyLibreBtn.classList.toggle("hidden", !hideGemini);
         els.copyLibreBtn.disabled = !hasCards;
       }
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && isLibre && count < 78));
-      if (isLibre) {
+      const isOuinon = state.mode === "ouinon";
+      const hasRemainingMinors = MINOR_ARCANA.some(c => !state.drawn.some(d => d.id === c.id));
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors))));
+      if (isLibre || isOuinon) {
         els.analysisSummaryBox.classList.add("hidden");
         if (els.promptPreviewWrap) els.promptPreviewWrap.classList.add("hidden");
       } else {
@@ -1555,13 +1553,39 @@
 
       els.emptyDrawState.classList.add("hidden"); els.drawnCardsContainer.classList.remove("hidden");
       if (state.mode === "ouinon") {
-        const { majors } = getCounts();
-        els.drawnCardsContainer.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${OUI_NON_POSITIONS.map((pos, i) => {
+        const { majors, minors } = getCounts();
+        let html = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${OUI_NON_POSITIONS.map((pos, i) => {
           const card = majors[i];
           if (!card) return `<div class="flex h-full min-h-[210px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/25 bg-[#090e1a]/50 p-4 text-center"><span class="text-lg font-bold text-amber-300/60">${i + 1}</span><p class="mt-1 text-xs font-semibold text-slate-300">${pos.label}</p><p class="mt-0.5 text-[10px] text-slate-500">${pos.desc}</p></div>`;
           const pol = getPolarityMeta(card.id);
           return `<div class="relative flex flex-col items-center rounded-xl border ${pol.border} bg-[#090e1a]/90 p-3 text-center transition"><span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">${pos.label}</span><button type="button" onclick="removeCard(${card.id})" class="absolute right-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-1.5 py-0.5 text-xs text-slate-400 hover:text-rose-300">✕</button><button type="button" onclick="openCardModal(${card.id})" class="group relative mt-6 w-full max-w-[125px] overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528]"><img src="./cartes/${card.file}" alt="${card.name}" loading="lazy" class="aspect-[3/5] w-full object-cover" /></button><span class="mt-2 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ring-1 ${pol.badge}">${pol.label}</span><div class="mt-1.5 text-xs font-semibold uppercase tracking-wide text-amber-100">${card.id} — ${card.name}</div><p class="mt-1 line-clamp-3 text-[11px] leading-snug text-slate-300">${card.keyword}</p></div>`;
         }).join("")}</div>`;
+
+        if (majors.length > 0) {
+          const verdict = computeOuinonVerdict(majors);
+          html += `
+            <div class="rounded-xl border border-amber-300/35 bg-amber-300/5 p-4 text-xs sm:text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-serif-title text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">✦ Synthèse locale</p>
+                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${verdict.badge}">${verdict.label}</span>
+              </div>
+              <p class="mt-2 leading-relaxed text-slate-200">${verdict.summary}</p>
+            </div>
+          `;
+        }
+
+        if (minors.length > 0) {
+          html += `
+            <div class="border-t border-sky-400/25 pt-4">
+              <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions mineures (${minors.length})</p>
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                ${minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        els.drawnCardsContainer.innerHTML = html;
         return;
       }
       if (state.mode === "guide") {
@@ -1572,8 +1596,59 @@
       }
     }
 
+    function computeOuinonVerdict(majors) {
+      const counts = { oui: 0, nuance: 0, non: 0 };
+      majors.slice(0, 3).forEach(c => { counts[OUI_NON_POLARITY[c.id] || "nuance"]++; });
+      const issue = majors[2];
+      const issuePol = issue ? (OUI_NON_POLARITY[issue.id] || "nuance") : null;
+      if (counts.oui >= 2 || (issuePol === "oui" && counts.non === 0)) {
+        return {
+          label: `Tendance Oui (${counts.oui} Oui • ${counts.nuance} Nuance • ${counts.non} Non)`,
+          badge: "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40",
+          summary: issue
+            ? `L’élan penche favorablement, porté par ${issue.id} — ${issue.name} en issue. Vérifie tout de même le frein pointé par la 2e carte avant d’agir.`
+            : "L’élan de départ est favorable. Termine le tirage pour préciser l’issue."
+        };
+      }
+      if (counts.non >= 2 || (issuePol === "non" && counts.oui === 0)) {
+        return {
+          label: `Tendance Non / Prudence (${counts.oui} Oui • ${counts.nuance} Nuance • ${counts.non} Non)`,
+          badge: "bg-rose-400/15 text-rose-200 ring-rose-400/40",
+          summary: issue
+            ? `Les cartes invitent à freiner ou à reporter, avec ${issue.id} — ${issue.name} en issue. Utilise « + Préciser » pour tirer un Arcane Mineur sur ce qui bloque.`
+            : "Un frein net apparaît déjà. Termine le tirage pour voir l’issue."
+        };
+      }
+      return {
+        label: `Oui mais / Nuance (${counts.oui} Oui • ${counts.nuance} Nuance • ${counts.non} Non)`,
+        badge: "bg-amber-300/15 text-amber-200 ring-amber-300/40",
+        summary: issue
+          ? `La réponse dépend d’un ajustement ou d’une condition (${issue.id} — ${issue.name}). Clique sur « + Préciser » pour tirer un Arcane Mineur et éclairer le comment.`
+          : "Le tirage reste nuancé. Termine les 3 Majeurs pour voir la direction dominante."
+      };
+    }
+
     function buildLibreCopyText() {
       const { majors, minors } = getCounts();
+      if (state.mode === "ouinon") {
+        const lines = ["Tirage Oui / Non (Rider-Waite-Smith) :"];
+        if (state.intention) lines.push(`Question : ${state.intention}`);
+        if (majors.length) {
+          lines.push("", "Majeurs :");
+          majors.slice(0, 3).forEach((c, i) => {
+            const pos = OUI_NON_POSITIONS[i];
+            const pol = getPolarityMeta(c.id).label;
+            lines.push(`- ${pos.label} : ${c.id} — ${c.name} [${pol}] : ${c.keyword}`);
+          });
+          const verdict = computeOuinonVerdict(majors);
+          lines.push("", `Synthèse : ${verdict.label} — ${verdict.summary}`);
+        }
+        if (minors.length) {
+          lines.push("", "Précisions (Mineurs) :");
+          minors.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} : ${c.keyword}`));
+        }
+        return lines.join("\n");
+      }
       const lines = ["Voici les cartes tirées pour le tirage Rider :"];
       if (majors.length) {
         lines.push("", "Majeurs :");
@@ -1660,8 +1735,9 @@
 
     els.soundToggleBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; localStorage.setItem('tarot_sound', soundEnabled ? 'on' : 'off'); updateSoundUI(); showToast(soundEnabled ? "Bip activé." : "Son coupé."); });
     els.quickClarifyBtn.addEventListener("click", () => {
-      const deck = getActiveDeck();
-      const pool = deck === "major" ? MAJOR_ARCANA : (deck === "minor" ? MINOR_ARCANA : ALL_CARDS);
+      const pool = state.mode === "ouinon"
+        ? MINOR_ARCANA
+        : (getActiveDeck() === "major" ? MAJOR_ARCANA : (getActiveDeck() === "minor" ? MINOR_ARCANA : ALL_CARDS));
       const remaining = pool.filter(c => !state.drawn.some(d => d.id === c.id));
       if (!remaining.length) return;
       addCardToDraw(remaining[cryptoRandomInt(remaining.length)]);
