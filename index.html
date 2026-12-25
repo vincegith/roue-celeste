@@ -650,6 +650,12 @@
       intention: "",
       intentionValidated: false,
       drawn: [],
+      byMode: {
+        libre: { drawn: [], intention: "", intentionValidated: false },
+        guide: { drawn: [], intention: "", intentionValidated: false },
+        croix: { drawn: [], intention: "", intentionValidated: false },
+        ouinon: { drawn: [], intention: "", intentionValidated: false }
+      },
       wheels: {
         all: { cards: ALL_CARDS, activeDeck: "all", angle: 0, velocity: 0, isSpinning: false, isSlowingDown: false, targetIndex: null, rafId: null }
       }
@@ -1039,6 +1045,9 @@
       if (!entry) return;
       state.mode = entry.mode; state.intention = entry.intention || ''; state.intentionValidated = Boolean(entry.intention);
       state.drawn = entry.cards.map(id => ALL_CARDS.find(c => c.id === id)).filter(Boolean);
+      if (state.byMode[state.mode]) {
+        state.byMode[state.mode] = { drawn: state.drawn, intention: state.intention, intentionValidated: state.intentionValidated };
+      }
       els.historyDrawer.classList.add('hidden'); els.historyDrawer.classList.remove('flex');
       updateModeUI(); showToast("Tirage rechargé depuis le journal.");
     }
@@ -1426,6 +1435,9 @@
         state.intentionValidated = false;
         if (els.intentionInput) els.intentionInput.value = "";
       }
+      if (state.byMode[state.mode]) {
+        state.byMode[state.mode] = { drawn: state.drawn, intention: state.intention, intentionValidated: state.intentionValidated };
+      }
       shuffleOuinonMajors();
       updateModeUI();
       if (state.mode === "ouinon" && state.ouinonInput === "cards") renderOuinonCardsPicker();
@@ -1702,11 +1714,30 @@
       showToast(ok ? "Prompt complet copié dans le presse-papiers !" : "Copie bloquée.");
     }
 
-    els.tabJour.addEventListener("click", () => { state.mode = "jour"; updateModeUI(); });
-    els.tabLibre.addEventListener("click", () => { state.mode = "libre"; state.drawn = []; updateModeUI(); });
-    els.tabGuide.addEventListener("click", () => { state.mode = "guide"; state.drawn = []; updateModeUI(); });
-    els.tabCroix.addEventListener("click", () => { state.mode = "croix"; state.drawn = []; updateModeUI(); });
-    els.tabOuinon.addEventListener("click", () => { state.mode = "ouinon"; state.drawn = []; updateModeUI(); });
+    function switchMode(nextMode) {
+      if (state.mode !== "jour" && state.byMode[state.mode]) {
+        state.byMode[state.mode] = {
+          drawn: state.drawn,
+          intention: state.intention,
+          intentionValidated: state.intentionValidated
+        };
+      }
+      state.mode = nextMode;
+      if (nextMode !== "jour" && state.byMode[nextMode]) {
+        const saved = state.byMode[nextMode];
+        state.drawn = saved.drawn || [];
+        state.intention = saved.intention || "";
+        state.intentionValidated = Boolean(saved.intentionValidated);
+        if (els.intentionInput) els.intentionInput.value = state.intention;
+      }
+      updateModeUI();
+    }
+
+    els.tabJour.addEventListener("click", () => switchMode("jour"));
+    els.tabLibre.addEventListener("click", () => switchMode("libre"));
+    els.tabGuide.addEventListener("click", () => switchMode("guide"));
+    els.tabCroix.addEventListener("click", () => switchMode("croix"));
+    els.tabOuinon.addEventListener("click", () => switchMode("ouinon"));
     els.lockKeyToggle.addEventListener("change", () => { state.lockAndKey = els.lockKeyToggle.checked; updateModeUI(); });
 
     function setLibreDeck(deck) {
