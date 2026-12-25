@@ -93,6 +93,9 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .precision-anim { animation: precisionFadeIn 0.35s ease-out forwards; }
+    /* Secours minimal si le CDN Tailwind est lent ou indisponible */
+    .hidden { display: none !important; }
+    #jour-card-btn svg { max-width: 48px; max-height: 48px; }
   </style>
   <!-- Script de suivi GoatCounter -->
   <script data-goatcounter="https://vincegith.goatcounter.com/count"
@@ -187,6 +190,28 @@
 
           <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button id="jour-details-btn" type="button" class="btn-gold rounded-full px-6 py-2.5 text-sm font-semibold transition">Fiche complète</button>
+            <button id="jour-extra-btn" type="button" class="rounded-full border border-sky-400/50 bg-sky-400/10 px-5 py-2.5 text-sm font-medium text-sky-200 transition hover:border-amber-300/60 hover:text-amber-100">+ Carte complémentaire</button>
+          </div>
+
+          <div id="jour-extra-card" class="mt-5 hidden w-full rounded-xl border border-sky-400/25 bg-[#090e1a]/75 p-4 text-left">
+            <div class="flex items-start gap-3.5">
+              <button id="jour-extra-img-btn" type="button" class="w-16 shrink-0 overflow-hidden rounded-lg border border-amber-300/30">
+                <img id="jour-extra-img" src="" alt="" class="aspect-[3/5] w-full object-cover" />
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-300">◈ Éclairage complémentaire</p>
+                  <button id="jour-extra-clear-btn" type="button" class="text-[11px] text-slate-400 hover:text-rose-300">Retirer</button>
+                </div>
+                <p id="jour-extra-title" class="mt-0.5 font-serif-title text-sm font-semibold text-amber-100"></p>
+                <p id="jour-extra-keyword" class="mt-1 text-xs leading-relaxed text-slate-300"></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="jour-extra-apport" class="mt-3 hidden w-full rounded-xl border border-amber-300/25 bg-amber-300/5 px-4 py-3 text-left">
+            <p class="font-serif-title text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">✦ Ce qu'elle apporte</p>
+            <p id="jour-extra-apport-text" class="mt-1 text-xs leading-relaxed text-slate-200"></p>
           </div>
 
           <p id="jour-collection-count" class="mt-5 text-[11px] font-medium text-amber-200/80"></p>
@@ -1044,6 +1069,98 @@
       };
 
       els.jourDetailsBtn.onclick = () => openCardModal(card.id, "Carte du jour");
+
+      const extraBtn = document.getElementById("jour-extra-btn");
+      const extraBox = document.getElementById("jour-extra-card");
+      const extraImg = document.getElementById("jour-extra-img");
+      const extraImgBtn = document.getElementById("jour-extra-img-btn");
+      const extraTitle = document.getElementById("jour-extra-title");
+      const extraKeyword = document.getElementById("jour-extra-keyword");
+      const extraClearBtn = document.getElementById("jour-extra-clear-btn");
+      const extraApportBox = document.getElementById("jour-extra-apport");
+      const extraApportText = document.getElementById("jour-extra-apport-text");
+
+      const EXTRA_SUIT_APPORT = {
+        "Majeur": "elle élève l'enjeu : un repère symbolique ou un tournant intérieur à garder en tête.",
+        "Bâtons": "elle apporte l'élan : où mettre le mouvement ou l'initiative concrète aujourd'hui.",
+        "Coupes": "elle apporte la nuance du cœur : ce qui se joue côté émotions, lien ou intuition.",
+        "Épées": "elle apporte la lucidité : le tri, la parole juste ou le cadre mental à poser.",
+        "Deniers": "elle apporte l'ancrage : le geste pratique, le rythme ou la réalité matérielle à soigner."
+      };
+
+      const SAME_SUIT_NOTE = {
+        "Majeur": " Double Arcane Majeur : la journée compte particulièrement, prends le temps d'écouter le fond.",
+        "Bâtons": " Double Bâtons : journée très dynamique, garde un petit temps de pause pour ne pas t'épuiser.",
+        "Coupes": " Double Coupes : sensibilité élevée, protège ton espace émotionnel.",
+        "Épées": " Double Épées : beaucoup de mental, évite de suranalyser avant de décider.",
+        "Deniers": " Double Deniers : cap très concret, avance étape par étape."
+      };
+
+      function buildExtraApportText(mainCard, extraCard) {
+        const base = EXTRA_SUIT_APPORT[extraCard.suit] || EXTRA_SUIT_APPORT["Majeur"];
+        let prefix = `En écho à ${mainCard.name}, `;
+        if (mainCard.type === "major" && extraCard.type === "minor") {
+          prefix = `Elle ancre ${mainCard.name} dans le réel : `;
+        } else if (mainCard.type === "minor" && extraCard.type === "major") {
+          prefix = `Elle donne du recul à ${mainCard.name} : `;
+        }
+        const sameSuitNote = mainCard.suit === extraCard.suit ? (SAME_SUIT_NOTE[extraCard.suit] || "") : "";
+        return `${prefix}${base}${sameSuitNote}`;
+      }
+
+      function loadSavedDailyObj() {
+        try { return JSON.parse(localStorage.getItem('tarot_daily_card') || 'null') || {}; } catch (e) { return {}; }
+      }
+
+      function renderExtraDailyCard(extraId) {
+        const extra = typeof extraId === 'number' ? ALL_CARDS.find(c => c.id === extraId) : null;
+        if (!extra) {
+          extraBox.classList.add("hidden");
+          extraApportBox.classList.add("hidden");
+          extraBtn.textContent = "+ Carte complémentaire";
+          extraBtn.onclick = () => pickExtraDailyCard();
+          return;
+        }
+        extraBox.classList.remove("hidden");
+        extraImg.src = `./cartes/${extra.file}`;
+        extraImg.alt = extra.name;
+        extraTitle.textContent = `${extra.id} — ${extra.name} (${extra.suit})`;
+        extraKeyword.textContent = extra.keyword;
+        extraImgBtn.onclick = () => openCardModal(extra.id, "Complément du jour");
+        extraApportText.textContent = buildExtraApportText(card, extra);
+        extraApportBox.classList.remove("hidden");
+        extraBtn.textContent = "Fiche 2e carte";
+        extraBtn.onclick = () => openCardModal(extra.id, "Complément du jour");
+      }
+
+      function pickExtraDailyCard() {
+        const current = loadSavedDailyObj();
+        const pool = ALL_CARDS.filter(c => c.id !== card.id);
+        const picked = pool[cryptoRandomInt(pool.length)];
+        playChime();
+        const seenCount = markDailySeen(picked.id).length;
+        els.jourCollectionCount.textContent = `✦ ${seenCount} / 78 arcanes découverts`;
+        try {
+          localStorage.setItem('tarot_daily_card', JSON.stringify({
+            ...current,
+            date: dateKey,
+            cardId: card.id,
+            revealed: true,
+            extraCardId: picked.id
+          }));
+        } catch (e) {}
+        renderExtraDailyCard(picked.id);
+      }
+
+      const savedDaily = loadSavedDailyObj();
+      renderExtraDailyCard(savedDaily.date === dateKey ? savedDaily.extraCardId : null);
+
+      extraClearBtn.onclick = () => {
+        const current = loadSavedDailyObj();
+        delete current.extraCardId;
+        try { localStorage.setItem('tarot_daily_card', JSON.stringify(current)); } catch (e) {}
+        renderExtraDailyCard(null);
+      };
     }
 
     function getCounts() {
