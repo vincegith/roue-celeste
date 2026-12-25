@@ -86,6 +86,13 @@
       -webkit-backface-visibility: hidden;
     }
     .flip-front { transform: rotateY(180deg); }
+
+    /* Apparition douce des cartes de précision */
+    @keyframes precisionFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .precision-anim { animation: precisionFadeIn 0.35s ease-out forwards; }
   </style>
   <!-- Script de suivi GoatCounter -->
   <script data-goatcounter="https://vincegith.goatcounter.com/count"
@@ -337,6 +344,15 @@
       </div>
 
       <div id="drawn-cards-container" class="hidden flex-col gap-5"></div>
+
+      <!-- Touche Précision en bas (affichage direct d'Arcanes Mineurs supplémentaires) -->
+      <div id="precision-bottom-wrap" class="mt-5 hidden flex-col items-center gap-2 border-t border-dashed border-sky-400/25 pt-4 text-center">
+        <button id="precision-bottom-btn" type="button" class="inline-flex items-center gap-2 rounded-full border border-sky-400/50 bg-sky-400/10 px-5 py-2 text-xs font-semibold text-sky-200 transition hover:border-amber-300/60 hover:bg-sky-400/20 hover:text-amber-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm">
+          <span>✨ Précision</span>
+          <span class="text-[11px] font-normal text-sky-300/80">(+1 Arcane Mineur)</span>
+        </button>
+        <p id="precision-bottom-hint" class="text-[11px] text-slate-400"></p>
+      </div>
 
       <div id="analysis-summary-box" class="mt-5 hidden rounded-xl border border-amber-300/25 bg-[#090e1a]/80 p-4 text-xs sm:text-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -803,6 +819,9 @@
       allCenterLabel: document.getElementById("all-center-label"),
       drawStepBadge: document.getElementById("draw-step-badge"),
       quickClarifyBtn: document.getElementById("quick-clarify-btn"),
+      precisionBottomWrap: document.getElementById("precision-bottom-wrap"),
+      precisionBottomBtn: document.getElementById("precision-bottom-btn"),
+      precisionBottomHint: document.getElementById("precision-bottom-hint"),
       drawnCountBadge: document.getElementById("drawn-count-badge"),
       emptyDrawState: document.getElementById("empty-draw-state"),
       drawnCardsContainer: document.getElementById("drawn-cards-container"),
@@ -1362,12 +1381,12 @@
           els.allWheelHint.innerHTML = `<strong class="text-amber-200">${majors.length + 1}/5 • Arcane Majeur (${majors.length + 1}/2)</strong> — ${desc} — <span class="text-slate-200">choisis une carte</span>`;
         } else {
           els.allWheelTitle.textContent = "◈ Arcanes Mineurs (56)";
-          els.counterAllText.textContent = minors.length >= 3 ? `✓ ${minors.length} / 3` : `${minors.length} / 3`;
+          els.counterAllText.textContent = minors.length >= 3 ? `✓ ${Math.min(minors.length, 3)} / 3` : `${minors.length} / 3`;
           if (minors.length < 3) {
             const st = GUIDE_MINOR_STEPS[minors.length];
             els.allWheelHint.innerHTML = `<strong class="text-sky-200">${st.label}</strong> — ${st.desc} — <span class="text-slate-200">choisis une carte</span>`;
           } else {
-            els.allWheelHint.innerHTML = `<span class="text-emerald-200">Tirage complet — clique sur « ✦ Interprétation Gemini » ci-dessous.</span>`;
+            els.allWheelHint.innerHTML = `<span class="text-emerald-200">Tirage complet — tu peux ajouter des précisions ci-dessous ou cliquer sur « ✦ Interprétation Gemini ».</span>`;
           }
         }
       }
@@ -1515,7 +1534,7 @@
       } else if (state.mode === "guide") {
         const { majors } = getCounts();
         if (card.type === "major" && majors.length >= 2) return;
-        // En Guidé, les Mineurs supplémentaires sont autorisés via "+ Préciser"
+        // En Guidé, les Mineurs supplémentaires sont autorisés via la touche "Précision"
       } else {
         const { majors, minors } = getCounts(), limits = getWheelLimits();
         if (card.type === "major" && majors.length >= limits.majorMax) return;
@@ -1611,9 +1630,9 @@
       els.analysisSummaryBox.classList.remove('hidden');
     }
 
-    function renderCardHTML(card, badgeText, compact = false) {
+    function renderCardHTML(card, badgeText, compact = false, extraClass = "") {
       const imgMax = compact ? "max-w-[110px]" : "max-w-[140px]";
-      return `<div class="relative flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/90 p-3 text-center transition hover:border-amber-300/50"><span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">${badgeText}</span><button type="button" onclick="removeCard(${card.id})" title="Retirer" class="absolute right-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-1.5 py-0.5 text-xs text-slate-400 transition hover:text-rose-300">✕</button><button type="button" onclick="openCardModal(${card.id})" class="group relative mt-3 w-full ${imgMax} overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"><img src="./cartes/${card.file}" alt="${card.name}" loading="lazy" class="aspect-[3/5] w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+      return `<div class="${extraClass} relative flex flex-col items-center rounded-xl border border-amber-400/25 bg-[#090e1a]/90 p-3 text-center transition hover:border-amber-300/50"><span class="absolute left-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-300/30">${badgeText}</span><button type="button" onclick="removeCard(${card.id})" title="Retirer" class="absolute right-2 top-2 z-10 rounded-full bg-[#090e1a]/85 px-1.5 py-0.5 text-xs text-slate-400 transition hover:text-rose-300">✕</button><button type="button" onclick="openCardModal(${card.id})" class="group relative mt-3 w-full ${imgMax} overflow-hidden rounded-lg border border-amber-300/20 bg-[#0d1528] transition hover:border-amber-300/60"><img src="./cartes/${card.file}" alt="${card.name}" loading="lazy" class="aspect-[3/5] w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
             <div class="hidden flex aspect-[3/5] flex-col items-center justify-center p-2">
               <div class="text-xl font-bold text-amber-200">${card.id}</div>
               <div class="my-1 text-base" style="color:${card.color}">${card.symbol}</div>
@@ -1633,6 +1652,18 @@
       return `<div class="flex h-full flex-col items-center justify-center rounded-xl border border-amber-300/50 bg-amber-300/10 p-3 text-center"><span class="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Synthèse</span><button type="button" onclick="openCardModal(${targetCard.id})" class="mt-2 overflow-hidden rounded-md border border-amber-300/40 transition hover:scale-105"><img src="./cartes/${targetCard.file}" alt="${targetCard.name}" class="h-24 w-auto object-cover" /></button><p class="mt-1.5 text-xs font-semibold text-amber-100">${targetCard.id} — ${targetCard.name}</p></div>`;
     }
 
+    function triggerQuickClarify() {
+      const pool = (state.mode === "ouinon" || state.mode === "guide")
+        ? MINOR_ARCANA
+        : (getActiveDeck() === "major" ? MAJOR_ARCANA : (getActiveDeck() === "minor" ? MINOR_ARCANA : ALL_CARDS));
+      const remaining = pool.filter(c => !state.drawn.some(d => d.id === c.id));
+      if (!remaining.length) {
+        showToast("Tous les arcanes mineurs ont déjà été tirés !");
+        return;
+      }
+      addCardToDraw(remaining[cryptoRandomInt(remaining.length)]);
+    }
+
     function renderDrawnCards() {
       const count = state.drawn.length;
       els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
@@ -1650,8 +1681,26 @@
       }
       const hasRemainingMinors = MINOR_ARCANA.some(c => !state.drawn.some(d => d.id === c.id));
       const { majors: drawnMajors, minors: drawnMinors } = getCounts();
-      const canClarifyGuide = state.mode === "guide" && drawnMajors.length >= 2 && drawnMinors.length >= 3 && hasRemainingMinors;
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors) || canClarifyGuide)));
+      const canClarifyGuide = state.mode === "guide" && drawnMajors.length >= 2 && drawnMinors.length >= 3;
+
+      // Le bouton "+ Préciser" en haut reste disponible en Libre / Oui-Non ; en Guidé on met la belle touche "Précision" en bas
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors))));
+
+      if (els.precisionBottomWrap) {
+        const showBottomPrecision = canClarifyGuide;
+        els.precisionBottomWrap.classList.toggle("hidden", !showBottomPrecision);
+        els.precisionBottomWrap.classList.toggle("flex", showBottomPrecision);
+        if (showBottomPrecision) {
+          const extraCount = Math.max(0, drawnMinors.length - 3);
+          els.precisionBottomBtn.disabled = !hasRemainingMinors;
+          els.precisionBottomHint.textContent = !hasRemainingMinors
+            ? "Tous les arcanes mineurs sont déjà affichés."
+            : extraCount > 0
+              ? `Précision(s) ajoutée(s) : ${extraCount} — clique pour en ajouter une autre.`
+              : "Besoin d'affiner le concret ? Clique pour tirer directement un arcane mineur supplémentaire.";
+        }
+      }
+
       if (isLibre || isOuinon) {
         els.analysisSummaryBox.classList.add("hidden");
         if (els.promptPreviewWrap) els.promptPreviewWrap.classList.add("hidden");
@@ -1714,7 +1763,7 @@
             <div class="border-t border-sky-400/25 pt-4">
               <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions mineures (${minors.length})</p>
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                ${minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("")}
+                ${minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true, "precision-anim")).join("")}
               </div>
             </div>
           `;
@@ -1732,7 +1781,7 @@
         let gHtml = `<div><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">✦ Arcanes Majeurs (${majors.length} / 2)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${majors.length ? majors.map((c, i) => renderCardHTML(c, majorLabels[i] || "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-2">En attente</div>`}</div></div>`;
         gHtml += `<div><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Arcanes Mineurs (${baseMinors.length} / 3)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${baseMinors.length ? baseMinors.map((c, i) => renderCardHTML(c, minorLabels[i] || "#" + (i + 3))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-3">En attente</div>`}</div></div>`;
         if (extraMinors.length > 0) {
-          gHtml += `<div class="border-t border-sky-400/25 pt-4"><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions complémentaires (${extraMinors.length})</p><div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">${extraMinors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("")}</div></div>`;
+          gHtml += `<div class="border-t border-sky-400/25 pt-4"><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions complémentaires (${extraMinors.length})</p><div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">${extraMinors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true, "precision-anim")).join("")}</div></div>`;
         }
         els.drawnCardsContainer.innerHTML = gHtml;
       } else {
@@ -1917,14 +1966,8 @@
     els.saveHistoryBtn.addEventListener("click", saveCurrentDrawToHistory);
 
     els.soundToggleBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; localStorage.setItem('tarot_sound', soundEnabled ? 'on' : 'off'); updateSoundUI(); showToast(soundEnabled ? "Bip activé." : "Son coupé."); });
-    els.quickClarifyBtn.addEventListener("click", () => {
-      const pool = (state.mode === "ouinon" || state.mode === "guide")
-        ? MINOR_ARCANA
-        : (getActiveDeck() === "major" ? MAJOR_ARCANA : (getActiveDeck() === "minor" ? MINOR_ARCANA : ALL_CARDS));
-      const remaining = pool.filter(c => !state.drawn.some(d => d.id === c.id));
-      if (!remaining.length) return;
-      addCardToDraw(remaining[cryptoRandomInt(remaining.length)]);
-    });
+    els.quickClarifyBtn.addEventListener("click", triggerQuickClarify);
+    if (els.precisionBottomBtn) els.precisionBottomBtn.addEventListener("click", triggerQuickClarify);
 
     els.triggerAllBtn.addEventListener("click", () => launchWheel());
     els.allCenterBtn.addEventListener("click", () => launchWheel());
