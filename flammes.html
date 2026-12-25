@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flammes Jumelles — Oracle Manuel</title>
+  <meta name="theme-color" content="#12080d" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #12080d;
+      --bg-card: #1d0e16;
+      --flame: #f59e0b;
+      --rose: #fb7185;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(251, 113, 133, 0.14), transparent 46%),
+        radial-gradient(circle at 82% 100%, rgba(245, 158, 11, 0.12), transparent 46%),
+        linear-gradient(180deg, #12080d 0%, #1a0b13 100%);
+      color: #f8e8ee;
+      min-height: 100vh;
+    }
+    .font-serif-title { font-family: 'Cinzel', serif; }
+    .panel {
+      background: rgba(29, 14, 22, 0.86);
+      border: 1px solid rgba(251, 113, 133, 0.24);
+      backdrop-filter: blur(8px);
+    }
+    .btn-flame {
+      background: linear-gradient(135deg, #fbbf24 0%, #f43f5e 100%);
+      color: #1a0b13;
+      box-shadow: 0 6px 24px rgba(244, 63, 94, 0.28);
+    }
+    .btn-flame:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-flame:disabled { opacity: 0.45; cursor: not-allowed; }
+    @keyframes pulseSlot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); border-color: rgba(251, 191, 36, 0.85); }
+      50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); border-color: rgba(251, 113, 133, 0.9); }
+    }
+    .slot-active { animation: pulseSlot 1.8s ease-in-out infinite; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: fadeSlideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-400/30 selection:text-rose-100">
+
+  <header class="sticky top-0 z-30 border-b border-rose-400/20 bg-[#12080d]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full border border-rose-400/45 bg-gradient-to-br from-amber-400/20 to-rose-500/20 text-lg">
+          🔥
+        </div>
+        <div>
+          <h1 class="font-serif-title text-lg font-semibold tracking-wide text-amber-200 sm:text-xl">
+            Flammes Jumelles
+          </h1>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-rose-200/65">
+            Flammes dansantes • Tirage manuel
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="rounded-full border border-amber-300/35 bg-amber-300/10 px-3.5 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-300/20">
+          ← Roue Céleste
+        </a>
+        <button id="history-btn" type="button" class="rounded-full border border-rose-300/35 bg-[#1d0e16] px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:border-amber-300/60 hover:text-amber-200">
+          📖 Journal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+
+    <!-- 1. CHOIX DE LA PLANCHE + OBJECTIF -->
+    <section class="panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex-1">
+          <label for="spread-select" class="block font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+            1 • Choisis ta planche de tirage
+          </label>
+          <select id="spread-select" class="mt-2 w-full rounded-xl border border-rose-400/35 bg-[#12080d] px-4 py-2.5 text-sm font-medium text-rose-50 outline-none focus:border-amber-300">
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="spread-count-badge" class="rounded-full border border-amber-300/40 bg-amber-300/10 px-3.5 py-2 text-xs font-semibold text-amber-200">
+            7 cartes
+          </span>
+        </div>
+      </div>
+
+      <!-- Bandeau d'objectif dynamique -->
+      <div class="mt-4 rounded-xl border border-amber-300/25 bg-gradient-to-r from-rose-500/10 to-amber-500/10 p-4">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">✦ But de ce tirage</p>
+        <p id="spread-goal-text" class="mt-1 text-sm leading-relaxed text-rose-50"></p>
+      </div>
+
+      <!-- Question / Contexte optionnel -->
+      <div class="mt-4">
+        <label for="question-input" class="block text-xs font-medium text-rose-200/80">
+          Question ou contexte <span class="text-rose-200/45">(facultatif — ex. prénom, situation du moment)</span>
+        </label>
+        <input id="question-input" type="text" maxlength="240" placeholder="Ex. : Quel éclairage pour notre lien avec ... en ce moment ?" class="mt-1.5 w-full rounded-xl border border-rose-400/30 bg-[#12080d]/90 px-4 py-2.5 text-sm text-rose-50 placeholder-rose-200/35 outline-none focus:border-amber-300" />
+      </div>
+    </section>
+
+    <!-- 2. SAISIE RAPIDE DANS L'ORDRE -->
+    <section class="panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+            2 • Saisis la carte tirée à la main
+          </p>
+          <p id="active-slot-label" class="mt-1 text-xs text-rose-200/80"></p>
+        </div>
+        <button id="reset-draw-btn" type="button" class="rounded-full border border-rose-300/30 px-3 py-1 text-xs text-rose-200/80 transition hover:border-rose-400 hover:text-rose-200">
+          Réinitialiser
+        </button>
+      </div>
+
+      <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
+        <div class="relative flex-1">
+          <input
+            id="card-search-input"
+            type="text"
+            list="flammes-cards-datalist"
+            placeholder="Tape le nom de la carte (ex. Communication, Confiance...)"
+            autocomplete="off"
+            class="w-full rounded-xl border border-amber-300/45 bg-[#12080d] px-4 py-2.5 text-sm text-rose-50 placeholder-rose-200/40 outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
+          />
+          <datalist id="flammes-cards-datalist"></datalist>
+        </div>
+        <button id="add-card-btn" type="button" class="btn-flame rounded-xl px-5 py-2.5 text-sm font-semibold transition">
+          Poser la carte
+        </button>
+      </div>
+      <p class="mt-2 text-[11px] text-rose-200/55">
+        Astuce : tu peux aussi taper librement le nom exact d'une carte de ton jeu même s'il n'est pas encore dans la liste d'auto-complétion.
+      </p>
+    </section>
+
+    <!-- 3. TAPIS / SCHÉMA DE LA TABLE -->
+    <section class="panel rounded-2xl p-4 sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-serif-title text-sm font-semibold uppercase tracking-[0.16em] text-amber-200">
+          3 • Table de tirage
+        </h2>
+        <span id="progress-badge" class="rounded-full border border-rose-300/30 bg-[#12080d] px-3 py-1 text-xs text-rose-200">
+          0 / 7 posées
+        </span>
+      </div>
+
+      <div id="table-board" class="mx-auto w-full"></div>
+
+      <!-- Actions finales -->
+      <div class="mt-6 flex flex-col items-center gap-3 border-t border-rose-400/20 pt-5">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="copy-prompt-btn" type="button" class="rounded-full border border-amber-300/45 bg-amber-300/10 px-5 py-2.5 text-sm font-medium text-amber-200 transition hover:bg-amber-300/20 disabled:opacity-40">
+            Copier le prompt
+          </button>
+          <button id="gemini-btn" type="button" class="btn-flame rounded-full px-6 py-2.5 text-sm font-semibold transition">
+            ✦ Interprétation Gemini
+          </button>
+          <button id="save-history-btn" type="button" class="rounded-full border border-emerald-400/45 bg-emerald-400/10 px-5 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20 disabled:opacity-40">
+            Sauvegarder au journal
+          </button>
+        </div>
+        <div id="prompt-preview-wrap" class="mt-2 hidden w-full rounded-xl border border-rose-400/20 bg-[#12080d]/90 p-3 text-left">
+          <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-rose-200/60">Aperçu du prompt généré :</p>
+          <pre id="prompt-preview-text" class="max-h-44 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-rose-100/85"></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Tiroir Journal (indépendant : localStorage 'flammes_history') -->
+  <div id="history-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/70 backdrop-blur-sm">
+    <div class="flex h-full w-full max-w-md flex-col border-l border-rose-400/30 bg-[#1a0b13] p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-rose-400/20 pb-3">
+        <div>
+          <h3 class="font-serif-title text-base font-semibold text-amber-200">Journal Flammes</h3>
+          <p class="text-[11px] text-rose-200/60">100 % indépendant de la Roue Céleste</p>
+        </div>
+        <button id="close-history-btn" type="button" class="rounded-full bg-rose-950/70 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/30">✕</button>
+      </div>
+      <div id="history-list" class="mt-4 flex-1 space-y-3 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden max-w-[92vw] -translate-x-1/2 rounded-xl border border-amber-300/50 bg-[#1d0e16]/95 px-5 py-3 text-center text-xs font-medium text-amber-100 shadow-2xl sm:text-sm"></div>
+
+  <script>
+    const KNOWN_CARDS = [
+      "Acceptation", "Accueil", "Affliction", "Amour et joie", "Amour infini",
+      "Blessures d'enfant", "Calme", "Coin noir", "Communication", "Confiance",
+      "Contrat", "Contrôle", "Décentrage", "Délivrance", "Destinée",
+      "Distance", "Divine guidance", "Élixir de paix", "Évolution", "Expansion"
+    ];
+
+    const SPREADS = [
+      {
+        id: "elle-lui",
+        nom: "Elle – Lui",
+        goal: "Explorer la dynamique du duo en miroir : la manière dont chacun vit la relation, ses désirs d'évolution, ses obstacles, et un conseil pour avancer ensemble.",
+        layout: "mirror",
+        positions: [
+          "Sa manière de vivre la relation",
+          "Ses désirs d'évolution",
+          "Ses obstacles",
+          "Ma manière de vivre la relation",
+          "Mes désirs d'évolution",
+          "Mes obstacles",
+          "Conseil pour le duo"
+        ]
+      },
+      {
+        id: "libre-1",
+        nom: "Tirage libre (1 carte)",
+        goal: "Recevoir un éclairage immédiat, un message du jour ou un axe de réflexion simple sur la situation présente.",
+        layout: "grid",
+        positions: ["Message / Éclairage du moment"]
+      },
+      {
+        id: "entretien-oracle",
+        nom: "Entretien avec mon oracle",
+        goal: "Ouvrir un dialogue direct avec son intuition pour faire le point sur son alignement actuel et ce que la situation invite à comprendre.",
+        layout: "grid",
+        positions: [
+          "Mon énergie actuelle",
+          "Ce que je dois comprendre",
+          "Ce qui m'aide / ma ressource",
+          "Ce qui me freine",
+          "Le conseil de l'oracle",
+          "La piste d'évolution"
+        ]
+      },
+      {
+        id: "entretien-ego",
+        nom: "Entretien avec mon ego",
+        goal: "Mettre en lumière les peurs, résistances et mécanismes de contrôle pour distinguer la voix de l'ego de celle du cœur et lâcher prise.",
+        layout: "grid",
+        positions: [
+          "Ce que mon ego cherche à contrôler",
+          "La peur cachée derrière",
+          "La blessure réactivée",
+          "Ce que je projette sur l'autre",
+          "La vérité de mon cœur",
+          "Ce que je dois lâcher",
+          "La posture juste à adopter",
+          "L'apaisement possible"
+        ]
+      },
+      {
+        id: "roue-ame",
+        nom: "La Roue de l'âme",
+        goal: "Observer son cheminement intérieur, les leçons de vie en cours et ce que l'âme cherche à intégrer dans cette période.",
+        layout: "grid",
+        positions: [
+          "Où en est mon âme aujourd'hui",
+          "La leçon actuelle",
+          "Le don / la force à réveiller",
+          "Le défi principal",
+          "Ce qui se transforme en moi",
+          "L'aide subtile / guidance",
+          "Vers quoi je m'ouvre"
+        ]
+      },
+      {
+        id: "subconscient",
+        nom: "Explorer mon subconscient",
+        goal: "Mettre en conscience ce qui agit en arrière-plan (croyances, blocages enfouis, élans cachés) pour retrouver de la clarté.",
+        layout: "grid",
+        positions: [
+          "Ce qui est en surface",
+          "Ce qui reste caché en profondeur",
+          "Une croyance limitante active",
+          "L'origine émotionnelle",
+          "Un désir refoulé ou non assumé",
+          "Ce qui cherche à émerger",
+          "Le levier de libération",
+          "La nouvelle conscience"
+        ]
+      },
+      {
+        id: "roue-annee",
+        nom: "La Roue de l'année",
+        goal: "Avoir une vue d'ensemble des énergies à venir mois par mois, autour d'un thème majeur pour tout le cycle.",
+        layout: "grid",
+        positions: [
+          "Mois 1", "Mois 2", "Mois 3", "Mois 4",
+          "Mois 5", "Mois 6", "Mois 7", "Mois 8",
+          "Mois 9", "Mois 10", "Mois 11", "Mois 12",
+          "Thème majeur de l'année"
+        ]
+      }
+    ];
+
+    const state = {
+      spreadId: "elle-lui",
+      activeIndex: 0,
+      slots: [],
+      question: ""
+    };
+
+    const els = {
+      spreadSelect: document.getElementById("spread-select"),
+      spreadCountBadge: document.getElementById("spread-count-badge"),
+      spreadGoalText: document.getElementById("spread-goal-text"),
+      questionInput: document.getElementById("question-input"),
+      activeSlotLabel: document.getElementById("active-slot-label"),
+      cardSearchInput: document.getElementById("card-search-input"),
+      datalist: document.getElementById("flammes-cards-datalist"),
+      addCardBtn: document.getElementById("add-card-btn"),
+      resetDrawBtn: document.getElementById("reset-draw-btn"),
+      progressBadge: document.getElementById("progress-badge"),
+      tableBoard: document.getElementById("table-board"),
+      copyPromptBtn: document.getElementById("copy-prompt-btn"),
+      geminiBtn: document.getElementById("gemini-btn"),
+      saveHistoryBtn: document.getElementById("save-history-btn"),
+      promptPreviewWrap: document.getElementById("prompt-preview-wrap"),
+      promptPreviewText: document.getElementById("prompt-preview-text"),
+      historyBtn: document.getElementById("history-btn"),
+      historyDrawer: document.getElementById("history-drawer"),
+      closeHistoryBtn: document.getElementById("close-history-btn"),
+      historyList: document.getElementById("history-list"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove("hidden");
+      els.toast.classList.add("toast-anim");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add("hidden");
+        els.toast.classList.remove("toast-anim");
+      }, 2600);
+    }
+
+    function getCurrentSpread() {
+      return SPREADS.find(s => s.id === state.spreadId) || SPREADS[0];
+    }
+
+    function initSpread(spreadId) {
+      state.spreadId = spreadId;
+      const spread = getCurrentSpread();
+      state.slots = Array(spread.positions.length).fill("");
+      state.activeIndex = 0;
+      renderAll();
+    }
+
+    function selectSlot(idx) {
+      state.activeIndex = idx;
+      renderAll();
+      els.cardSearchInput.value = state.slots[idx] || "";
+      els.cardSearchInput.focus();
+    }
+
+    function clearSlot(idx, event) {
+      if (event) event.stopPropagation();
+      state.slots[idx] = "";
+      state.activeIndex = idx;
+      renderAll();
+      els.cardSearchInput.focus();
+    }
+
+    function placeCard() {
+      const val = els.cardSearchInput.value.trim();
+      if (!val) {
+        showToast("Entre d'abord le nom de la carte tirée.");
+        els.cardSearchInput.focus();
+        return;
+      }
+      state.slots[state.activeIndex] = val;
+      els.cardSearchInput.value = "";
+      const nextEmpty = state.slots.findIndex((s, i) => i > state.activeIndex && !s);
+      if (nextEmpty !== -1) {
+        state.activeIndex = nextEmpty;
+      } else {
+        const firstEmpty = state.slots.findIndex(s => !s);
+        if (firstEmpty !== -1) state.activeIndex = firstEmpty;
+      }
+      renderAll();
+      els.cardSearchInput.focus();
+    }
+
+    function renderSlotCard(idx, label) {
+      const val = state.slots[idx];
+      const isActive = idx === state.activeIndex;
+      if (val) {
+        return `
+          <div onclick="selectSlot(${idx})" class="relative flex min-h-[108px] cursor-pointer flex-col items-center justify-center rounded-xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center transition hover:border-amber-300/70">
+            <span class="absolute left-2 top-2 rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">${idx + 1}</span>
+            <button type="button" onclick="clearSlot(${idx}, event)" title="Retirer" class="absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-xs text-rose-200/60 hover:text-rose-200">✕</button>
+            <p class="mt-3 font-serif-title text-sm font-semibold text-amber-100">${val}</p>
+            <p class="mt-1 text-[10px] uppercase tracking-wider text-rose-200/65">${label}</p>
+          </div>
+        `;
+      }
+      return `
+        <div onclick="selectSlot(${idx})" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative flex min-h-[108px] cursor-pointer flex-col items-center justify-center rounded-xl border p-3 text-center transition">
+          <span class="text-base font-bold ${isActive ? 'text-amber-300' : 'text-rose-200/50'}">${idx + 1}</span>
+          <p class="mt-1 text-xs font-medium ${isActive ? 'text-amber-100' : 'text-rose-100/70'}">${label}</p>
+          <p class="mt-0.5 text-[10px] ${isActive ? 'text-amber-200/80' : 'text-rose-200/40'}">${isActive ? 'À saisir maintenant' : 'Cliquer pour poser'}</p>
+        </div>
+      `;
+    }
+
+    function buildPrompt() {
+      const spread = getCurrentSpread();
+      const lines = [
+        "Agis comme un lecteur intuitif et bienveillant de l'oracle « Flammes Jumelles, Flammes dansantes » (Coralie Savoïa), avec une approche psychologique, lucide et ancrée dans la réalité.",
+        "",
+        `Planche de tirage : ${spread.nom} (${spread.positions.length} carte${spread.positions.length > 1 ? 's' : ''})`,
+        `But du tirage : ${spread.goal}`
+      ];
+      const q = els.questionInput.value.trim();
+      if (q) lines.push(`Question / Contexte : ${q}`);
+      lines.push("", "Cartes tirées à la main (dans l'ordre) :");
+      spread.positions.forEach((pos, i) => {
+        lines.push(`${i + 1}. ${pos} : ${state.slots[i] || "(non renseignée)"}`);
+      });
+      lines.push("", "Fais-moi une lecture claire, empathique et concrète : 1) L'énergie globale du tirage, 2) L'éclairage de chaque position, 3) Un conseil concret et apaisant pour avancer.");
+      return lines.join("\n");
+    }
+
+    function renderAll() {
+      const spread = getCurrentSpread();
+      const filled = state.slots.filter(Boolean).length;
+      const total = spread.positions.length;
+
+      els.spreadCountBadge.textContent = `${total} carte${total > 1 ? 's' : ''}`;
+      els.spreadGoalText.textContent = spread.goal;
+      els.progressBadge.textContent = `${filled} / ${total} posée${filled > 1 ? 's' : ''}`;
+      els.activeSlotLabel.innerHTML = filled === total
+        ? `<span class="text-emerald-300">✓ Toutes les cartes sont posées ! Tu peux copier le prompt ou lancer Gemini.</span>`
+        : `Emplacement actif : <strong class="text-amber-200">${state.activeIndex + 1} • ${spread.positions[state.activeIndex]}</strong>`;
+
+      if (spread.layout === "mirror") {
+        els.tableBoard.innerHTML = `
+          <div class="mx-auto grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="space-y-3">
+              <p class="text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-300/80">L'autre</p>
+              ${renderSlotCard(0, spread.positions[0])}
+              ${renderSlotCard(1, spread.positions[1])}
+              ${renderSlotCard(2, spread.positions[2])}
+            </div>
+            <div class="space-y-3">
+              <p class="text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/80">Moi</p>
+              ${renderSlotCard(3, spread.positions[3])}
+              ${renderSlotCard(4, spread.positions[4])}
+              ${renderSlotCard(5, spread.positions[5])}
+            </div>
+            <div class="sm:col-span-2 sm:mx-auto sm:w-2/3 pt-1">
+              <p class="mb-2 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/80">Le lien</p>
+              ${renderSlotCard(6, spread.positions[6])}
+            </div>
+          </div>
+        `;
+      } else {
+        const cols = total === 1 ? "max-w-sm mx-auto grid-cols-1" : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3";
+        els.tableBoard.innerHTML = `<div class="grid gap-3 ${cols}">${spread.positions.map((pos, i) => renderSlotCard(i, pos)).join("")}</div>`;
+      }
+
+      const hasAny = filled > 0;
+      els.copyPromptBtn.disabled = !hasAny;
+      els.saveHistoryBtn.disabled = !hasAny;
+      els.promptPreviewWrap.classList.toggle("hidden", !hasAny);
+      if (hasAny) els.promptPreviewText.textContent = buildPrompt();
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem("flammes_history") || "[]"); } catch (e) { return []; }
+    }
+
+    function saveHistory() {
+      if (state.slots.filter(Boolean).length === 0) return;
+      const spread = getCurrentSpread();
+      const history = getHistory();
+      history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }),
+        spreadId: spread.id,
+        spreadName: spread.nom,
+        question: els.questionInput.value.trim(),
+        slots: [...state.slots]
+      });
+      localStorage.setItem("flammes_history", JSON.stringify(history.slice(0, 50)));
+      showToast("Tirage enregistré dans le journal Flammes !");
+      renderHistory();
+    }
+
+    function deleteHistory(id) {
+      localStorage.setItem("flammes_history", JSON.stringify(getHistory().filter(h => h.id !== id)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      if (!history.length) {
+        els.historyList.innerHTML = `<p class="rounded-xl border border-dashed border-rose-300/25 p-6 text-center text-xs text-rose-200/50">Aucun tirage Flammes sauvegardé pour l'instant.</p>`;
+        return;
+      }
+      els.historyList.innerHTML = history.map(h => `
+        <div class="rounded-xl border border-rose-300/20 bg-[#12080d]/90 p-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-amber-200">${h.date} • ${h.spreadName}</span>
+            <button type="button" onclick="deleteHistory(${h.id})" class="rounded border border-rose-400/30 px-2 py-0.5 text-[10px] text-rose-300 hover:bg-rose-500/15">Suppr.</button>
+          </div>
+          ${h.question ? `<p class="mt-1 italic text-rose-100/85">« ${h.question} »</p>` : ""}
+          <p class="mt-1.5 text-[11px] text-rose-200/70">${h.slots.filter(Boolean).join(" • ")}</p>
+        </div>
+      `).join("");
+    }
+
+    // Initialisation
+    els.spreadSelect.innerHTML = SPREADS.map(s => `<option value="${s.id}">${s.nom} (${s.positions.length} carte${s.positions.length > 1 ? 's' : ''})</option>`).join("");
+    els.datalist.innerHTML = KNOWN_CARDS.map(c => `<option value="${c}"></option>`).join("");
+
+    els.spreadSelect.addEventListener("change", () => initSpread(els.spreadSelect.value));
+    els.addCardBtn.addEventListener("click", placeCard);
+    els.cardSearchInput.addEventListener("keydown", e => { if (e.key === "Enter") placeCard(); });
+    els.questionInput.addEventListener("input", renderAll);
+    els.resetDrawBtn.addEventListener("click", () => { initSpread(state.spreadId); showToast("Table réinitialisée."); });
+
+    els.copyPromptBtn.addEventListener("click", async () => {
+      const ok = await copyText(buildPrompt());
+      showToast(ok ? "Prompt copié dans le presse-papiers !" : "Copie bloquée.");
+    });
+
+    els.geminiBtn.addEventListener("click", async () => {
+      if (state.slots.filter(Boolean).length === 0) {
+        showToast("Pose au moins une carte avant de lancer Gemini.");
+        return;
+      }
+      const ok = await copyText(buildPrompt());
+      showToast(ok ? "Prompt copié ! Fais Ctrl+V dans Gemini." : "Copie bloquée.");
+      window.open("https://gemini.google.com/app", "_blank", "noopener");
+    });
+
+    els.saveHistoryBtn.addEventListener("click", saveHistory);
+    els.historyBtn.addEventListener("click", () => { renderHistory(); els.historyDrawer.classList.remove("hidden"); els.historyDrawer.classList.add("flex"); });
+    els.closeHistoryBtn.addEventListener("click", () => { els.historyDrawer.classList.add("hidden"); els.historyDrawer.classList.remove("flex"); });
+    els.historyDrawer.addEventListener("click", e => { if (e.target === els.historyDrawer) { els.historyDrawer.classList.add("hidden"); els.historyDrawer.classList.remove("flex"); } });
+
+    initSpread("elle-lui");
+  </script>
+</body>
+</html>
