@@ -189,13 +189,16 @@
           </div>
         </div>
         <div class="flex flex-col gap-2.5 sm:flex-row">
-          <input
-            id="intention-input"
-            type="text"
-            maxlength="240"
-            placeholder="Ex. : Quelle énergie m'accompagne dans ma période actuelle ?"
-            class="w-full flex-1 rounded-xl border border-amber-400/35 bg-[#090e1a]/90 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
-          />
+          <div class="relative flex-1">
+            <input
+              id="intention-input"
+              type="text"
+              maxlength="240"
+              placeholder="Ex. : Quelle énergie m'accompagne dans ma période actuelle ?"
+              class="w-full rounded-xl border border-amber-400/35 bg-[#090e1a]/90 py-2.5 pl-4 pr-10 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
+            />
+            <button id="clear-intention-btn" type="button" title="Effacer le texte" aria-label="Effacer le texte" class="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-full p-1 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-amber-200">✕</button>
+          </div>
           <button id="validate-intention-btn" type="button" class="btn-gold rounded-xl px-5 py-2.5 text-sm font-semibold transition">Valider</button>
         </div>
         <div id="guide-themes-wrap" class="mt-3 hidden flex-wrap gap-2"></div>
@@ -632,7 +635,11 @@
       return { label: "Oui mais / Nuance", border: "border-amber-300/50", badge: "bg-amber-300/15 text-amber-200 ring-amber-300/40" };
     }
 
-    function setIntentionExample(text) { els.intentionInput.value = text; els.intentionInput.focus(); }
+    function setIntentionExample(text) {
+      els.intentionInput.value = text;
+      updateClearIntentionBtn();
+      els.intentionInput.focus();
+    }
 
     const INTENTION_PLACEHOLDERS = [
       "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
@@ -647,6 +654,7 @@
         label: "Amour & Relations",
         sub: "couple, rencontre, liens proches",
         icon: "❤️",
+        defaultQuestion: "Comment aborder sereinement cette relation en ce moment ?",
         placeholder: "Ex. : Comment aborder sereinement cette relation en ce moment ?",
         context: "Thème choisi : Amour & Relations (couple, rencontre, liens proches).",
         instruction: "Reste empathique, lucide et ancré dans le concret : éclaire la dynamique du lien, ce que chacun traverse et l'attitude la plus juste."
@@ -655,6 +663,7 @@
         label: "Travail & Projets",
         sub: "carrière, décision, équilibre pro",
         icon: "💼",
+        defaultQuestion: "Quelle est la bonne attitude à adopter face à mon projet pro ?",
         placeholder: "Ex. : Quelle est la bonne attitude à adopter face à mon projet pro ?",
         context: "Thème choisi : Travail & Projets (carrière, décision, équilibre pro).",
         instruction: "Concentre-toi sur les leviers concrets, les priorités, la posture professionnelle et les prochaines étapes réalistes."
@@ -663,6 +672,7 @@
         label: "Argent & Finances",
         sub: "budget, sécurité, choix matériel",
         icon: "💰",
+        defaultQuestion: "Comment sécuriser et équilibrer mes choix matériels actuellement ?",
         placeholder: "Ex. : Comment sécuriser et équilibrer mes choix matériels actuellement ?",
         context: "Thème choisi : Argent & Finances (budget, sécurité, choix matériel).",
         instruction: "Ne fais aucune prédiction financière définitive : éclaire la relation à la sécurité matérielle, la prudence utile et les choix équilibrés."
@@ -671,6 +681,7 @@
         label: "Bien-être & Équilibre",
         sub: "énergie, fatigue, apaisement",
         icon: "🌿",
+        defaultQuestion: "De quoi ai-je besoin pour retrouver plus de calme et d'énergie ?",
         placeholder: "Ex. : De quoi ai-je besoin pour retrouver plus de calme et d'énergie ?",
         context: "Thème choisi : Bien-être & Équilibre (énergie, fatigue, apaisement).",
         instruction: "Ne fais aucune prédiction ou diagnostic médical : parle d'équilibre de vie, de rythme, de ressourcement et d'écoute de soi."
@@ -679,6 +690,7 @@
         label: "Guidance générale",
         sub: "point de situation, période actuelle",
         icon: "✨",
+        defaultQuestion: "Quelle énergie m'accompagne dans ma période actuelle ?",
         placeholder: "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
         context: "Thème choisi : Guidance générale (point de situation, période actuelle).",
         instruction: "Fais une lecture équilibrée, empathique et pragmatique qui aide à prendre du recul et à avancer sereinement."
@@ -687,6 +699,7 @@
         label: "Rêve & Inconscient",
         sub: "si tu veux décoder un rêve",
         icon: "🌙",
+        defaultQuestion: "Quel message ou émotion reflète ce rêve : ...",
         placeholder: "Ex. : Quel message ou émotion reflète le rêve que j'ai fait ?",
         context: "Thème choisi : Rêve & Inconscient (si tu veux décoder un rêve).",
         instruction: "Utilise ce tirage comme un miroir symbolique pour éclairer l'émotion centrale du rêve, ce qui cherche à s'apaiser et une question de réflexion."
@@ -759,6 +772,7 @@
       questionFormView: document.getElementById("question-form-view"),
       questionBannerView: document.getElementById("question-banner-view"),
       intentionInput: document.getElementById("intention-input"),
+      clearIntentionBtn: document.getElementById("clear-intention-btn"),
       validateIntentionBtn: document.getElementById("validate-intention-btn"),
       intentionDisplay: document.getElementById("intention-display"),
       editIntentionBtn: document.getElementById("edit-intention-btn"),
@@ -845,10 +859,27 @@
       els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[cryptoRandomInt(INTENTION_PLACEHOLDERS.length)];
     }
 
+    function updateClearIntentionBtn() {
+      if (!els.clearIntentionBtn || !els.intentionInput) return;
+      els.clearIntentionBtn.classList.toggle("hidden", els.intentionInput.value.length === 0);
+    }
+
     function setGuideTheme(key) {
       if (!GUIDE_THEMES[key]) return;
       state.guideTheme = key;
-      if (els.intentionInput) els.intentionInput.placeholder = GUIDE_THEMES[key].placeholder;
+      const t = GUIDE_THEMES[key];
+      if (els.intentionInput) {
+        els.intentionInput.placeholder = t.placeholder;
+        if (state.mode === "guide" && !state.intentionValidated) {
+          els.intentionInput.value = t.defaultQuestion || "";
+          updateClearIntentionBtn();
+          els.intentionInput.focus();
+          if (key === "reve" && els.intentionInput.value.includes("...")) {
+            const idx = els.intentionInput.value.indexOf("...");
+            els.intentionInput.setSelectionRange(idx, idx + 3);
+          }
+        }
+      }
       renderGuideThemes();
       updateToneBadge();
     }
@@ -1407,6 +1438,7 @@
         els.questionFormView.classList.toggle("hidden", state.intentionValidated);
         els.questionBannerView.classList.toggle("hidden", !state.intentionValidated);
         els.intentionDisplay.textContent = state.intention;
+        updateClearIntentionBtn();
       }
 
       const showOuinonCards = isOuinon && state.ouinonInput === "cards";
@@ -1532,6 +1564,7 @@
         state.intention = "";
         state.intentionValidated = false;
         if (els.intentionInput) els.intentionInput.value = "";
+        updateClearIntentionBtn();
       }
       if (state.byMode[state.mode]) {
         state.byMode[state.mode] = { drawn: state.drawn, intention: state.intention, intentionValidated: state.intentionValidated };
@@ -1847,6 +1880,7 @@
         state.intention = saved.intention || "";
         state.intentionValidated = Boolean(saved.intentionValidated);
         if (els.intentionInput) els.intentionInput.value = state.intention;
+        updateClearIntentionBtn();
       }
       updateModeUI();
     }
@@ -1900,9 +1934,25 @@
     els.resetBtn.addEventListener("click", resetDraw);
     els.geminiToneSelect.addEventListener("change", updateToneBadge);
 
+    els.intentionInput.addEventListener("input", updateClearIntentionBtn);
+    if (els.clearIntentionBtn) {
+      els.clearIntentionBtn.addEventListener("click", () => {
+        els.intentionInput.value = "";
+        updateClearIntentionBtn();
+        els.intentionInput.focus();
+      });
+    }
+
     els.validateIntentionBtn.addEventListener("click", () => {
       const val = els.intentionInput.value.trim();
       if (!val) { showToast("Écrivez d'abord une question ou une intention."); els.intentionInput.focus(); return; }
+      if (state.mode === "guide" && state.guideTheme === "reve" && val.includes("...")) {
+        showToast("Décris brièvement ton rêve à la place des ...");
+        const idx = els.intentionInput.value.indexOf("...");
+        els.intentionInput.focus();
+        els.intentionInput.setSelectionRange(idx, idx + 3);
+        return;
+      }
       state.intention = val; state.intentionValidated = true; updateModeUI();
       showToast(state.mode === "ouinon" && state.ouinonInput === "cards"
         ? "Intention validée ! Choisis 3 cartes face cachée."
