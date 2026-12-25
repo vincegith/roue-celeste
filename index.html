@@ -256,6 +256,15 @@
         <span id="tone-info-cards" class="rounded-full border border-amber-300/35 bg-[#090e1a]/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"></span>
       </div>
 
+      <!-- Sélecteur de roue (78 / Majeurs / Mineurs) — affiché uniquement en mode Libre -->
+      <div id="libre-deck-toggle" class="mb-4 hidden justify-center">
+        <div role="group" aria-label="Choix de la roue" class="inline-flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1 text-xs font-medium">
+          <button id="btn-libre-all" type="button" data-libre-deck="all" class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition">78 cartes</button>
+          <button id="btn-libre-major" type="button" data-libre-deck="major" class="rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200">Majeurs (22)</button>
+          <button id="btn-libre-minor" type="button" data-libre-deck="minor" class="rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200">Mineurs (56)</button>
+        </div>
+      </div>
+
       <!-- Interrupteur Roue / Carte — affiché uniquement en mode Oui / Non -->
       <div id="ouinon-picker-toggle" class="mb-4 hidden justify-center">
         <div class="inline-flex rounded-full border border-amber-400/25 bg-[#0d1526] p-1 text-xs font-medium">
@@ -350,9 +359,10 @@
           Le prompt complet est copié automatiquement : clique sur <strong>Interprétation Gemini</strong> puis fais <strong>Ctrl+V</strong> dans Gemini.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="copy-libre-btn" type="button" class="btn-gold hidden rounded-full px-6 py-3 text-sm font-semibold transition">Copier</button>
           <button id="gemini-btn" type="button" class="btn-gold rounded-full px-6 py-3 text-sm font-semibold transition">✦ Interprétation Gemini</button>
           <button id="save-history-btn" type="button" class="hidden rounded-full border border-emerald-400/50 bg-emerald-400/10 px-5 py-3 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20">Sauvegarder au journal</button>
-          <button id="reset-btn" type="button" class="rounded-full border border-slate-600/70 bg-transparent px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-rose-400/60 hover:text-rose-200">Réinitialiser</button>
+          <button id="reset-btn" type="button" data-armed="false" class="rounded-full border border-slate-600/70 bg-transparent px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-rose-400/60 hover:text-rose-200">Réinitialiser</button>
         </div>
       </div>
     </section>
@@ -641,6 +651,7 @@
 
     const state = {
       mode: "libre",
+      libreDeck: "all", // "all" | "major" | "minor"
       ouinonInput: "cards",
       ouinonShuffledMajors: [],
       lockAndKey: false,
@@ -671,6 +682,11 @@
       jourDetailsBtn: document.getElementById("jour-details-btn"),
       wheelSection: document.getElementById("wheel-section"),
       drawSection: document.getElementById("draw-section"),
+      libreDeckToggle: document.getElementById("libre-deck-toggle"),
+      btnLibreAll: document.getElementById("btn-libre-all"),
+      btnLibreMajor: document.getElementById("btn-libre-major"),
+      btnLibreMinor: document.getElementById("btn-libre-minor"),
+      copyLibreBtn: document.getElementById("copy-libre-btn"),
       ouinonPickerToggle: document.getElementById("ouinon-picker-toggle"),
       btnOuinonWheel: document.getElementById("btn-ouinon-wheel"),
       btnOuinonCards: document.getElementById("btn-ouinon-cards"),
@@ -859,11 +875,11 @@
       }
       if (state.mode === "guide") return { majorMax: 2, minorMax: 3, requireMajorsFirst: true };
       if (state.mode === "ouinon") return { majorMax: 3, minorMax: 0, requireMajorsFirst: true };
-      return { allMax: getLibreMaxByTone() };
+      return { allMax: 78 };
     }
 
     function getActiveDeck() {
-      if (state.mode === "libre") return "all";
+      if (state.mode === "libre") return state.libreDeck || "all";
       if (state.mode === "ouinon") return "major";
       const { majors } = getCounts();
       const limits = getWheelLimits();
@@ -946,7 +962,9 @@
       const needsQuestion = state.mode === "guide" || state.mode === "croix" || state.mode === "ouinon";
       if (needsQuestion && !state.intentionValidated) return true;
       if (state.mode === "libre") {
-        return state.drawn.length >= (getWheelLimits().allMax || 5);
+        const deck = getActiveDeck();
+        const pool = deck === "major" ? MAJOR_ARCANA : (deck === "minor" ? MINOR_ARCANA : ALL_CARDS);
+        return pool.every(c => state.drawn.some(d => d.id === c.id));
       }
       const { majors, minors } = getCounts();
       const limits = getWheelLimits();
@@ -1162,15 +1180,9 @@
         }
       }
       if (state.mode === "libre") {
-        const maxAll = getLibreMaxByTone();
         if (els.allWheelHint) {
-          els.allWheelHint.innerHTML = maxAll === 7
-            ? 'Tire librement jusqu’à <strong class="text-amber-200">7 cartes</strong> (maximum 7) — hasard uniforme cryptographique.'
-            : (maxAll === 3
-                ? 'Tire jusqu’à <strong class="text-amber-200">3 cartes</strong> (maximum 3) — hasard uniforme cryptographique.'
-                : 'Tire entre <strong class="text-amber-200">3 et 5 cartes</strong> (maximum 5) — hasard uniforme cryptographique.');
+          els.allWheelHint.innerHTML = 'Tirage libre <strong class="text-amber-200">sans limite</strong> — tu peux basculer entre 78, Majeurs et Mineurs sans perdre tes cartes.';
         }
-        if (state.drawn.length > maxAll) { state.drawn = state.drawn.slice(0, maxAll); renderDrawnCards(); }
         updateWheelsUI();
       }
     }
@@ -1185,12 +1197,13 @@
       applyWheelTheme(isMinor);
 
       if (state.mode === "libre") {
-        const maxCards = limits.allMax || 5;
         els.wheelPhasePills.classList.add("hidden");
         els.wheelPhasePills.classList.remove("flex");
-        els.allWheelTitle.textContent = "✦ Les 78 Arcanes (Libre)";
-        els.counterAllText.textContent = `${state.drawn.length} / ${maxCards}`;
-        els.wheelCompactInfo.textContent = "Cliquez sur la roue ou son bouton pour lancer — arrêt progressif automatique.";
+        els.allWheelTitle.textContent = deck === "major"
+          ? "✦ Arcanes Majeurs (22)"
+          : (deck === "minor" ? "◈ Arcanes Mineurs (56)" : "✦ Les 78 Arcanes (Libre)");
+        els.counterAllText.textContent = `${state.drawn.length} tirée${state.drawn.length > 1 ? "s" : ""}`;
+        els.wheelCompactInfo.textContent = "Choisis la roue (78, Majeurs ou Mineurs) et tire autant de cartes que tu veux.";
       } else if (state.mode === "ouinon") {
         els.wheelPhasePills.classList.add("hidden");
         els.wheelPhasePills.classList.remove("flex");
@@ -1277,8 +1290,17 @@
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
       els.ouinonExamples.classList.toggle("hidden", !isOuinon);
       els.ouinonExamples.classList.toggle("flex", isOuinon);
-      els.toneSelectorWrap.classList.toggle("hidden", isOuinon);
-      els.toneBadgeDisplay.classList.toggle("hidden", isOuinon);
+      els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre);
+      els.toneBadgeDisplay.classList.toggle("hidden", isOuinon || isLibre);
+      const toneBanner = document.getElementById("tone-info-banner");
+      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre);
+      els.libreDeckToggle.classList.toggle("hidden", !isLibre);
+      els.libreDeckToggle.classList.toggle("flex", isLibre);
+      const librePillOn = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition";
+      const librePillOff = "rounded-full border border-transparent px-3.5 py-1.5 text-slate-400 transition hover:text-slate-200";
+      if (els.btnLibreAll) els.btnLibreAll.className = state.libreDeck === "all" ? librePillOn : librePillOff;
+      if (els.btnLibreMajor) els.btnLibreMajor.className = state.libreDeck === "major" ? librePillOn : librePillOff;
+      if (els.btnLibreMinor) els.btnLibreMinor.className = state.libreDeck === "minor" ? librePillOn : librePillOff;
       els.wheelStepBadge.classList.toggle("hidden", !needsQuestion);
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
       els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
@@ -1357,7 +1379,7 @@
     function addCardToDraw(card) {
       if (state.drawn.some(c => c.id === card.id)) { showToast(`La carte ${card.id} (${card.name}) est déjà tirée — relance !`); return; }
       if (state.mode === "libre") {
-        if (state.drawn.length >= (getWheelLimits().allMax || 5)) return;
+        // Aucune limite de cartes en mode Libre
       } else {
         const { majors, minors } = getCounts(), limits = getWheelLimits();
         if (card.type === "major" && majors.length >= limits.majorMax) return;
@@ -1382,13 +1404,37 @@
       if (state.mode === "ouinon" && state.ouinonInput === "cards") renderOuinonCardsPicker();
     }
 
+    let resetConfirmTimer = null;
+
+    function disarmResetBtn() {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
+      els.resetBtn.dataset.armed = "false";
+      els.resetBtn.textContent = "Réinitialiser";
+      els.resetBtn.classList.remove("border-rose-400", "text-rose-200", "bg-rose-500/15");
+    }
+
     function resetDraw() {
-      state.drawn = []; state.intention = ""; state.intentionValidated = false;
-      if (els.intentionInput) els.intentionInput.value = "";
+      if (state.mode === "libre" && state.drawn.length === 0) return;
+      if (els.resetBtn.dataset.armed !== "true") {
+        els.resetBtn.dataset.armed = "true";
+        els.resetBtn.textContent = "Confirmer ?";
+        els.resetBtn.classList.add("border-rose-400", "text-rose-200", "bg-rose-500/15");
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(disarmResetBtn, 3000);
+        return;
+      }
+      disarmResetBtn();
+      state.drawn = [];
+      if (state.mode !== "libre") {
+        state.intention = "";
+        state.intentionValidated = false;
+        if (els.intentionInput) els.intentionInput.value = "";
+      }
       shuffleOuinonMajors();
       updateModeUI();
       if (state.mode === "ouinon" && state.ouinonInput === "cards") renderOuinonCardsPicker();
-      showToast("Tirage et question réinitialisés.");
+      showToast("Tirage réinitialisé.");
     }
 
     function renderAnalysisSummary() {
@@ -1454,10 +1500,22 @@
       const count = state.drawn.length;
       els.drawnCountBadge.textContent = count <= 1 ? `${count} carte tirée` : `${count} cartes tirées`;
       const hasCards = count > 0;
-      els.geminiBtn.disabled = !hasCards; els.geminiHint.classList.toggle("hidden", !hasCards); els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
-      const maxSingle = getWheelLimits().allMax || 5;
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && state.mode === "libre" && count < maxSingle));
-      renderAnalysisSummary();
+      const isLibre = state.mode === "libre";
+      els.geminiBtn.classList.toggle("hidden", isLibre);
+      els.geminiBtn.disabled = !hasCards;
+      els.geminiHint.classList.toggle("hidden", isLibre || !hasCards);
+      els.saveHistoryBtn.classList.toggle("hidden", !hasCards);
+      if (els.copyLibreBtn) {
+        els.copyLibreBtn.classList.toggle("hidden", !isLibre);
+        els.copyLibreBtn.disabled = !hasCards;
+      }
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && isLibre && count < 78));
+      if (isLibre) {
+        els.analysisSummaryBox.classList.add("hidden");
+        if (els.promptPreviewWrap) els.promptPreviewWrap.classList.add("hidden");
+      } else {
+        renderAnalysisSummary();
+      }
 
       if (count === 0 && state.mode !== "croix") {
         els.emptyDrawState.classList.remove("hidden"); els.drawnCardsContainer.classList.add("hidden"); els.drawnCardsContainer.innerHTML = ""; return;
@@ -1514,6 +1572,26 @@
       }
     }
 
+    function buildLibreCopyText() {
+      const { majors, minors } = getCounts();
+      const lines = ["Voici les cartes tirées pour le tirage Rider :"];
+      if (majors.length) {
+        lines.push("", "Majeurs :");
+        majors.forEach(c => lines.push(`- ${c.id} — ${c.name} : ${c.keyword}`));
+      }
+      if (minors.length) {
+        lines.push("", "Mineurs :");
+        minors.forEach(c => lines.push(`- ${c.id} — ${c.name} : ${c.keyword}`));
+      }
+      return lines.join("\n");
+    }
+
+    async function handleCopyLibre() {
+      if (state.drawn.length === 0) { showToast("Aucune carte à copier."); return; }
+      const ok = await copyTextReliable(buildLibreCopyText());
+      showToast(ok ? "Cartes copiées dans le presse-papiers !" : "Copie bloquée.");
+    }
+
     function buildGeminiPrompt() {
       const meta = TONE_META[els.geminiToneSelect.value] || TONE_META.psychologique;
       const { majors, minors } = getCounts();
@@ -1556,6 +1634,15 @@
     els.tabOuinon.addEventListener("click", () => { state.mode = "ouinon"; state.drawn = []; updateModeUI(); });
     els.lockKeyToggle.addEventListener("change", () => { state.lockAndKey = els.lockKeyToggle.checked; updateModeUI(); });
 
+    function setLibreDeck(deck) {
+      state.libreDeck = deck; // Ne vide JAMAIS state.drawn
+      updateModeUI();
+    }
+    if (els.btnLibreAll) els.btnLibreAll.addEventListener("click", () => setLibreDeck("all"));
+    if (els.btnLibreMajor) els.btnLibreMajor.addEventListener("click", () => setLibreDeck("major"));
+    if (els.btnLibreMinor) els.btnLibreMinor.addEventListener("click", () => setLibreDeck("minor"));
+    if (els.copyLibreBtn) els.copyLibreBtn.addEventListener("click", handleCopyLibre);
+
     els.btnOuinonWheel.addEventListener("click", () => {
       state.ouinonInput = "wheel";
       updateModeUI();
@@ -1573,9 +1660,9 @@
 
     els.soundToggleBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; localStorage.setItem('tarot_sound', soundEnabled ? 'on' : 'off'); updateSoundUI(); showToast(soundEnabled ? "Bip activé." : "Son coupé."); });
     els.quickClarifyBtn.addEventListener("click", () => {
-      const maxAll = getWheelLimits().allMax || 5;
-      if (state.drawn.length >= maxAll) return;
-      const remaining = ALL_CARDS.filter(c => !state.drawn.some(d => d.id === c.id));
+      const deck = getActiveDeck();
+      const pool = deck === "major" ? MAJOR_ARCANA : (deck === "minor" ? MINOR_ARCANA : ALL_CARDS);
+      const remaining = pool.filter(c => !state.drawn.some(d => d.id === c.id));
       if (!remaining.length) return;
       addCardToDraw(remaining[cryptoRandomInt(remaining.length)]);
     });
