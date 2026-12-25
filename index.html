@@ -606,10 +606,10 @@
     const ALL_CARDS = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
     const CROSS_POSITIONS = [
-      { idx: 0, label: "1 • Cœur du sujet", desc: "L'enjeu central, ce qui se joue vraiment" },
-      { idx: 1, label: "2 • Ce qui freine", desc: "Obstacle, tension, peur ou angle mort" },
-      { idx: 2, label: "3 • Ce qui aide", desc: "Ressource, appui, facteur favorable" },
-      { idx: 3, label: "4 • Évolution", desc: "Direction probable, mouvement à venir" }
+      { idx: 0, label: "1 • La situation", desc: "ce qui se joue" },
+      { idx: 1, label: "2 • Le frein", desc: "ce qui bloque" },
+      { idx: 2, label: "3 • L'appui", desc: "ce qui aide" },
+      { idx: 3, label: "4 • L'évolution", desc: "où ça va" }
     ];
 
     const OUI_NON_POSITIONS = [
@@ -869,7 +869,7 @@
 
     function getWheelLimits() {
       if (state.mode === "croix") {
-        return { majorMax: 4, minorMax: state.lockAndKey ? 1 : 3, requireMajorsFirst: true };
+        return { majorMax: 4, minorMax: 1, requireMajorsFirst: true };
       }
       if (state.mode === "guide") return { majorMax: 2, minorMax: 3, requireMajorsFirst: true };
       if (state.mode === "ouinon") return { majorMax: 3, minorMax: 0, requireMajorsFirst: true };
@@ -1214,6 +1214,25 @@
           ? ""
           : (majors.length < 3 ? `Tirage Oui / Non : carte ${majors.length + 1}/3.` : "Tirage Oui / Non complet — ajoute une précision mineure si besoin.");
         els.allWheelHint.innerHTML = "Tirage en <strong>3 Arcanes Majeurs</strong> : Oui, Non, puis l'Issue.";
+      } else if (state.mode === "croix") {
+        els.wheelPhasePills.classList.add("hidden");
+        els.wheelPhasePills.classList.remove("flex");
+        const majorActive = !isMinor;
+        els.wheelCompactInfo.textContent = "";
+        if (majorActive) {
+          els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
+          els.counterAllText.textContent = `${majors.length} / 4`;
+          const step = CROSS_POSITIONS[majors.length];
+          els.allWheelHint.innerHTML = !state.intentionValidated
+            ? `<span class="text-slate-400">Valide d'abord ta question ci-dessus pour commencer.</span>`
+            : `<strong class="text-amber-200">${step.label}</strong> (${step.desc}) — <span class="text-slate-200">choisis une carte</span>`;
+        } else {
+          els.allWheelTitle.textContent = "◈ Arcane Mineur (56)";
+          els.counterAllText.textContent = minors.length >= 1 ? "✓ 1 / 1" : "0 / 1";
+          els.allWheelHint.innerHTML = minors.length < 1
+            ? `<strong class="text-sky-200">5 • Conseil / Action concrète</strong> — <span class="text-slate-200">choisis une carte</span>`
+            : `<span class="text-emerald-200">Tirage complet — clique sur « Interprétation Gemini » ci-dessous.</span>`;
+        }
       } else {
         els.wheelPhasePills.classList.remove("hidden");
         els.wheelPhasePills.classList.add("flex");
@@ -1233,20 +1252,13 @@
           els.counterAllText.textContent = `${majors.length} / ${limits.majorMax}`;
           els.allWheelHint.innerHTML = `Tire d'abord les <strong class="text-amber-200">${limits.majorMax} Majeurs</strong> — bascule auto sur les Mineurs ensuite.`;
         } else {
-          els.allWheelTitle.textContent = (state.mode === "croix" && state.lockAndKey) ? "◈ La Clé — Mineurs (56)" : "◈ Arcanes Mineurs (56)";
+          els.allWheelTitle.textContent = "◈ Arcanes Mineurs (56)";
           els.counterAllText.textContent = minors.length >= limits.minorMax ? `✓ ${minors.length} / ${limits.minorMax}` : `${minors.length} / ${limits.minorMax}`;
-          els.allWheelHint.innerHTML = (state.mode === "croix" && state.lockAndKey)
-            ? `Serrure calculée ! Tire <strong class="text-sky-200">1 Mineur</strong> pour la Clé.`
-            : `Majeurs complets ! Tire tes <strong class="text-sky-200">Mineurs de précision</strong> (${minors.length}/${limits.minorMax}).`;
+          els.allWheelHint.innerHTML = `Majeurs complets ! Tire tes <strong class="text-sky-200">Mineurs de précision</strong> (${minors.length}/${limits.minorMax}).`;
         }
 
         if (!state.intentionValidated) {
           els.wheelCompactInfo.textContent = "Posez et validez votre intention ci-dessus pour activer la roue.";
-        } else if (state.mode === "croix") {
-          if (majors.length < 4) els.wheelCompactInfo.textContent = `Étape Majeurs : tirez la carte ${majors.length + 1}/4 (${CROSS_POSITIONS[majors.length].label}).`;
-          else if (state.lockAndKey && minors.length < 1) els.wheelCompactInfo.textContent = "Serrure calculée ! Lancez la roue des Mineurs pour tirer la Clé (1 carte).";
-          else if (!state.lockAndKey && minors.length < 3) els.wheelCompactInfo.textContent = `Majeurs complets ! La roue a basculé sur les Mineurs (${minors.length}/3 en option).`;
-          else els.wheelCompactInfo.textContent = "Tirage en croix complet — prêt pour l'analyse Gemini !";
         } else {
           els.wheelCompactInfo.textContent = majors.length < 2
             ? `Étape Majeurs : tirez ${2 - majors.length} majeur(s).`
@@ -1284,16 +1296,15 @@
         return;
       }
 
-      els.lockKeyWrap.classList.toggle("hidden", !isCroix);
-      els.lockKeyWrap.classList.toggle("flex", isCroix);
-      els.lockKeyToggle.checked = state.lockAndKey;
+      els.lockKeyWrap.classList.add("hidden");
+      els.lockKeyWrap.classList.remove("flex");
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
       if (els.ouinonExamples) { els.ouinonExamples.classList.add("hidden"); els.ouinonExamples.classList.remove("flex"); }
-      els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre);
-      els.toneBadgeDisplay.classList.toggle("hidden", isOuinon || isLibre);
+      els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre || isCroix);
+      els.toneBadgeDisplay.classList.toggle("hidden", isOuinon || isLibre || isCroix);
       const toneBanner = document.getElementById("tone-info-banner");
-      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre || isOuinon);
+      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre || isOuinon || isCroix);
       els.libreDeckToggle.classList.toggle("hidden", !isLibre);
       els.libreDeckToggle.classList.toggle("flex", isLibre);
       const librePillOn = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition";
@@ -1305,7 +1316,7 @@
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
       els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
       els.drawStepBadge.classList.toggle("flex", needsQuestion);
-      els.wheelLockNotice.classList.toggle("hidden", !(needsQuestion && !state.intentionValidated));
+      els.wheelLockNotice.classList.toggle("hidden", !(needsQuestion && !state.intentionValidated && !isCroix));
 
       if (needsQuestion) {
         els.questionFormView.classList.toggle("hidden", state.intentionValidated);
@@ -1392,9 +1403,7 @@
       state.drawn.push(card); playChime(); renderDrawnCards();
       const { majors } = getCounts();
       if (state.mode === "croix" && card.type === "major" && majors.length === 4) {
-        showToast(state.lockAndKey
-          ? "Serrure calculée ! La roue passe sur les Mineurs pour tirer la Clé."
-          : "4 Majeurs tirés ! La roue passe sur les Mineurs (précisions).", 3200);
+        showToast("4 Majeurs tirés ! Tire maintenant la 5e carte (conseil / action concrète).", 3200);
       } else if (state.mode === "guide" && card.type === "major" && majors.length === 2) {
         showToast("2 Majeurs tirés ! La roue passe maintenant sur les Mineurs.", 3000);
       }
@@ -1469,7 +1478,7 @@
         }
       });
       const synth = computeCrossSynthesis();
-      if (state.mode === "croix" && state.lockAndKey && synth) {
+      if (false) {
         badges.push(`<span class="rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1 text-xs text-amber-100">🔐 Serrure : ${synth.lockCard.id} — ${synth.lockCard.name}</span>`);
       }
       els.analysisSummaryContent.innerHTML = badges.length ? badges.join('') : '<span class="text-xs text-slate-400">En attente du tirage…</span>';
@@ -1497,10 +1506,9 @@
 
     function renderCrossCenter() {
       const synth = computeCrossSynthesis();
-      if (!synth) return `<div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/35 bg-amber-300/5 p-4 text-center"><span class="text-xs font-semibold tracking-wider text-amber-200">${state.lockAndKey ? "Serrure (Bocher)" : "1 + 2 + 3 + 4"}</span><p class="mt-1 text-[11px] text-slate-400">Synthèse globale</p><p class="mt-2 text-[10px] text-slate-500">Apparaîtra à la 4e carte</p></div>`;
-      const targetCard = state.lockAndKey ? synth.lockCard : synth.card;
-      const badge = state.lockAndKey ? `🔐 Serrure (${synth.bocherSum} → ${synth.bocherReduced})` : `Synthèse (${synth.sum} → ${synth.reduced})`;
-      return `<div class="flex h-full flex-col items-center justify-center rounded-xl border border-amber-300/50 bg-amber-300/10 p-3 text-center"><span class="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">${badge}</span><button type="button" onclick="openCardModal(${targetCard.id})" class="mt-2 overflow-hidden rounded-md border border-amber-300/40 transition hover:scale-105"><img src="./cartes/${targetCard.file}" alt="${targetCard.name}" class="h-24 w-auto object-cover" /></button><p class="mt-1.5 text-xs font-semibold text-amber-100">${targetCard.id} — ${targetCard.name}</p></div>`;
+      if (!synth) return `<div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-amber-300/35 bg-amber-300/5 p-4 text-center"><span class="text-xs font-semibold tracking-wider text-amber-200">Synthèse</span><p class="mt-1 text-[11px] text-slate-400">Calculée automatiquement</p><p class="mt-2 text-[10px] text-slate-500">Apparaîtra à la 4e carte</p></div>`;
+      const targetCard = synth.lockCard;
+      return `<div class="flex h-full flex-col items-center justify-center rounded-xl border border-amber-300/50 bg-amber-300/10 p-3 text-center"><span class="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Synthèse</span><button type="button" onclick="openCardModal(${targetCard.id})" class="mt-2 overflow-hidden rounded-md border border-amber-300/40 transition hover:scale-105"><img src="./cartes/${targetCard.file}" alt="${targetCard.name}" class="h-24 w-auto object-cover" /></button><p class="mt-1.5 text-xs font-semibold text-amber-100">${targetCard.id} — ${targetCard.name}</p></div>`;
     }
 
     function renderDrawnCards() {
@@ -1541,23 +1549,14 @@
             <div class="hidden sm:block"></div><div>${renderCrossSlot(3, majors)}</div><div class="hidden sm:block"></div>
           </div>
         `;
-        if (state.lockAndKey) {
+        if (minors.length > 0 || majors.length >= 4) {
+          const keyCard = minors[0];
           html += `
-            <blockquote class="rounded-xl border border-amber-300/25 bg-amber-300/5 px-4 py-3 text-xs text-amber-100/90">
-              <strong>Jeu des regards (Bocher) :</strong> observe vers qui ou quoi regardent les personnages de la croix avant de conclure — dialogue, fuite ou recentrage sur ta posture.
-            </blockquote>
+            <div class="border-t border-sky-400/25 pt-4">
+              <p class="mb-2 text-center text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">5 • Conseil / Action concrète</p>
+              ${keyCard ? `<div class="mx-auto max-w-xs">${renderCardHTML(keyCard, "5 • Action concrète", true)}</div>` : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400">Lance la roue pour tirer la 5e carte (action concrète).</div>`}
+            </div>
           `;
-          if (minors.length > 0 || majors.length >= 4) {
-            const keyCard = minors[0];
-            html += `
-              <div class="border-t border-sky-400/25 pt-4">
-                <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">🔑 La Clé (geste concret pour débloquer)</p>
-                ${keyCard ? `<div class="mx-auto max-w-xs">${renderCardHTML(keyCard, "Clé • Mineur", true)}</div>` : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400">Lancez la roue des Arcanes Mineurs pour tirer la Clé.</div>`}
-              </div>
-            `;
-          }
-        } else if (minors.length > 0 || majors.length >= 4) {
-          html += `<div class="border-t border-slate-700/60 pt-4"><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions complémentaires (${minors.length} / 3 mineures)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${minors.length ? minors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("") : `<div class="rounded-xl border border-dashed border-sky-400/30 bg-sky-400/5 p-4 text-center text-xs text-slate-400 sm:col-span-3">Lancez la roue (passée sur les Mineurs) pour ajouter une précision.</div>`}</div></div>`;
         }
         els.drawnCardsContainer.innerHTML = html;
         return;
@@ -1689,14 +1688,9 @@
         majors.slice(0, 4).forEach((c, i) => { const pos = CROSS_POSITIONS[i]; lines.push(`- ${pos.label} : ${c.id} — ${c.name} (${c.keyword})`); });
         const synth = computeCrossSynthesis();
         if (synth) {
-          if (state.lockAndKey) {
-            lines.push("", `Serrure (Bocher, ${synth.bocherSum} → ${synth.bocherReduced}) : ${synth.lockCard.id} — ${synth.lockCard.name} (${synth.lockCard.keyword})`);
-            if (minors[0]) lines.push(`Clé (Mineur) : ${minors[0].id} — ${minors[0].name} (${minors[0].suitLabel}) — ${minors[0].keyword}`);
-            lines.push("", "Intègre le jeu des regards entre les personnages de la croix, ce que verrouille la Serrure et comment la Clé débloque la situation.");
-          } else {
-            lines.push("", `Synthèse (${synth.sum} → ${synth.reduced}) : ${synth.card.id} — ${synth.card.name}`);
-            if (minors.length) minors.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`));
-          }
+          lines.push("", `Serrure (Bocher, ${synth.bocherSum} → ${synth.bocherReduced}) : ${synth.lockCard.id} — ${synth.lockCard.name} (${synth.lockCard.keyword})`);
+          if (minors[0]) lines.push(`Clé / Action concrète (Mineur) : ${minors[0].id} — ${minors[0].name} (${minors[0].suitLabel}) — ${minors[0].keyword}`);
+          lines.push("", "Intègre le jeu des regards entre les personnages de la croix, ce que verrouille la Serrure et comment la Clé débloque la situation.");
         }
         lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
         return lines.join("\n");
