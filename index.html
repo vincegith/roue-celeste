@@ -198,6 +198,7 @@
           />
           <button id="validate-intention-btn" type="button" class="btn-gold rounded-xl px-5 py-2.5 text-sm font-semibold transition">Valider</button>
         </div>
+        <div id="guide-themes-wrap" class="mt-3 hidden flex-wrap gap-2"></div>
 
       </div>
 
@@ -641,8 +642,60 @@
       "Ex. : Quel éclairage puis-je recevoir sur la situation qui me préoccupe ?"
     ];
 
+    const GUIDE_THEMES = {
+      amour: {
+        label: "Amour & Relations",
+        sub: "couple, rencontre, liens proches",
+        icon: "❤️",
+        placeholder: "Ex. : Comment aborder sereinement cette relation en ce moment ?",
+        context: "Thème choisi : Amour & Relations (couple, rencontre, liens proches).",
+        instruction: "Reste empathique, lucide et ancré dans le concret : éclaire la dynamique du lien, ce que chacun traverse et l'attitude la plus juste."
+      },
+      travail: {
+        label: "Travail & Projets",
+        sub: "carrière, décision, équilibre pro",
+        icon: "💼",
+        placeholder: "Ex. : Quelle est la bonne attitude à adopter face à mon projet pro ?",
+        context: "Thème choisi : Travail & Projets (carrière, décision, équilibre pro).",
+        instruction: "Concentre-toi sur les leviers concrets, les priorités, la posture professionnelle et les prochaines étapes réalistes."
+      },
+      argent: {
+        label: "Argent & Finances",
+        sub: "budget, sécurité, choix matériel",
+        icon: "💰",
+        placeholder: "Ex. : Comment sécuriser et équilibrer mes choix matériels actuellement ?",
+        context: "Thème choisi : Argent & Finances (budget, sécurité, choix matériel).",
+        instruction: "Ne fais aucune prédiction financière définitive : éclaire la relation à la sécurité matérielle, la prudence utile et les choix équilibrés."
+      },
+      bienetre: {
+        label: "Bien-être & Équilibre",
+        sub: "énergie, fatigue, apaisement",
+        icon: "🌿",
+        placeholder: "Ex. : De quoi ai-je besoin pour retrouver plus de calme et d'énergie ?",
+        context: "Thème choisi : Bien-être & Équilibre (énergie, fatigue, apaisement).",
+        instruction: "Ne fais aucune prédiction ou diagnostic médical : parle d'équilibre de vie, de rythme, de ressourcement et d'écoute de soi."
+      },
+      general: {
+        label: "Guidance générale",
+        sub: "point de situation, période actuelle",
+        icon: "✨",
+        placeholder: "Ex. : Quelle énergie m'accompagne dans ma période actuelle ?",
+        context: "Thème choisi : Guidance générale (point de situation, période actuelle).",
+        instruction: "Fais une lecture équilibrée, empathique et pragmatique qui aide à prendre du recul et à avancer sereinement."
+      },
+      reve: {
+        label: "Rêve & Inconscient",
+        sub: "si tu veux décoder un rêve",
+        icon: "🌙",
+        placeholder: "Ex. : Quel message ou émotion reflète le rêve que j'ai fait ?",
+        context: "Thème choisi : Rêve & Inconscient (si tu veux décoder un rêve).",
+        instruction: "Utilise ce tirage comme un miroir symbolique pour éclairer l'émotion centrale du rêve, ce qui cherche à s'apaiser et une question de réflexion."
+      }
+    };
+
     const state = {
       mode: "libre",
+      guideTheme: "general",
       libreDeck: "all", // "all" | "major" | "minor"
       ouinonInput: "cards",
       ouinonShuffledMajors: [],
@@ -702,6 +755,7 @@
       closeHistoryBtn: document.getElementById("close-history-btn"),
       historyList: document.getElementById("history-list"),
       guidedQuestionSection: document.getElementById("guided-question-section"),
+      guideThemesWrap: document.getElementById("guide-themes-wrap"),
       questionFormView: document.getElementById("question-form-view"),
       questionBannerView: document.getElementById("question-banner-view"),
       intentionInput: document.getElementById("intention-input"),
@@ -789,6 +843,26 @@
 
     function setRandomIntentionPlaceholder() {
       els.intentionInput.placeholder = INTENTION_PLACEHOLDERS[cryptoRandomInt(INTENTION_PLACEHOLDERS.length)];
+    }
+
+    function setGuideTheme(key) {
+      if (!GUIDE_THEMES[key]) return;
+      state.guideTheme = key;
+      if (els.intentionInput) els.intentionInput.placeholder = GUIDE_THEMES[key].placeholder;
+      renderGuideThemes();
+      updateToneBadge();
+    }
+
+    function renderGuideThemes() {
+      if (!els.guideThemesWrap) return;
+      els.guideThemesWrap.innerHTML = Object.entries(GUIDE_THEMES).map(([key, t]) => {
+        const active = state.guideTheme === key;
+        const cls = active
+          ? "rounded-full border border-amber-300/70 bg-amber-300/20 px-3.5 py-1.5 text-left text-xs font-semibold text-amber-100 transition"
+          : "rounded-full border border-slate-600/60 bg-[#090e1a]/70 px-3.5 py-1.5 text-left text-xs font-medium text-slate-300 transition hover:border-amber-300/50 hover:text-amber-100";
+        const subCls = active ? "text-amber-200/80" : "text-slate-400";
+        return `<button type="button" onclick="setGuideTheme('${key}')" class="${cls}">${t.icon} ${t.label} <span class="font-normal ${subCls}">(${t.sub})</span></button>`;
+      }).join("");
     }
 
     // --- CARTE DU JOUR (22 Majeurs, face cachée puis révélée au clic, fixe pour la journée) ---
@@ -1161,7 +1235,10 @@
     function updateToneBadge() {
       const key = els.geminiToneSelect.value || "psychologique";
       const meta = TONE_META[key] || TONE_META.psychologique;
-      if (els.toneBadgeDisplay) els.toneBadgeDisplay.textContent = meta.label;
+      if (els.toneBadgeDisplay) {
+        const gt = GUIDE_THEMES[state.guideTheme];
+        els.toneBadgeDisplay.textContent = (state.mode === "guide" && gt) ? `${gt.icon} ${gt.label}` : meta.label;
+      }
       if (els.toneInfoDesc) {
         els.toneInfoDesc.textContent = state.mode === "ouinon"
           ? "✦ Tirage en 3 Arcanes Majeurs : ce qui penche pour le OUI, ce qui freine, et l'issue la plus juste."
@@ -1234,35 +1311,33 @@
             : `<span class="text-emerald-200">Tirage complet — clique sur « Interprétation Gemini » ci-dessous.</span>`;
         }
       } else {
-        els.wheelPhasePills.classList.remove("hidden");
-        els.wheelPhasePills.classList.add("flex");
-        els.pillMajorCount.textContent = `${majors.length}/${limits.majorMax}`;
-        els.pillMinorCount.textContent = `${minors.length}/${limits.minorMax}`;
-
+        els.wheelPhasePills.classList.add("hidden");
+        els.wheelPhasePills.classList.remove("flex");
+        els.wheelCompactInfo.textContent = "";
         const majorActive = !isMinor;
-        els.pillMajor.className = majorActive
-          ? "rounded-full border border-amber-300/70 bg-amber-300/20 px-3 py-1 text-amber-200 transition"
-          : "rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-emerald-200 transition";
-        els.pillMinor.className = isMinor
-          ? "rounded-full border border-sky-300/70 bg-sky-400/20 px-3 py-1 text-sky-200 transition"
-          : "rounded-full border border-slate-700 bg-[#090e1a]/70 px-3 py-1 text-slate-400 transition";
-
-        if (majorActive) {
+        const GUIDE_MINOR_STEPS = [
+          { num: 3, label: "3/5 • Arcane Mineur (1/3)", desc: "Ce qui se passe concrètement" },
+          { num: 4, label: "4/5 • Arcane Mineur (2/3)", desc: "Le conseil ou le levier" },
+          { num: 5, label: "5/5 • Arcane Mineur (3/3)", desc: "La piste d'évolution" }
+        ];
+        if (!state.intentionValidated) {
           els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
-          els.counterAllText.textContent = `${majors.length} / ${limits.majorMax}`;
-          els.allWheelHint.innerHTML = `Tire d'abord les <strong class="text-amber-200">${limits.majorMax} Majeurs</strong> — bascule auto sur les Mineurs ensuite.`;
+          els.counterAllText.textContent = `${majors.length} / 2`;
+          els.allWheelHint.innerHTML = `<span class="text-slate-400">Choisis un thème et valide ta question ci-dessus pour commencer.</span>`;
+        } else if (majorActive) {
+          els.allWheelTitle.textContent = "✦ Arcanes Majeurs (22)";
+          els.counterAllText.textContent = `${majors.length} / 2`;
+          const desc = majors.length === 0 ? "L'énergie principale" : "La dynamique en jeu";
+          els.allWheelHint.innerHTML = `<strong class="text-amber-200">${majors.length + 1}/5 • Arcane Majeur (${majors.length + 1}/2)</strong> — ${desc} — <span class="text-slate-200">choisis une carte</span>`;
         } else {
           els.allWheelTitle.textContent = "◈ Arcanes Mineurs (56)";
-          els.counterAllText.textContent = minors.length >= limits.minorMax ? `✓ ${minors.length} / ${limits.minorMax}` : `${minors.length} / ${limits.minorMax}`;
-          els.allWheelHint.innerHTML = `Majeurs complets ! Tire tes <strong class="text-sky-200">Mineurs de précision</strong> (${minors.length}/${limits.minorMax}).`;
-        }
-
-        if (!state.intentionValidated) {
-          els.wheelCompactInfo.textContent = "Posez et validez votre intention ci-dessus pour activer la roue.";
-        } else {
-          els.wheelCompactInfo.textContent = majors.length < 2
-            ? `Étape Majeurs : tirez ${2 - majors.length} majeur(s).`
-            : (minors.length < 3 ? `Bascule sur les Mineurs (${minors.length}/3).` : "Tirage guidé complet !");
+          els.counterAllText.textContent = minors.length >= 3 ? `✓ ${minors.length} / 3` : `${minors.length} / 3`;
+          if (minors.length < 3) {
+            const st = GUIDE_MINOR_STEPS[minors.length];
+            els.allWheelHint.innerHTML = `<strong class="text-sky-200">${st.label}</strong> — ${st.desc} — <span class="text-slate-200">choisis une carte</span>`;
+          } else {
+            els.allWheelHint.innerHTML = `<span class="text-emerald-200">Tirage complet — clique sur « ✦ Interprétation Gemini » ci-dessous.</span>`;
+          }
         }
       }
 
@@ -1301,10 +1376,20 @@
 
       els.guidedQuestionSection.classList.toggle("hidden", !needsQuestion);
       if (els.ouinonExamples) { els.ouinonExamples.classList.add("hidden"); els.ouinonExamples.classList.remove("flex"); }
-      els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre || isCroix);
+      els.toneSelectorWrap.classList.toggle("hidden", isOuinon || isLibre || isCroix || isGuide);
       els.toneBadgeDisplay.classList.toggle("hidden", isOuinon || isLibre || isCroix);
       const toneBanner = document.getElementById("tone-info-banner");
-      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre || isOuinon || isCroix);
+      if (toneBanner) toneBanner.classList.toggle("hidden", isLibre || isOuinon || isCroix || isGuide);
+      if (els.guideThemesWrap) {
+        els.guideThemesWrap.classList.toggle("hidden", !isGuide);
+        els.guideThemesWrap.classList.toggle("flex", isGuide);
+        if (isGuide) {
+          renderGuideThemes();
+          if (els.intentionInput && GUIDE_THEMES[state.guideTheme]) {
+            els.intentionInput.placeholder = GUIDE_THEMES[state.guideTheme].placeholder;
+          }
+        }
+      }
       els.libreDeckToggle.classList.toggle("hidden", !isLibre);
       els.libreDeckToggle.classList.toggle("flex", isLibre);
       const librePillOn = "rounded-full border border-amber-300/60 bg-amber-300/15 px-3.5 py-1.5 text-amber-200 transition";
@@ -1316,7 +1401,7 @@
       els.wheelStepBadge.classList.toggle("flex", needsQuestion);
       els.drawStepBadge.classList.toggle("hidden", !needsQuestion);
       els.drawStepBadge.classList.toggle("flex", needsQuestion);
-      els.wheelLockNotice.classList.toggle("hidden", !(needsQuestion && !state.intentionValidated && !isCroix));
+      els.wheelLockNotice.classList.toggle("hidden", !(needsQuestion && !state.intentionValidated && !isCroix && !isGuide));
 
       if (needsQuestion) {
         els.questionFormView.classList.toggle("hidden", state.intentionValidated);
@@ -1395,6 +1480,10 @@
         const { majors } = getCounts();
         if (card.type === "major" && majors.length >= 3) return;
         // En Oui / Non, les Mineurs sont autorisés via "+ Préciser"
+      } else if (state.mode === "guide") {
+        const { majors } = getCounts();
+        if (card.type === "major" && majors.length >= 2) return;
+        // En Guidé, les Mineurs supplémentaires sont autorisés via "+ Préciser"
       } else {
         const { majors, minors } = getCounts(), limits = getWheelLimits();
         if (card.type === "major" && majors.length >= limits.majorMax) return;
@@ -1527,7 +1616,9 @@
         els.copyLibreBtn.disabled = !hasCards;
       }
       const hasRemainingMinors = MINOR_ARCANA.some(c => !state.drawn.some(d => d.id === c.id));
-      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors))));
+      const { majors: drawnMajors, minors: drawnMinors } = getCounts();
+      const canClarifyGuide = state.mode === "guide" && drawnMajors.length >= 2 && drawnMinors.length >= 3 && hasRemainingMinors;
+      els.quickClarifyBtn.classList.toggle("hidden", !(hasCards && ((isLibre && count < 78) || (isOuinon && hasRemainingMinors) || canClarifyGuide)));
       if (isLibre || isOuinon) {
         els.analysisSummaryBox.classList.add("hidden");
         if (els.promptPreviewWrap) els.promptPreviewWrap.classList.add("hidden");
@@ -1601,7 +1692,16 @@
       }
       if (state.mode === "guide") {
         const { majors, minors } = getCounts();
-        els.drawnCardsContainer.innerHTML = `<div><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">✦ Arcanes Majeurs (${majors.length} / 2)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${majors.length ? majors.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500">En attente</div>`}</div></div><div><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Arcanes Mineurs (${minors.length} / 3)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${minors.length ? minors.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-3">En attente</div>`}</div></div>`;
+        const baseMinors = minors.slice(0, 3);
+        const extraMinors = minors.slice(3);
+        const majorLabels = ["1 • L'énergie principale", "2 • La dynamique en jeu"];
+        const minorLabels = ["3 • Concrètement", "4 • Le conseil / levier", "5 • Piste d'évolution"];
+        let gHtml = `<div><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-300">✦ Arcanes Majeurs (${majors.length} / 2)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${majors.length ? majors.map((c, i) => renderCardHTML(c, majorLabels[i] || "#" + (i + 1))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-2">En attente</div>`}</div></div>`;
+        gHtml += `<div><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Arcanes Mineurs (${baseMinors.length} / 3)</p><div class="grid grid-cols-1 gap-3 sm:grid-cols-3">${baseMinors.length ? baseMinors.map((c, i) => renderCardHTML(c, minorLabels[i] || "#" + (i + 3))).join("") : `<div class="rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-500 sm:col-span-3">En attente</div>`}</div></div>`;
+        if (extraMinors.length > 0) {
+          gHtml += `<div class="border-t border-sky-400/25 pt-4"><p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-300">◈ Précisions complémentaires (${extraMinors.length})</p><div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">${extraMinors.map((c, i) => renderCardHTML(c, `Précision #${i + 1}`, true)).join("")}</div></div>`;
+        }
+        els.drawnCardsContainer.innerHTML = gHtml;
       } else {
         els.drawnCardsContainer.innerHTML = `<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">${state.drawn.map((c, i) => renderCardHTML(c, "#" + (i + 1))).join("")}</div>`;
       }
@@ -1695,8 +1795,32 @@
         lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
         return lines.join("\n");
       }
-      if (majors.length) { lines.push("Arcanes Majeurs :"); majors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword})`)); lines.push(""); }
-      if (minors.length) { lines.push("Arcanes Mineurs :"); minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`)); lines.push(""); }
+      if (state.mode === "guide" && GUIDE_THEMES[state.guideTheme]) {
+        const gt = GUIDE_THEMES[state.guideTheme];
+        lines.push(gt.context, gt.instruction, "");
+        if (majors.length) {
+          const mLabels = ["1 • L'énergie principale", "2 • La dynamique en jeu"];
+          lines.push("Arcanes Majeurs :");
+          majors.forEach((c, i) => lines.push(`- ${mLabels[i] || "Majeur #" + (i + 1)} : ${c.id} — ${c.name} (${c.keyword})`));
+          lines.push("");
+        }
+        const baseM = minors.slice(0, 3);
+        const extraM = minors.slice(3);
+        if (baseM.length) {
+          const bLabels = ["3 • Ce qui se passe concrètement", "4 • Le conseil ou le levier", "5 • La piste d'évolution"];
+          lines.push("Arcanes Mineurs :");
+          baseM.forEach((c, i) => lines.push(`- ${bLabels[i] || "Mineur #" + (i + 1)} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
+          lines.push("");
+        }
+        if (extraM.length) {
+          lines.push("Précision(s) supplémentaire(s) :");
+          extraM.forEach((c, i) => lines.push(`- Précision #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel}) — ${c.keyword}`));
+          lines.push("");
+        }
+      } else {
+        if (majors.length) { lines.push("Arcanes Majeurs :"); majors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.keyword})`)); lines.push(""); }
+        if (minors.length) { lines.push("Arcanes Mineurs :"); minors.forEach((c, i) => lines.push(`- Carte #${i + 1} : ${c.id} — ${c.name} (${c.suitLabel})`)); lines.push(""); }
+      }
       lines.push(meta.structure);
       lines.push("", "Prends aussi le temps d'analyser l'image Rider-Waite-Smith de chaque carte (posture, regards, couleurs, symboles, décors) pour enrichir la lecture.");
       return lines.join("\n");
@@ -1760,7 +1884,7 @@
 
     els.soundToggleBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; localStorage.setItem('tarot_sound', soundEnabled ? 'on' : 'off'); updateSoundUI(); showToast(soundEnabled ? "Bip activé." : "Son coupé."); });
     els.quickClarifyBtn.addEventListener("click", () => {
-      const pool = state.mode === "ouinon"
+      const pool = (state.mode === "ouinon" || state.mode === "guide")
         ? MINOR_ARCANA
         : (getActiveDeck() === "major" ? MAJOR_ARCANA : (getActiveDeck() === "minor" ? MINOR_ARCANA : ALL_CARDS));
       const remaining = pool.filter(c => !state.drawn.some(d => d.id === c.id));
