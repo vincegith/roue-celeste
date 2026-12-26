@@ -703,59 +703,99 @@
         els.activeSlotLabel.innerHTML = `Emplacement actif : <strong class="text-amber-200">${state.activeIndex + 1} • ${spread.positions[state.activeIndex]}</strong>`;
       }
 
-      if (spread.layout === "mirror") {
-        els.tableBoard.innerHTML = `
-          <div class="space-y-6">
-            <!-- Ligne 1 : Elle / L'autre (3 cartes) -->
-            <div class="rounded-2xl border border-rose-400/35 bg-gradient-to-br from-rose-500/10 to-transparent p-4 sm:p-5 shadow-inner">
-              <div class="mb-3.5 flex items-center justify-center gap-2">
-                <span class="h-px w-8 bg-rose-400/40"></span>
-                <p class="rounded-full border border-rose-400/40 bg-rose-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200">
-                  ♀ Elle • L'autre
-                </p>
-                <span class="h-px w-8 bg-rose-400/40"></span>
-              </div>
-              <div class="mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
-                ${renderSlotCard(0, spread.positions[0])}
-                ${renderSlotCard(1, spread.positions[1])}
-                ${renderSlotCard(2, spread.positions[2])}
-              </div>
-            </div>
+      const GROUP_THEMES = {
+        rose: {
+          box: "border-rose-400/35 bg-gradient-to-br from-rose-500/10 to-transparent shadow-inner",
+          line: "bg-rose-400/40",
+          badge: "border-rose-400/40 bg-rose-500/15 text-rose-200"
+        },
+        amber: {
+          box: "border-amber-400/35 bg-gradient-to-br from-amber-500/10 to-transparent shadow-inner",
+          line: "bg-amber-400/40",
+          badge: "border-amber-400/40 bg-amber-500/15 text-amber-200"
+        },
+        purple: {
+          box: "border-purple-300/30 bg-gradient-to-r from-rose-500/10 via-purple-500/10 to-amber-500/10 shadow-inner",
+          line: "bg-purple-300/40",
+          badge: "border-purple-300/40 bg-purple-500/15 text-purple-100"
+        },
+        emerald: {
+          box: "border-emerald-400/30 bg-gradient-to-br from-emerald-500/10 to-transparent shadow-inner",
+          line: "bg-emerald-400/40",
+          badge: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+        },
+        sky: {
+          box: "border-sky-400/30 bg-gradient-to-br from-sky-500/10 to-transparent shadow-inner",
+          line: "bg-sky-400/40",
+          badge: "border-sky-400/40 bg-sky-500/15 text-sky-200"
+        }
+      };
 
-            <!-- Ligne 2 : Lui / Moi (3 cartes) -->
-            <div class="rounded-2xl border border-amber-400/35 bg-gradient-to-br from-amber-500/10 to-transparent p-4 sm:p-5 shadow-inner">
-              <div class="mb-3.5 flex items-center justify-center gap-2">
-                <span class="h-px w-8 bg-amber-400/40"></span>
-                <p class="rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-200">
-                  ♂ Moi • Lui
-                </p>
-                <span class="h-px w-8 bg-amber-400/40"></span>
-              </div>
-              <div class="mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
-                ${renderSlotCard(3, spread.positions[3])}
-                ${renderSlotCard(4, spread.positions[4])}
-                ${renderSlotCard(5, spread.positions[5])}
-              </div>
-            </div>
+      const SPREAD_GROUPS = {
+        "elle-lui": [
+          { title: "♀ Elle • L'autre", theme: "rose", indices: [0, 1, 2] },
+          { title: "♂ Moi • Lui", theme: "amber", indices: [3, 4, 5] },
+          { title: "✦ Le lien • Synthèse & Conseil", theme: "purple", indices: [6] }
+        ],
+        "libre-1": [
+          { title: "✦ Message • Éclairage du moment", theme: "amber", indices: [0] }
+        ],
+        "entretien-oracle": [
+          { title: "🔮 Ancrage & Ressources", theme: "purple", indices: [0, 1, 2] },
+          { title: "✦ Freins, Conseil & Évolution", theme: "amber", indices: [3, 4, 5] }
+        ],
+        "entretien-ego": [
+          { title: "⚡ Les mécanismes de l'ego", theme: "rose", indices: [0, 1, 2] },
+          { title: "🪞 Projections & Vérité", theme: "purple", indices: [3, 4, 5] },
+          { title: "🕊️ Posture & Apaisement", theme: "emerald", indices: [6, 7] }
+        ],
+        "roue-ame": [
+          { title: "🌙 État & Leçon de l'âme", theme: "purple", indices: [0, 1, 2] },
+          { title: "🔥 Défi & Transformation", theme: "rose", indices: [3, 4, 5] },
+          { title: "✦ Ouverture & Devenir", theme: "amber", indices: [6] }
+        ],
+        "subconscient": [
+          { title: "🌊 Surface & Profondeurs", theme: "sky", indices: [0, 1, 2] },
+          { title: "🗝️ Origine & Émergence", theme: "rose", indices: [3, 4, 5] },
+          { title: "✨ Libération & Nouvelle conscience", theme: "amber", indices: [6, 7] }
+        ],
+        "roue-annee": [
+          { title: "🌱 Trimestre 1 • Mois 1 à 3", theme: "emerald", indices: [0, 1, 2] },
+          { title: "☀️ Trimestre 2 • Mois 4 à 6", theme: "amber", indices: [3, 4, 5] },
+          { title: "🍂 Trimestre 3 • Mois 7 à 9", theme: "rose", indices: [6, 7, 8] },
+          { title: "❄️ Trimestre 4 • Mois 10 à 12", theme: "sky", indices: [9, 10, 11] },
+          { title: "✦ Thème majeur de l'année", theme: "purple", indices: [12] }
+        ]
+      };
 
-            <!-- Ligne 3 : Carte 7 centrée (Le lien / Conseil pour le duo) -->
-            <div class="rounded-2xl border border-purple-300/30 bg-gradient-to-r from-rose-500/10 via-purple-500/10 to-amber-500/10 p-4 sm:p-5">
+      const groups = SPREAD_GROUPS[spread.id];
+      if (groups) {
+        els.tableBoard.innerHTML = `<div class="space-y-6">${groups.map(g => {
+          const t = GROUP_THEMES[g.theme] || GROUP_THEMES.purple;
+          const count = g.indices.length;
+          const gridClass = count === 1
+            ? "mx-auto flex max-w-xs justify-center"
+            : count === 2
+              ? "mx-auto grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2"
+              : "mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3";
+          return `
+            <div class="rounded-2xl border ${t.box} p-4 sm:p-5">
               <div class="mb-3.5 flex items-center justify-center gap-2">
-                <span class="h-px w-8 bg-purple-300/40"></span>
-                <p class="rounded-full border border-purple-300/40 bg-purple-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-purple-100">
-                  ✦ Le lien • Synthèse &amp; Conseil
+                <span class="h-px w-8 ${t.line}"></span>
+                <p class="rounded-full border ${t.badge} px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em]">
+                  ${g.title}
                 </p>
-                <span class="h-px w-8 bg-purple-300/40"></span>
+                <span class="h-px w-8 ${t.line}"></span>
               </div>
-              <div class="mx-auto flex max-w-xs justify-center">
-                ${renderSlotCard(6, spread.positions[6])}
+              <div class="${gridClass}">
+                ${g.indices.map(i => renderSlotCard(i, spread.positions[i])).join("")}
               </div>
             </div>
-          </div>
-        `;
+          `;
+        }).join("")}</div>`;
       } else {
-        const cols = total === 1 ? "max-w-sm mx-auto grid-cols-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
-        els.tableBoard.innerHTML = `<div class="grid gap-4 ${cols}">${spread.positions.map((pos, i) => renderSlotCard(i, pos)).join("")}</div>`;
+        const cols = total === 1 ? "max-w-sm mx-auto grid-cols-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+        els.tableBoard.innerHTML = `<div class="mx-auto grid max-w-3xl gap-4 ${cols}">${spread.positions.map((pos, i) => renderSlotCard(i, pos)).join("")}</div>`;
       }
 
       const hasAny = filled > 0;
