@@ -411,6 +411,9 @@
       Total du site : <span id="visiteurs-total" class="font-semibold text-amber-300">...</span> |
       Cette page : <span id="visiteurs-page" class="font-semibold text-amber-300">...</span>
     </div>
+    <p class="mt-1.5 text-[11px] text-slate-500">
+      Dernière mise à jour : <span id="last-update">26 décembre 2026</span>
+    </p>
   </footer>
 
   <!-- Tiroir Journal -->
@@ -2193,6 +2196,16 @@
       .catch(function() {
         document.getElementById('visiteurs-page').innerText = '—';
       });
+
+    // Date de dernière mise à jour automatique
+    (function () {
+      const d = new Date(document.lastModified);
+      if (!isNaN(d)) {
+        document.getElementById('last-update').textContent = d.toLocaleDateString('fr-FR', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        });
+      }
+    })();
   </script>
 </body>
 </html>
