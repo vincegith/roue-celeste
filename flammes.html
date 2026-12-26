@@ -705,22 +705,50 @@
 
       if (spread.layout === "mirror") {
         els.tableBoard.innerHTML = `
-          <div class="space-y-5">
-            <div>
-              <p class="mb-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-300/80">L'autre • &amp; Le lien</p>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-6">
+            <!-- Ligne 1 : Elle / L'autre (3 cartes) -->
+            <div class="rounded-2xl border border-rose-400/35 bg-gradient-to-br from-rose-500/10 to-transparent p-4 sm:p-5 shadow-inner">
+              <div class="mb-3.5 flex items-center justify-center gap-2">
+                <span class="h-px w-8 bg-rose-400/40"></span>
+                <p class="rounded-full border border-rose-400/40 bg-rose-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200">
+                  ♀ Elle • L'autre
+                </p>
+                <span class="h-px w-8 bg-rose-400/40"></span>
+              </div>
+              <div class="mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
                 ${renderSlotCard(0, spread.positions[0])}
                 ${renderSlotCard(1, spread.positions[1])}
                 ${renderSlotCard(2, spread.positions[2])}
-                ${renderSlotCard(6, spread.positions[6])}
               </div>
             </div>
-            <div>
-              <p class="mb-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/80">Moi</p>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            <!-- Ligne 2 : Lui / Moi (3 cartes) -->
+            <div class="rounded-2xl border border-amber-400/35 bg-gradient-to-br from-amber-500/10 to-transparent p-4 sm:p-5 shadow-inner">
+              <div class="mb-3.5 flex items-center justify-center gap-2">
+                <span class="h-px w-8 bg-amber-400/40"></span>
+                <p class="rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-200">
+                  ♂ Moi • Lui
+                </p>
+                <span class="h-px w-8 bg-amber-400/40"></span>
+              </div>
+              <div class="mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
                 ${renderSlotCard(3, spread.positions[3])}
                 ${renderSlotCard(4, spread.positions[4])}
                 ${renderSlotCard(5, spread.positions[5])}
+              </div>
+            </div>
+
+            <!-- Ligne 3 : Carte 7 centrée (Le lien / Conseil pour le duo) -->
+            <div class="rounded-2xl border border-purple-300/30 bg-gradient-to-r from-rose-500/10 via-purple-500/10 to-amber-500/10 p-4 sm:p-5">
+              <div class="mb-3.5 flex items-center justify-center gap-2">
+                <span class="h-px w-8 bg-purple-300/40"></span>
+                <p class="rounded-full border border-purple-300/40 bg-purple-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-purple-100">
+                  ✦ Le lien • Synthèse &amp; Conseil
+                </p>
+                <span class="h-px w-8 bg-purple-300/40"></span>
+              </div>
+              <div class="mx-auto flex max-w-xs justify-center">
+                ${renderSlotCard(6, spread.positions[6])}
               </div>
             </div>
           </div>
