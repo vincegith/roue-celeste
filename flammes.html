@@ -477,14 +477,14 @@
       if (val) {
         const info = trouverCarte(val);
         const imgHtml = info && info.img
-          ? `<img src="${getImgPath(info)}" alt="${val}" class="mt-4 mb-2.5 h-60 sm:h-72 w-auto max-w-full rounded-lg border border-amber-300/35 object-contain shadow-lg" onerror="this.style.display='none'" />`
+          ? `<img src="${getImgPath(info)}" alt="${val}" style="height:260px;width:auto;max-width:100%;object-fit:contain;" class="mt-5 mb-2 rounded-lg border border-amber-300/35 shadow-lg" onerror="this.style.display='none'" />`
           : "";
         return `
-          <div onclick="selectSlot(${idx})" class="relative mx-auto flex w-full max-w-[260px] min-h-[340px] cursor-pointer flex-col items-center justify-between rounded-2xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3.5 text-center transition hover:border-amber-300/70">
+          <div onclick="selectSlot(${idx})" style="max-width:230px;min-height:370px;" class="relative mx-auto flex w-full cursor-pointer flex-col items-center justify-between rounded-2xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center transition hover:border-amber-300/70">
             <span class="absolute left-2.5 top-2.5 rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">${idx + 1}</span>
             <button type="button" onclick="clearSlot(${idx}, event)" title="Retirer" class="absolute right-2.5 top-2.5 rounded-full px-1.5 py-0.5 text-xs text-rose-200/60 hover:text-rose-200">✕</button>
             ${imgHtml}
-            <div class="w-full pt-1">
+            <div class="w-full pt-1 pb-1">
               <p class="font-serif-title text-sm font-semibold text-amber-100">${val}</p>
               <p class="mt-1 text-[10px] uppercase tracking-wider text-rose-200/65">${label}</p>
             </div>
@@ -492,7 +492,7 @@
         `;
       }
       return `
-        <div onclick="selectSlot(${idx})" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative mx-auto flex w-full max-w-[260px] min-h-[340px] cursor-pointer flex-col items-center justify-center rounded-2xl border p-4 text-center transition">
+        <div onclick="selectSlot(${idx})" style="max-width:230px;min-height:370px;" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative mx-auto flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border p-4 text-center transition">
           <span class="text-xl font-bold ${isActive ? 'text-amber-300' : 'text-rose-200/50'}">${idx + 1}</span>
           <p class="mt-2 text-xs font-medium ${isActive ? 'text-amber-100' : 'text-rose-100/70'}">${label}</p>
           <p class="mt-1 text-[10px] ${isActive ? 'text-amber-200/80' : 'text-rose-200/40'}">${isActive ? 'À saisir maintenant' : 'Cliquer pour poser'}</p>
