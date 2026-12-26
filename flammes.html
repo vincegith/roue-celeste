@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flammes Jumelles — Oracle Manuel</title>
+  <title>Flammes Jumelles — Oracle Intuitif &amp; Manuel</title>
   <meta name="theme-color" content="#12080d" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -63,7 +63,7 @@
             Flammes Jumelles
           </h1>
           <p class="text-[11px] uppercase tracking-[0.18em] text-rose-200/65">
-            Flammes dansantes • Tirage manuel
+            Flammes dansantes • Tirage manuel &amp; auto
           </p>
         </div>
       </div>
@@ -113,39 +113,71 @@
       </div>
     </section>
 
-    <!-- 2. SAISIE RAPIDE DANS L'ORDRE -->
+    <!-- 2. CHOIX DU MODE (MANUEL OU AUTO) + CONTENU DYNAMIQUE -->
     <section class="panel rounded-2xl p-4 sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
-            2 • Saisis la carte tirée à la main
+          <p id="step2-title" class="font-serif-title text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+            2 • Mode de tirage
           </p>
           <p id="active-slot-label" class="mt-1 text-xs text-rose-200/80"></p>
         </div>
-        <button id="reset-draw-btn" type="button" class="rounded-full border border-rose-300/30 px-3 py-1 text-xs text-rose-200/80 transition hover:border-rose-400 hover:text-rose-200">
-          Réinitialiser
-        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Boutons Manuel / Auto -->
+          <div class="inline-flex rounded-full border border-rose-400/30 bg-[#12080d] p-1 text-xs font-medium" role="group" aria-label="Mode de tirage">
+            <button id="mode-auto-btn" type="button" class="rounded-full px-3.5 py-1.5 transition">
+              ✦ Tirage auto
+            </button>
+            <button id="mode-manual-btn" type="button" class="rounded-full px-3.5 py-1.5 transition">
+              ✍️ Manuel
+            </button>
+          </div>
+          <button id="reset-draw-btn" type="button" class="rounded-full border border-rose-300/30 px-3 py-1.5 text-xs text-rose-200/80 transition hover:border-rose-400 hover:text-rose-200">
+            Réinitialiser
+          </button>
+        </div>
       </div>
 
-      <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
-        <div class="relative flex-1">
-          <input
-            id="card-search-input"
-            type="text"
-            list="flammes-cards-datalist"
-            placeholder="Tape le nom de la carte (ex. Communication, Confiance...)"
-            autocomplete="off"
-            class="w-full rounded-xl border border-amber-300/45 bg-[#12080d] px-4 py-2.5 text-sm text-rose-50 placeholder-rose-200/40 outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
-          />
-          <datalist id="flammes-cards-datalist"></datalist>
+      <!-- Encadré MODE MANUEL (visible uniquement si Manuel est sélectionné) -->
+      <div id="manual-panel" class="mt-4 hidden border-t border-rose-400/15 pt-4">
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <div class="relative flex-1">
+            <input
+              id="card-search-input"
+              type="text"
+              list="flammes-cards-datalist"
+              placeholder="Tape le nom de la carte (ex. Communication, Confiance...)"
+              autocomplete="off"
+              class="w-full rounded-xl border border-amber-300/45 bg-[#12080d] px-4 py-2.5 text-sm text-rose-50 placeholder-rose-200/40 outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/20"
+            />
+            <datalist id="flammes-cards-datalist"></datalist>
+          </div>
+          <button id="add-card-btn" type="button" class="btn-flame rounded-xl px-5 py-2.5 text-sm font-semibold transition">
+            Poser la carte
+          </button>
         </div>
-        <button id="add-card-btn" type="button" class="btn-flame rounded-xl px-5 py-2.5 text-sm font-semibold transition">
-          Poser la carte
-        </button>
+        <p class="mt-2 text-[11px] text-rose-200/55">
+          Astuce : les 55 cartes (textes + images sans accents dans <code class="text-amber-200/80">flammes/</code>) sont préchargées dans l'auto-complétion.
+        </p>
       </div>
-      <p class="mt-2 text-[11px] text-rose-200/55">
-        Astuce : les 55 cartes (textes + images sans accents dans <code class="text-amber-200/80">flammes/</code>) sont préchargées dans l'auto-complétion.
-      </p>
+
+      <!-- Encadré MODE AUTO / NUMÉRIQUE (visible uniquement si Auto est sélectionné) -->
+      <div id="auto-panel" class="mt-4 rounded-xl border border-amber-300/30 bg-gradient-to-r from-amber-500/10 to-rose-500/10 p-4 text-center sm:text-left">
+        <div class="flex flex-col items-center justify-between gap-2 sm:flex-row">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-amber-200">
+              ✦ Tirage numérique intuitif activé
+            </p>
+            <p class="mt-1 text-xs leading-relaxed text-rose-100/90">
+              Concentre-toi sur ton état d'esprit, puis <strong class="text-amber-200">clique directement sur les cartes de la table ci-dessous</strong> dans l'ordre que tu ressens. Chaque carte est tirée au hasard sans doublon et verrouillée une fois révélée.
+            </p>
+          </div>
+          <span class="shrink-0 rounded-full border border-amber-300/40 bg-[#12080d]/70 px-3 py-1 text-[11px] font-semibold text-amber-200">
+            Sans ordre imposé
+          </span>
+        </div>
+      </div>
     </section>
 
     <!-- 3. TAPIS / SCHÉMA DE LA TABLE -->
@@ -366,6 +398,7 @@
 
     const state = {
       spreadId: "elle-lui",
+      drawMode: "auto", // "auto" | "manual"
       activeIndex: 0,
       slots: [],
       question: ""
@@ -376,7 +409,12 @@
       spreadCountBadge: document.getElementById("spread-count-badge"),
       spreadGoalText: document.getElementById("spread-goal-text"),
       questionInput: document.getElementById("question-input"),
+      step2Title: document.getElementById("step2-title"),
       activeSlotLabel: document.getElementById("active-slot-label"),
+      modeAutoBtn: document.getElementById("mode-auto-btn"),
+      modeManualBtn: document.getElementById("mode-manual-btn"),
+      manualPanel: document.getElementById("manual-panel"),
+      autoPanel: document.getElementById("auto-panel"),
       cardSearchInput: document.getElementById("card-search-input"),
       datalist: document.getElementById("flammes-cards-datalist"),
       addCardBtn: document.getElementById("add-card-btn"),
@@ -409,12 +447,27 @@
       }, 2600);
     }
 
+    function cryptoRandomInt(max) {
+      if (max <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const range = 0x100000000;
+        const limit = range - (range % max);
+        const buf = new Uint32Array(1);
+        let val;
+        do { window.crypto.getRandomValues(buf); val = buf[0]; } while (val >= limit);
+        return val % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function normalizeText(str) {
+      return (str || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
     function trouverCarte(nomSaisi) {
       if (!nomSaisi) return null;
-      const norm = nomSaisi.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      return CARTES_FLAMMES.find(c =>
-        c.nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === norm
-      ) || null;
+      const norm = normalizeText(nomSaisi);
+      return CARTES_FLAMMES.find(c => normalizeText(c.nom) === norm) || null;
     }
 
     function getImgPath(carte) {
@@ -424,6 +477,24 @@
 
     function getCurrentSpread() {
       return SPREADS.find(s => s.id === state.spreadId) || SPREADS[0];
+    }
+
+    function setDrawMode(mode) {
+      state.drawMode = mode;
+      const isAuto = mode === "auto";
+      els.manualPanel.classList.toggle("hidden", isAuto);
+      els.autoPanel.classList.toggle("hidden", !isAuto);
+
+      const activeClass = "rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-3.5 py-1.5 font-semibold text-[#1a0b13] transition";
+      const idleClass = "rounded-full px-3.5 py-1.5 text-rose-200/75 transition hover:text-amber-200";
+      els.modeAutoBtn.className = isAuto ? activeClass : idleClass;
+      els.modeManualBtn.className = !isAuto ? activeClass : idleClass;
+
+      els.step2Title.textContent = isAuto
+        ? "2 • Tirage numérique (au clic)"
+        : "2 • Saisis la carte tirée à la main";
+
+      renderAll();
     }
 
     function initSpread(spreadId) {
@@ -436,53 +507,96 @@
       renderAll();
     }
 
-    function selectSlot(idx) {
-      state.activeIndex = idx;
-      renderAll();
-      els.cardSearchInput.value = state.slots[idx] || "";
-      els.cardSearchInput.focus();
-    }
+    window.onSlotClick = function(idx) {
+      // Carte déjà posée/révélée => verrouillée, on ne fait rien
+      if (state.slots[idx]) return;
 
-    function clearSlot(idx, event) {
-      if (event) event.stopPropagation();
-      state.slots[idx] = "";
-      state.activeIndex = idx;
+      if (state.drawMode === "auto") {
+        drawRandomForSlot(idx);
+      } else {
+        state.activeIndex = idx;
+        renderAll();
+        els.cardSearchInput.value = "";
+        els.cardSearchInput.focus();
+      }
+    };
+
+    window.drawRandomForSlot = function(idx) {
+      if (state.slots[idx]) return;
+      const spread = getCurrentSpread();
+      if (state.slots.filter(Boolean).length >= spread.positions.length) return;
+
+      const usedNorms = new Set(state.slots.filter(Boolean).map(normalizeText));
+      const available = CARTES_FLAMMES.filter(c => !usedNorms.has(normalizeText(c.nom)));
+      if (!available.length) {
+        showToast("Toutes les cartes ont déjà été tirées.");
+        return;
+      }
+
+      const picked = available[cryptoRandomInt(available.length)];
+      state.slots[idx] = picked.nom;
+      const nextEmpty = state.slots.findIndex(s => !s);
+      if (nextEmpty !== -1) state.activeIndex = nextEmpty;
+
       renderAll();
-      els.cardSearchInput.focus();
-    }
+      if (state.slots.filter(Boolean).length === spread.positions.length) {
+        showToast("Tirage complet ! L'analyse s'affiche ci-dessous.");
+        renderInterpretation();
+      } else {
+        showToast(`Carte révélée : ${picked.nom}`);
+      }
+    };
 
     function placeCard() {
+      const spread = getCurrentSpread();
+      if (state.slots.filter(Boolean).length >= spread.positions.length) {
+        showToast("Toutes les cartes de ce tirage sont déjà posées.");
+        return;
+      }
       const val = els.cardSearchInput.value.trim();
       if (!val) {
         showToast("Entre d'abord le nom de la carte tirée.");
         els.cardSearchInput.focus();
         return;
       }
-      state.slots[state.activeIndex] = val;
-      els.cardSearchInput.value = "";
-      const nextEmpty = state.slots.findIndex((s, i) => i > state.activeIndex && !s);
-      if (nextEmpty !== -1) {
-        state.activeIndex = nextEmpty;
-      } else {
-        const firstEmpty = state.slots.findIndex(s => !s);
-        if (firstEmpty !== -1) state.activeIndex = firstEmpty;
+      let targetIdx = state.activeIndex;
+      if (state.slots[targetIdx]) {
+        targetIdx = state.slots.findIndex(s => !s);
+        if (targetIdx === -1) return;
       }
+      const normVal = normalizeText(val);
+      if (state.slots.some(s => s && normalizeText(s) === normVal)) {
+        showToast("Cette carte est déjà posée dans le tirage.");
+        return;
+      }
+      state.slots[targetIdx] = val;
+      els.cardSearchInput.value = "";
+      const nextEmpty = state.slots.findIndex(s => !s);
+      if (nextEmpty !== -1) state.activeIndex = nextEmpty;
+
       renderAll();
-      els.cardSearchInput.focus();
+      if (state.slots.filter(Boolean).length === spread.positions.length) {
+        showToast("Tirage complet ! L'analyse s'affiche ci-dessous.");
+        renderInterpretation();
+      } else {
+        els.cardSearchInput.focus();
+      }
     }
 
     function renderSlotCard(idx, label) {
       const val = state.slots[idx];
-      const isActive = idx === state.activeIndex;
+      const isAuto = state.drawMode === "auto";
+      const isActive = !isAuto && idx === state.activeIndex;
+
       if (val) {
         const info = trouverCarte(val);
         const imgHtml = info && info.img
           ? `<img src="${getImgPath(info)}" alt="${val}" style="height:260px;width:auto;max-width:100%;object-fit:contain;" class="mt-5 mb-2 rounded-lg border border-amber-300/35 shadow-lg" onerror="this.style.display='none'" />`
           : "";
         return `
-          <div onclick="selectSlot(${idx})" style="max-width:230px;min-height:370px;" class="relative mx-auto flex w-full cursor-pointer flex-col items-center justify-between rounded-2xl border ${isActive ? 'border-amber-300 ring-2 ring-amber-300/30' : 'border-rose-300/40'} bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center transition hover:border-amber-300/70">
+          <div style="max-width:230px;min-height:370px;" class="relative mx-auto flex w-full flex-col items-center justify-between rounded-2xl border border-rose-300/45 bg-gradient-to-b from-[#2b1420] to-[#170b12] p-3 text-center shadow-lg">
             <span class="absolute left-2.5 top-2.5 rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">${idx + 1}</span>
-            <button type="button" onclick="clearSlot(${idx}, event)" title="Retirer" class="absolute right-2.5 top-2.5 rounded-full px-1.5 py-0.5 text-xs text-rose-200/60 hover:text-rose-200">✕</button>
+            <span title="Carte révélée (verrouillée)" class="absolute right-2.5 top-2.5 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">✓</span>
             ${imgHtml}
             <div class="w-full pt-1 pb-1">
               <p class="font-serif-title text-sm font-semibold text-amber-100">${val}</p>
@@ -491,12 +605,24 @@
           </div>
         `;
       }
+
+      if (isAuto) {
+        return `
+          <button type="button" onclick="window.onSlotClick(${idx})" style="max-width:230px;min-height:370px;" class="group relative mx-auto flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-amber-300/45 bg-[#12080d]/65 p-4 text-center transition hover:scale-[1.02] hover:border-amber-300 hover:bg-amber-300/10 hover:shadow-[0_0_24px_rgba(251,191,36,0.2)]">
+            <span class="text-2xl text-amber-300/75 transition group-hover:scale-110 group-hover:text-amber-200">✦</span>
+            <span class="mt-2 text-xs font-bold uppercase tracking-widest text-rose-200/60">Position ${idx + 1}</span>
+            <p class="mt-2 text-xs font-medium text-rose-50/90">${label}</p>
+            <p class="mt-3 rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[10px] font-medium text-amber-200/90 transition group-hover:bg-amber-300/20">Cliquer pour révéler</p>
+          </button>
+        `;
+      }
+
       return `
-        <div onclick="selectSlot(${idx})" style="max-width:230px;min-height:370px;" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative mx-auto flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border p-4 text-center transition">
+        <button type="button" onclick="window.onSlotClick(${idx})" style="max-width:230px;min-height:370px;" class="${isActive ? 'slot-active bg-amber-300/10' : 'border-dashed border-rose-300/30 bg-[#12080d]/55 hover:border-rose-300/60'} relative mx-auto flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border p-4 text-center transition">
           <span class="text-xl font-bold ${isActive ? 'text-amber-300' : 'text-rose-200/50'}">${idx + 1}</span>
           <p class="mt-2 text-xs font-medium ${isActive ? 'text-amber-100' : 'text-rose-100/70'}">${label}</p>
-          <p class="mt-1 text-[10px] ${isActive ? 'text-amber-200/80' : 'text-rose-200/40'}">${isActive ? 'À saisir maintenant' : 'Cliquer pour poser'}</p>
-        </div>
+          <p class="mt-1 text-[10px] ${isActive ? 'text-amber-200/80' : 'text-rose-200/40'}">${isActive ? 'À saisir maintenant' : 'Cliquer pour sélectionner'}</p>
+        </button>
       `;
     }
 
@@ -510,7 +636,7 @@
       ];
       const q = els.questionInput.value.trim();
       if (q) lines.push(`Question / Contexte : ${q}`);
-      lines.push("", "Cartes tirées à la main avec leur explication issue du livret :");
+      lines.push("", "Cartes tirées avec leur explication issue du livret :");
       spread.positions.forEach((pos, i) => {
         const nom = state.slots[i];
         const info = trouverCarte(nom);
@@ -565,9 +691,14 @@
       els.spreadCountBadge.textContent = `${total} carte${total > 1 ? 's' : ''}`;
       els.spreadGoalText.textContent = spread.goal;
       els.progressBadge.textContent = `${filled} / ${total} posée${filled > 1 ? 's' : ''}`;
-      els.activeSlotLabel.innerHTML = filled === total
-        ? `<span class="text-emerald-300">✓ Toutes les cartes sont posées ! Tu peux lire le tirage en ligne ou copier pour une IA.</span>`
-        : `Emplacement actif : <strong class="text-amber-200">${state.activeIndex + 1} • ${spread.positions[state.activeIndex]}</strong>`;
+
+      if (filled === total) {
+        els.activeSlotLabel.innerHTML = `<span class="text-emerald-300">✓ Tirage complet ! L'analyse s'affiche automatiquement en bas.</span>`;
+      } else if (state.drawMode === "auto") {
+        els.activeSlotLabel.innerHTML = `Encore <strong class="text-amber-200">${total - filled}</strong> carte${total - filled > 1 ? 's' : ''} à révéler au clic.`;
+      } else {
+        els.activeSlotLabel.innerHTML = `Emplacement actif : <strong class="text-amber-200">${state.activeIndex + 1} • ${spread.positions[state.activeIndex]}</strong>`;
+      }
 
       if (spread.layout === "mirror") {
         els.tableBoard.innerHTML = `
@@ -641,10 +772,10 @@
       renderHistory();
     }
 
-    function deleteHistory(id) {
+    window.deleteHistory = function(id) {
       localStorage.setItem("flammes_history", JSON.stringify(getHistory().filter(h => h.id !== id)));
       renderHistory();
-    }
+    };
 
     function renderHistory() {
       const history = getHistory();
@@ -656,7 +787,7 @@
         <div class="rounded-xl border border-rose-300/20 bg-[#12080d]/90 p-3 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-amber-200">${h.date} • ${h.spreadName}</span>
-            <button type="button" onclick="deleteHistory(${h.id})" class="rounded border border-rose-400/30 px-2 py-0.5 text-[10px] text-rose-300 hover:bg-rose-500/15">Suppr.</button>
+            <button type="button" onclick="window.deleteHistory(${h.id})" class="rounded border border-rose-400/30 px-2 py-0.5 text-[10px] text-rose-300 hover:bg-rose-500/15">Suppr.</button>
           </div>
           ${h.question ? `<p class="mt-1 italic text-rose-100/85">« ${h.question} »</p>` : ""}
           <p class="mt-1.5 text-[11px] text-rose-200/70">${h.slots.filter(Boolean).join(" • ")}</p>
@@ -669,6 +800,8 @@
     els.datalist.innerHTML = CARTES_FLAMMES.map(c => `<option value="${c.nom}"></option>`).join("");
 
     els.spreadSelect.addEventListener("change", () => initSpread(els.spreadSelect.value));
+    els.modeAutoBtn.addEventListener("click", () => setDrawMode("auto"));
+    els.modeManualBtn.addEventListener("click", () => setDrawMode("manual"));
     els.addCardBtn.addEventListener("click", placeCard);
     els.cardSearchInput.addEventListener("keydown", e => { if (e.key === "Enter") placeCard(); });
     els.questionInput.addEventListener("input", renderAll);
@@ -704,6 +837,7 @@
     els.historyDrawer.addEventListener("click", e => { if (e.target === els.historyDrawer) { els.historyDrawer.classList.add("hidden"); els.historyDrawer.classList.remove("flex"); } });
 
     initSpread("elle-lui");
+    setDrawMode("auto");
   </script>
 </body>
 </html>
